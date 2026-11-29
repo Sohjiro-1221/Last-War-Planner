@@ -1,0 +1,14 @@
+{
+  "name": "last-war-crystal-planner",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Browser-only Last War resource planner",
+  "scripts": {
+    "start": "node scripts/preview.mjs",
+    "test": "node scripts/check-static.mjs && node gold-events-test.mjs && node weekly-gold-test.mjs && node priority-glitter-test.mjs && node priority-timing-test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

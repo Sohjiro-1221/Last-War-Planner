@@ -1,0 +1,1 @@
+importScripts('shop-data.js','engine.js');self.onmessage=e=>{try{self.postMessage({result:CrystalEngine.plan(e.data)});}catch(error){self.postMessage({error:error.message});}};

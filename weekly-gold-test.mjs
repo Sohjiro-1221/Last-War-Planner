@@ -1,0 +1,28 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const ctx=vm.createContext({});for(const file of ['shop-data.js','engine.js'])vm.runInContext(fs.readFileSync(new URL('./dist/'+file,import.meta.url),'utf8'),ctx);const E=ctx.CrystalEngine;
+const base={asOf:'2026-11-30',phase:'offseason',event:'Glittering Market',nextSeasonDate:'unknown',finished:'yes',amethyst:0,silver:0,gold:0,vouchers:0,ammo:1000,coins:0,shopSilver:0,shopGold:0,shopVouchers:0,capSilver:0,capGold:0,capVoucher:0,tmPacks:40,tmMode:'save',weekly:0,bullseyeValue:100,bountyII:0,bountyIII:0,bountyGoldPremium:2,reward1000:false,mr4:false,mr5:false,remainingAmmo:0,remainingCoins:360,glitterGold200:0,glitterGold500:0,glitterGold1000:0,weeks:4,passSeason:5,boundedForecast:true,goldMode:'gold',goldWeeklyBudget:1000,priorityOrder:['bountyGoldPremium','tm','bull']};
+function check(r,cfg){const purchases=r.rows.filter(x=>x.type==='acquire_gold'),weeks=new Map();for(const row of purchases){const d=E.date(row.date),m=d-((new Date(d).getUTCDay()+6)%7)*86400000;weeks.set(m,(weeks.get(m)||0)+row.extraGold);assert.equal(row.extraGold%500,0);}assert([...weeks.values()].every(n=>n<=cfg.goldWeeklyBudget));assert.equal(purchases.reduce((n,r)=>n+r.extraGold,0),r.extraGold);let gold=cfg.gold;for(const row of r.rows){if(row.type==='acquire_gold')gold+=row.extraGold;if(row.type==='shop'&&row.item==='gold')gold+=row.quantity*500;if(row.type==='event'||row.type==='pass')gold-=row.gold||0;assert.equal(row.balance.gold,gold,row.date+' '+row.title);assert(gold>=0);}assert.equal(gold,r.end.gold);}
+let r=E.plan(base);check(r,base);assert.equal(r.extraGold,4000);assert.deepEqual(Array.from(r.rows.filter(x=>x.type==='acquire_gold'),x=>x.extraGold),[1000,1000,1000,1000]);assert.deepEqual(Array.from(r.rows.filter(x=>x.type==='acquire_gold'),x=>x.date),['2026-11-30','2026-12-07','2026-12-14','2026-12-21']);
+let cfg={...base,goldWeeklyBudget:500};r=E.plan(cfg);check(r,cfg);assert.equal(r.extraGold,2000);assert(r.rows.some(x=>x.status==='Shortfall'&&x.title.includes('Premium Bounty')));
+cfg={...base,event:'Bounty Hunter',finished:'no',weeks:1};r=E.plan(cfg);check(r,cfg);assert.equal(r.extraGold,0);assert(r.rows.some(x=>x.status==='Shortfall'&&x.title.includes('Premium Bounty')));
+cfg={...base,goldMode:'free'};r=E.plan(cfg);assert.equal(r.extraGold,0);
+cfg={...base,bountyGoldPremium:0};r=E.plan(cfg);check(r,cfg);assert.equal(r.extraGold,0);
+cfg={...base,goldWeeklyBudget:0};r=E.plan(cfg);check(r,cfg);assert.equal(r.extraGold,0);
+assert.throws(()=>E.plan({...base,goldWeeklyBudget:750}),/multiple of 500/);
+cfg={...base,asOf:'2026-12-02'};r=E.plan(cfg);check(r,cfg);assert.equal(r.rows.find(x=>x.type==='acquire_gold').date,'2026-12-02');
+
+for(const event of ['Total Mobilization','Glittering Market']){cfg={...base,event,finished:'no',weeks:1,tmMode:'gold',tmPacks:40,vouchers:20,silver:30000,glitterII:6,glitterGold200:5,glitterGold500:2,glitterGold1000:2,mr4:true,reward1000:true,bountyGoldPremium:0};r=E.plan(cfg);check(r,cfg);assert(r.extraGold<=1000);}
+cfg={...base,event:'Glittering Market',finished:'yes',weeks:1,bountyGoldPremium:0,pass_monthly:true,monthlyDaysLeft:''};r=E.plan(cfg);check(r,cfg);assert.equal(r.extraGold,0);assert.equal(r.passMisses,1);
+console.log('Weekly Gold: 4×1,000 distribution, cap shortfalls, no future borrowing, zero/unneeded budgets, partial first week, and every Gold balance passed.');
+
+function checkPeriods(r,cfg){check(r,cfg);const days=new Map(),months=new Map();for(const row of r.rows.filter(x=>x.type==='acquire_gold')){days.set(row.date,(days.get(row.date)||0)+row.extraGold);const m=row.date.slice(0,7);months.set(m,(months.get(m)||0)+row.extraGold);}if(cfg.goldDailyBudget!=null)assert([...days.values()].every(n=>n<=cfg.goldDailyBudget));if(cfg.goldMonthlyBudget!=null)assert([...months.values()].every(n=>n<=cfg.goldMonthlyBudget));}
+cfg={...base,goldDailyBudget:500,goldMonthlyBudget:4000};r=E.plan(cfg);checkPeriods(r,cfg);assert.equal(r.extraGold,4000);assert.equal(r.rows.filter(x=>x.type==='acquire_gold').length,8);
+cfg={...base,goldDailyBudget:500,goldMonthlyBudget:1500};r=E.plan(cfg);checkPeriods(r,cfg);assert.equal(r.extraGold,2000);assert(r.rows.some(x=>x.status==='Shortfall'&&x.title.includes('Premium Bounty')));
+for(const key of ['goldDailyBudget','goldMonthlyBudget']){cfg={...base,[key]:0};r=E.plan(cfg);checkPeriods(r,cfg);assert.equal(r.extraGold,0);assert.throws(()=>E.plan({...base,[key]:750}),/multiples of 500/);}
+cfg={...base,asOf:'2026-12-02',goldDailyBudget:500,goldMonthlyBudget:1500};r=E.plan(cfg);checkPeriods(r,cfg);assert.equal(r.extraGold,0);
+console.log('Daily/monthly caps, month rollover, partial first week, zero limits and multi-day distribution passed.');
+
+cfg={...base,goldWeeklyBudget:null,goldDailyBudget:500,goldMonthlyBudget:4000};r=E.plan(cfg);assert.equal(r.extraGold,4000);assert(r.rows.filter(x=>x.type==='acquire_gold').every(x=>x.extraGold<=500));
+cfg={...base,goldWeeklyBudget:'',goldDailyBudget:null,goldMonthlyBudget:null};r=E.plan(cfg);assert.equal(r.extraGold,4000);assert(r.rows.every(x=>Number.isFinite(x.balance.gold)));console.log('Blank weekly budget works with other caps and with all budgets unlimited.');
+
+cfg={...base,goldWeeklyBudget:null,goldDailyBudget:null,goldMonthlyBudget:null};r=E.plan(cfg);assert.deepEqual(Array.from(r.rows.filter(x=>x.type==='acquire_gold'),x=>x.date),['2026-12-25','2026-12-26']);assert.deepEqual(Array.from(r.rows.filter(x=>x.type==='acquire_gold'),x=>x.extraGold),[2000,2000]);assert.equal(r.extraGold,4000);console.log('All-unlimited Gold is acquired on each purchase deadline, without advance saving.');

@@ -1,0 +1,485 @@
+/* User screenshot reference data; null means unresolved, not free. */
+(function(root){root.ShopData={
+  "source": "User-supplied shop screenshots, 2026-11-23",
+  "crystalShop": {
+    "reset": "calendar-month",
+    "gold": {
+      "quantity": 500,
+      "cost": 5000,
+      "limit": 24
+    },
+    "silver": {
+      "quantity": 5000,
+      "cost": 5000,
+      "limit": 50
+    },
+    "mobilizationVoucher": {
+      "quantity": 1,
+      "cost": 5000,
+      "limit": 20
+    },
+    "weeklyTakeAll": {
+      "quantity": 1,
+      "cost": 20000,
+      "limit": 2
+    },
+    "advancedPass": {
+      "quantity": 1,
+      "cost": 5000,
+      "limit": 4
+    },
+    "premiumPass": {
+      "quantity": 1,
+      "cost": 20000,
+      "limit": 2
+    },
+    "diamonds": {
+      "quantity": 100,
+      "cost": 500,
+      "limit": 80
+    },
+    "speedup": {
+      "hours": 1,
+      "cost": 2000,
+      "currency": "separate pale-blue currency shown; identity unconfirmed",
+      "limit": 100,
+      "requiresFactoryLevel": 20
+    }
+  },
+  "glitter": {
+    "silverPacks": [
+      {
+        "coins": 80,
+        "cost": 5000,
+        "limit": 6
+      },
+      {
+        "coins": 100,
+        "cost": 10000,
+        "limit": 15
+      }
+    ],
+    "goldPacks": [
+      {
+        "coins": 200,
+        "cost": 2000,
+        "limit": 5
+      },
+      {
+        "coins": 500,
+        "cost": 5000,
+        "limit": 2
+      },
+      {
+        "coins": 1000,
+        "cost": 10000,
+        "limit": 2
+      }
+    ],
+    "dailyDiamonds": {
+      "quantity": 100,
+      "limit": 1,
+      "cost": 0
+    },
+    "dailyCoins": {
+      "quantity": 60,
+      "limit": 1,
+      "currency": "diamonds",
+      "cost": 500,
+      "includedInBudget": false,
+      "note": "Diamond cost retained from earlier reference; user confirmed Diamonds are deliberately excluded from planning."
+    },
+    "milestones": [
+      {
+        "spend": 100,
+        "reward": "UR Hero Universal Shard",
+        "quantity": 10
+      },
+      {
+        "spend": 400,
+        "reward": "Decoration Chest (UR)",
+        "quantity": 1
+      },
+      {
+        "spend": 1000,
+        "reward": "Lv 5 Drone Component Choice Chest",
+        "quantity": 1
+      },
+      {
+        "spend": 4000,
+        "reward": "Drone Parts",
+        "quantity": 200
+      },
+      {
+        "spend": 6000,
+        "reward": "Universal Decor Component",
+        "quantity": 1000
+      }
+    ]
+  },
+  "bounty": {
+    "dailyFree": {
+      "bullets": 10,
+      "limit": 2,
+      "cost": 0
+    },
+    "dailyDiamond": {
+      "bullets": 20,
+      "limit": 4,
+      "cost": null,
+      "note": "Diamond purchases excluded from planning.",
+      "includedInBudget": false
+    },
+    "silverPacks": [
+      {
+        "bullets": 80,
+        "cost": 5000,
+        "limit": 6
+      },
+      {
+        "bullets": 100,
+        "cost": 10000,
+        "limit": 6
+      }
+    ],
+    "dailyGoldPacks": [
+      {
+        "bullets": 200,
+        "cost": 2000,
+        "limit": 1
+      },
+      {
+        "bullets": 500,
+        "cost": 5000,
+        "limit": 1
+      }
+    ]
+  },
+  "bullseye": {
+    "ammo": 10,
+    "cost": 5000,
+    "currency": "silver",
+    "limit": 5
+  },
+  "mobilization": {
+    "goldPacks": [
+      {
+        "coupons": 10,
+        "cost": 500,
+        "limit": 1
+      },
+      {
+        "coupons": 20,
+        "cost": 1000,
+        "limit": 1
+      },
+      {
+        "coupons": 40,
+        "cost": 2000,
+        "limit": 1
+      },
+      {
+        "coupons": 100,
+        "cost": 5000,
+        "limit": 2
+      },
+      {
+        "coupons": 200,
+        "cost": 10000,
+        "limit": 2
+      }
+    ],
+    "milestones": [
+      {
+        "spend": 20,
+        "reward": "coupons",
+        "quantity": 20
+      },
+      {
+        "spend": 80,
+        "reward": "coupons",
+        "quantity": 40
+      },
+      {
+        "spend": 200,
+        "reward": "coupons",
+        "quantity": 100
+      },
+      {
+        "spend": 400,
+        "reward": "MR",
+        "quantity": 5
+      },
+      {
+        "spend": 600,
+        "reward": "coupons",
+        "quantity": 300
+      }
+    ],
+    "voucherCoupons": 10,
+    "voucherGoldValue": 500
+  },
+  "weeklyPass": {
+    "reset": "weekly",
+    "takeAll": {
+      "cost": 2000,
+      "limit": 1,
+      "rewards": {
+        "armamentCore": 84,
+        "droneParts": 105,
+        "droneComponentChestLv4": 7,
+        "heroEXPChestUR": 21,
+        "coinChestUR": 21
+      }
+    },
+    "individual": [
+      {
+        "name": "Armament Core",
+        "season": 4,
+        "quantity": 84,
+        "cost": 500,
+        "limit": 1
+      },
+      {
+        "name": "Drone Parts",
+        "season": 1,
+        "quantity": 105,
+        "cost": 500,
+        "limit": 1
+      },
+      {
+        "name": "Drone Component Chest Lv4",
+        "season": 2,
+        "quantity": 7,
+        "cost": 500,
+        "limit": 1
+      },
+      {
+        "name": "Hero EXP Chest UR",
+        "quantity": 21,
+        "cost": 500,
+        "limit": 1
+      },
+      {
+        "name": "Coin Chest UR",
+        "quantity": 21,
+        "cost": 500,
+        "limit": 1
+      }
+    ]
+  },
+  "battlePass": {
+    "advancedGold": 500,
+    "premiumGold": 2000,
+    "heroGrowth": {
+      "advanced": {
+        "heroShardWeaponChoiceChest": 20,
+        "recruitTickets": 15,
+        "skillMedals": 3000
+      },
+      "premium": {
+        "heroShardWeaponChoiceChest": 55,
+        "skillMedalLuckyChest": 1,
+        "recruitTickets": 30,
+        "skillMedals": 7000
+      }
+    },
+    "droneTraining": {
+      "advanced": {
+        "skillChipChestSSR": 3,
+        "premiumChipMaterial": 300,
+        "basicChipMaterial": 1100,
+        "skillChipChestSR": 8,
+        "droneCombatBoostEXPCard": 12
+      },
+      "premium": {
+        "skillChipChestSSR": 6,
+        "premiumChipMaterial": 800,
+        "basicChipMaterial": 1600,
+        "skillChipChoiceChestUR": 1,
+        "droneCombatBoostEXPCard": 19
+      }
+    },
+    "overlordTraining": {
+      "advanced": {
+        "bondBadge": 3,
+        "trainingCertificate": 50,
+        "trainingGuidebook": 15000,
+        "trainingGuidebookChest": 60
+      },
+      "premium": {
+        "bondBadge": 9,
+        "trainingCertificate": 120,
+        "trainingGuidebookChest": 600
+      }
+    },
+    "overlordHandbook": {
+      "cost": 2500,
+      "durationDays": 30,
+      "approximateIntervalMonths": 2,
+      "rewards": {
+        "overlordSkillBadge10K": 1,
+        "gorillaOverlordShard": 130,
+        "overlordSkillBadge": 11000
+      }
+    },
+    "exclusiveWeapon": {
+      "cost": 2000,
+      "inSeasonOnly": true,
+      "rewards": {
+        "heroUniversalShardUR": 30,
+        "skillMedalLuckyChest": 4,
+        "resourceChoiceChestUR": 4,
+        "exclusiveWeaponShard": 70,
+        "resourceChoiceChestSSR": 16,
+        "skillMedal": 7000
+      }
+    }
+  },
+  "retainedAssumptions": {
+    "glitterFreeDays": 6,
+    "glitterMRPrice": 300,
+    "glitterMRLimit": 5,
+    "bullseyeFreeAmmo": 110,
+    "mobilizationVoucherGoldEquivalent": 500,
+    "note": "Daily totals and MR redemption assumptions are retained from earlier user confirmation; Mobilization voucher value confirmed as 500 Gold."
+  }
+};})(typeof self!=="undefined"?self:globalThis);
+
+ShopData.factoryOutputPer3Hours=[0,4,8,12,16,20,24,28,32,36,40,44,48,52,56,60,66,72,78,84,90,98,107,121,134,147];
+
+ShopData.bossDamageTiers=[{start:1000000000,end:1600000000,step:6000000},{start:1600000000,end:3500000000,step:19000000},{start:3500000000,end:5500000000,step:20000000},{start:5500000000,end:10000000000,step:45000000},{start:10000000000,end:18000000000,step:80000000}];
+ShopData.bossReward=function(damageG){const damage=Math.round(Number(damageG)*1e9);if(!Number.isFinite(damage)||damage<0)return 0;return ShopData.bossDamageTiers.reduce((sum,t)=>sum+Math.floor(Math.max(0,Math.min(damage,t.end)-t.start)/t.step),0)*60;};
+
+ShopData.passes=[
+  {
+    "id": "monthly",
+    "name": "Super Monthly",
+    "gold": 2500,
+    "frequency": "30 days",
+    "voucher": "monthlyPass"
+  },
+  {
+    "id": "coin",
+    "name": "Coin Weekly",
+    "gold": 500,
+    "frequency": "Weekly"
+  },
+  {
+    "id": "exp",
+    "name": "EXP Weekly",
+    "gold": 500,
+    "frequency": "Weekly"
+  },
+  {
+    "id": "parts",
+    "name": "Drone Parts Weekly",
+    "gold": 500,
+    "frequency": "Weekly",
+    "fromSeason": 1,
+    "previous": "Diamond Weekly"
+  },
+  {
+    "id": "components",
+    "name": "Drone Components Weekly",
+    "gold": 500,
+    "frequency": "Weekly",
+    "fromSeason": 2,
+    "previous": "Food Weekly"
+  },
+  {
+    "id": "core",
+    "name": "Armament Core Weekly",
+    "gold": 500,
+    "frequency": "Weekly",
+    "fromSeason": 4,
+    "previous": "Iron Weekly"
+  },
+  {
+    "id": "takeAll",
+    "name": "Weekly Take All",
+    "gold": 2000,
+    "frequency": "Weekly",
+    "voucher": "weeklyTakeAll"
+  },
+  {
+    "id": "heroAdvanced",
+    "name": "Hero Growth Advanced",
+    "gold": 500,
+    "frequency": "Event",
+    "event": "Bounty Hunter",
+    "voucher": "advancedPass"
+  },
+  {
+    "id": "heroPremium",
+    "name": "Hero Growth Premium",
+    "gold": 2000,
+    "frequency": "Event",
+    "event": "Bounty Hunter",
+    "voucher": "premiumPass"
+  },
+  {
+    "id": "overlordAdvanced",
+    "name": "Overlord Training Advanced",
+    "gold": 500,
+    "frequency": "Event",
+    "event": "Glittering Market",
+    "voucher": "advancedPass"
+  },
+  {
+    "id": "overlordPremium",
+    "name": "Overlord Training Premium",
+    "gold": 2000,
+    "frequency": "Event",
+    "event": "Glittering Market",
+    "voucher": "premiumPass"
+  },
+  {
+    "id": "droneAdvanced",
+    "name": "Drone Training Advanced",
+    "gold": 500,
+    "frequency": "Event",
+    "event": "Bullseye",
+    "voucher": "advancedPass"
+  },
+  {
+    "id": "dronePremium",
+    "name": "Drone Training Premium",
+    "gold": 2000,
+    "frequency": "Event",
+    "event": "Bullseye",
+    "voucher": "premiumPass"
+  },
+  {
+    "id": "seasonAdvanced",
+    "name": "Season Advanced",
+    "gold": 500,
+    "frequency": "Season",
+    "voucher": "advancedPass"
+  },
+  {
+    "id": "seasonLuxury",
+    "name": "Season Luxury",
+    "gold": 2000,
+    "frequency": "Season",
+    "voucher": "premiumPass"
+  },
+  {
+    "id": "weaponAdvanced",
+    "name": "Exclusive Weapon Advanced",
+    "gold": 500,
+    "frequency": "Release",
+    "maxSeason": 5,
+    "voucher": "advancedPass"
+  },
+  {
+    "id": "weaponPremium",
+    "name": "Exclusive Weapon Premium",
+    "gold": 2000,
+    "frequency": "Release",
+    "maxSeason": 5,
+    "voucher": "premiumPass"
+  }
+];
+
+ShopData.weaponHeroes={1:{Tank:"Kimberly",Air:"DVA",Missile:"Tesla"},2:{Tank:"Murphy",Air:"Carlie",Missile:"Swift"},3:{Tank:"Marshall",Air:"Schuyler",Missile:"McGregor"},4:{Air:"Lucius",Missile:"Adam",Tank:"Williams"},5:{Missile:"Fiona",Tank:"Stetmann",Air:"Morrison"}};
