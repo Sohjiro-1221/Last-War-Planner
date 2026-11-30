@@ -452,8 +452,9 @@ ShopData.passes=[
   },
   {
     "id": "seasonAdvanced",
-    "name": "Season Advanced",
-    "gold": 500,
+    "name": "Advanced Season Pass",
+    "voucherCount": 2,
+    "gold": 1000,
     "frequency": "Season",
     "voucher": "advancedPass"
   },
@@ -483,3 +484,6 @@ ShopData.passes=[
 ];
 
 ShopData.weaponHeroes={1:{Tank:"Kimberly",Air:"DVA",Missile:"Tesla"},2:{Tank:"Murphy",Air:"Carlie",Missile:"Swift"},3:{Tank:"Marshall",Air:"Schuyler",Missile:"McGregor"},4:{Air:"Lucius",Missile:"Adam",Tank:"Williams"},5:{Missile:"Fiona",Tank:"Stetmann",Air:"Morrison"}};
+
+ShopData.seasons={1:{name:"Crimson Plague",pack:"Mutant Crystal Pack"},2:{name:"Polar Storm",pack:"Coal Pack"},3:{name:"Golden Kingdom",pack:"Mithril Pack"},4:{name:"Evernight Isle",pack:"Stone Pack"},5:{name:"Wild West",pack:"Coffee Beans Pack"},6:{name:"Lost Rainforest",pack:"Rainforest Mushroom Pack"}};
+ShopData.paidGoldPacks=[500,1000,2000,2500,5000,10000,50000,100000].map(gold=>({gold,bonus:gold/20}));
