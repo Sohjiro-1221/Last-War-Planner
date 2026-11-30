@@ -37,3 +37,50 @@ jobs:
       - name: Deploy static planner
         id: deployment
         uses: actions/deploy-pages@v4
+
+
+  publish-dev:
+    if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check publishing credential
+        env:
+          DEV_PUBLISH_TOKEN: ${{ secrets.DEV_PUBLISH_TOKEN }}
+        run: |
+          if [ -z "$DEV_PUBLISH_TOKEN" ]; then
+            echo "::error::Add DEV_PUBLISH_TOKEN to this repository's Actions secrets with Contents read/write access to Sohjiro-1221/Last-War-Planner-Dev."
+            exit 1
+          fi
+      - name: Check out tested dev revision
+        uses: actions/checkout@v6
+        with:
+          path: source
+          persist-credentials: false
+      - name: Check out dev hosting repository
+        uses: actions/checkout@v6
+        with:
+          repository: Sohjiro-1221/Last-War-Planner-Dev
+          ref: main
+          token: ${{ secrets.DEV_PUBLISH_TOKEN }}
+          path: hosting
+      - name: Copy site and preserve dev domain
+        run: |
+          test -f source/dist/index.html
+          rsync -av --delete --exclude='.git/' --exclude='.github/' --exclude='README.md' source/dist/ hosting/
+          echo 'dev.lastwarplanner.com' > hosting/CNAME
+          touch hosting/.nojekyll
+      - name: Publish updated site
+        working-directory: hosting
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --all
+          if git diff --cached --quiet; then
+            echo "Dev site already matches this revision."
+            exit 0
+          fi
+          git commit -m "Publish dev revision $SOURCE_SHA"
+          git push origin HEAD:main
