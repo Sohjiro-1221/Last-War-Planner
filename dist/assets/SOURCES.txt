@@ -18,3 +18,7 @@ foodChest.png — https://cpt-hedge.com/images/items/food-chest-ur-.png
 ironChest.png — https://cpt-hedge.com/images/items/iron-chest-ur-.png
 droneComponents.png — https://cpt-hedge.com/images/items/lv-4-drone-component-chest.png
 armamentCore.png — https://cpt-hedge.com/images/items/armament-core.png
+Additional reusable item images (user supplied):
+decorationChestUR.png — https://cpt-hedge.com/images/items/decoration-chest-ur-.png
+droneComponentChoiceChest5.png — https://cpt-hedge.com/images/items/lv-5-drone-component-choice-chest.png
+droneComponentChest5.png — https://cpt-hedge.com/images/items/lv-5-drone-component-chest.png
