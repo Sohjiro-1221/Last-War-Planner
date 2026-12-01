@@ -50,18 +50,19 @@ function buy(s,item,n,reason){
  log(s,{date:iso(s.day),type:'shop',title:'Buy '+(key==='g'?(n*500).toLocaleString('en-US')+' Gold Bricks':n+' Mobilization Pack Voucher'+(n===1?'':'s')),detail:reason+' '+s.stock[key]+' '+(key==='g'?'Gold':'voucher')+' purchases remain this month.',spent:n*5000,quantity:n,item});
 }
 // Cash budgets count the base price; bonus Gold is inventory, never budget spending.
+function budgetLimit(cfg,kind,day){const begin=date(cfg.asOf),week=d=>d-((new Date(d).getUTCDay()+6)%7)*DAY,same=kind==='Daily'?day===begin:kind==='Weekly'?week(day)===week(begin):month(day)===month(begin);return Math.min(cfg['gold'+kind+'Budget']??Infinity,same?(cfg['gold'+kind+'Left']??Infinity):Infinity);}
 function cashRoom(cfg,ledger,day){
  const key=iso(day),week=d=>d-((new Date(d).getUTCDay()+6)%7)*DAY;
  const used=test=>ledger.reduce((n,p)=>n+(test(date(p.date))?p.paid:0),0);
- return Math.max(0,Math.min((cfg.goldDailyBudget??Infinity)-used(d=>d===day),(cfg.goldWeeklyBudget??Infinity)-used(d=>week(d)===week(day)),(cfg.goldMonthlyBudget??Infinity)-used(d=>month(d)===month(day))));
+ return Math.max(0,Math.min(budgetLimit(cfg,'Daily',day)-used(d=>d===day),budgetLimit(cfg,'Weekly',day)-used(d=>week(d)===week(day)),budgetLimit(cfg,'Monthly',day)-used(d=>month(d)===month(day))));
 }
 function reserveCash(cfg,ledger,paid,deadline,direct=false){
- const unlimited=[cfg.goldDailyBudget,cfg.goldWeeklyBudget,cfg.goldMonthlyBudget].every(x=>x==null);
+ const unlimited=[cfg.goldDailyBudget,cfg.goldWeeklyBudget,cfg.goldMonthlyBudget,cfg.goldDailyLeft,cfg.goldWeeklyLeft,cfg.goldMonthlyLeft].every(x=>x==null);
  if(unlimited)return iso(deadline);
  const days=new Map(),weeks=new Map(),months=new Map(),week=d=>d-((new Date(d).getUTCDay()+6)%7)*DAY;
  for(const p of ledger){const day=date(p.date),w=week(day),m=p.date.slice(0,7);days.set(day,(days.get(day)||0)+p.paid);weeks.set(w,(weeks.get(w)||0)+p.paid);months.set(m,(months.get(m)||0)+p.paid);}
  let best=null,bestWeekly=Infinity;
- for(let day=direct?deadline:date(cfg.asOf);day<=deadline;day+=DAY){const weekly=weeks.get(week(day))||0;const room=Math.min((cfg.goldDailyBudget??Infinity)-(days.get(day)||0),(cfg.goldWeeklyBudget??Infinity)-weekly,(cfg.goldMonthlyBudget??Infinity)-(months.get(month(day))||0));if(room>=paid&&weekly<bestWeekly){best=day;bestWeekly=weekly;if(!weekly)break;}}
+ for(let day=direct?deadline:date(cfg.asOf);day<=deadline;day+=DAY){const weekly=weeks.get(week(day))||0;const room=Math.min(budgetLimit(cfg,'Daily',day)-(days.get(day)||0),budgetLimit(cfg,'Weekly',day)-weekly,budgetLimit(cfg,'Monthly',day)-(months.get(month(day))||0));if(room>=paid&&weekly<bestWeekly){best=day;bestWeekly=weekly;if(!weekly)break;}}
  return best===null?null:iso(best);
 }
 function fundGold(s,orders,cfg){
@@ -216,14 +217,14 @@ function weekDate(value){
  if(week<1||week>53||new Date(result+3*DAY).getUTCFullYear()!==year)throw Error('Choose a valid season week.');return result;
 }
 function schedule(cfg){
- if(cfg.timelineSeason===0){const begin=date(cfg.asOf),monday=begin-((new Date(begin).getUTCDay()+6)%7)*DAY;return {events:[],markers:[{start:begin,title:"Season 0 — event schedule needed",detail:"Season 0 event dates are not modeled. This forecast includes income, monthly shop commitments and selected weekly/monthly passes only."}],lastDay:monday+(cfg.weeks*7-1)*DAY};}
+ if(cfg.timelineSeason===0&&(!cfg.nextSeasonDate||cfg.nextSeasonDate==='unknown')){const begin=date(cfg.asOf),monday=begin-((new Date(begin).getUTCDay()+6)%7)*DAY;return {events:[],markers:[{start:begin,title:"Season 0 — event schedule needed",detail:"Season 0 event dates are not modeled. This forecast includes income, monthly shop commitments and selected weekly/monthly passes only."}],lastDay:monday+(cfg.weeks*7-1)*DAY};}
 
  const begin=date(cfg.asOf),monday=begin-((new Date(begin).getUTCDay()+6)%7)*DAY,inSeason=cfg.phase==='season',seasonStart=inSeason?(cfg.seasonCurrentWeek!=null?monday-(Number(cfg.seasonCurrentWeek)-1)*7*DAY:weekDate(cfg.seasonWeek)):null;
  if(inSeason&&cfg.seasonCurrentWeek!=null&&(!Number.isInteger(Number(cfg.seasonCurrentWeek))||Number(cfg.seasonCurrentWeek)<1||Number(cfg.seasonCurrentWeek)>8))throw Error('Choose season week 1–8.');
  const anchor=inSeason?seasonStart+Math.floor((begin-seasonStart)/(7*DAY))*7*DAY:cfg.start?date(cfg.start):monday;
  const idx=names.indexOf(cfg.event),next=cfg.nextSeasonDate&&cfg.nextSeasonDate!=='unknown'?date(cfg.nextSeasonDate):cfg.nextSeasonKnown==='known'?weekDate(cfg.nextSeasonWeek):null;
  if(inSeason&&(begin<seasonStart||begin>=seasonStart+56*DAY))throw Error('The inventory date must be within this season’s eight weeks. Otherwise select Off-season.');
- if(!inSeason&&(idx<0||begin<anchor||begin>=anchor+7*DAY))throw Error('Choose a current event and a start date within seven days of the inventory date.');
+ if(cfg.timelineSeason!==0&&!inSeason&&(idx<0||begin<anchor||begin>=anchor+7*DAY))throw Error('Choose a current event and a start date within seven days of the inventory date.');
  if(next!==null&&(next<=begin||(next-anchor)%(7*DAY)!==0))throw Error('The next season must start after the inventory date, aligned with the current event’s weekly start.');
  if(next!==null&&inSeason&&next<seasonStart+56*DAY)throw Error('The next season cannot start before this eight-week season ends.');
  const seasonal=[null,'Bounty Hunter','Glittering Market','Bullseye','Total Mobilization','Bounty Hunter','Glittering Market','Bullseye'];
@@ -232,7 +233,7 @@ function schedule(cfg){
   const start=anchor+i*7*DAY;let name,phaseNote;
   const activeSeason=next!==null&&start>=next?next:seasonStart;
   if(activeSeason!==null&&start>=activeSeason){const w=Math.floor((start-activeSeason)/(7*DAY));name=w<8?seasonal[w]:off[(w-8)%4];phaseNote=w<8?'Season week '+(w+1):'Projected off-season; next season start unknown.';}
-  else {name=names[(idx+i)%4];phaseNote=next===null?'Projected off-season; next season start unknown.':'Off-season';}
+  else {name=cfg.timelineSeason===0?null:names[(idx+i)%4];phaseNote=next===null?'Projected off-season; next season start unknown.':'Off-season';}
   const seasonNumber=Number(cfg.timelineSeason??cfg.passSeason??1)+(next!==null&&start>=next?1:0);
   const weekInSeason=activeSeason!==null?Math.floor((start-activeSeason)/(7*DAY)):null;
   const isSeason=weekInSeason!==null&&weekInSeason>=0&&weekInSeason<8;
@@ -244,7 +245,7 @@ function schedule(cfg){
   if(battlePass&&(name!=='Glittering Market'||overlordAvailable(cfg,start)))weekPasses.push(battlePass);
   if(isSeason){weekPasses.push('Season Pass');if(seasonNumber>=1&&seasonNumber<=5){const order=seasonNumber<=3?['Tank','Air','Missile']:seasonNumber===4?['Air','Missile','Tank']:['Missile','Tank','Air'];for(let j=0;j<3;j++){const release=[0,2,5][j];if(weekInSeason===release||weekInSeason===release+1)weekPasses.push((shopData.weaponHeroes?.[seasonNumber]?.[order[j]]||order[j])+' EW Pass'+(weekInSeason===release?' (opens Thu)':' (until Thu)'));}}}
   weeklyHeaders.push({passes:weekPasses,start,end:start+6*DAY,title:timing+' — '+(name||'No Crystal Shop event')+(isSeason&&weekInSeason===0?' · Season starts':isSeason&&weekInSeason===7?' · Season ends':'') ,detail:'Week of '+iso(start)+' to '+iso(start+6*DAY)+'. '+(phaseNote||'')+(isSeason&&weekInSeason===7?' Season ends at the end of this week.':'')});
-  if(!name){markers.push({start,title:'Season starts — no Crystal Shop event',detail:'Season week 1 has none of the four planned shop events. Save resources; Bounty Hunter starts next week.'});continue;}
+  if(!name){markers.push({start,title:cfg.timelineSeason===0&&start<next?'Before Season 1 — event schedule not modeled':'Season starts — no Crystal Shop event',detail:'Season week 1 has none of the four planned shop events. Save resources; Bounty Hunter starts next week.'});continue;}
   const eventStart=start+DAY,duration=name==='Bullseye'?5:6,end=eventStart+(duration-1)*DAY;
   events.push({name,start:eventStart,weekStart:start,end,deadline:Math.max(begin,end),current:i===0,skip:i===0&&(cfg.finished==='yes'||begin>end),phaseNote});
  }
@@ -274,7 +275,7 @@ function mobilizationRewards(units){
 function passSchedule(cfg,scheduled){
  const begin=date(cfg.asOf),last=scheduled.lastDay,monday=begin-((new Date(begin).getUTCDay()+6)%7)*DAY,items=[],notes=[];
  const currentStart=cfg.timelineSeason!==0&&cfg.phase==='season'?(cfg.seasonCurrentWeek?monday-(Number(cfg.seasonCurrentWeek)-1)*7*DAY:weekDate(cfg.seasonWeek)):null;
- const next=cfg.timelineSeason===0?null:cfg.nextSeasonDate&&cfg.nextSeasonDate!=='unknown'?date(cfg.nextSeasonDate):cfg.nextSeasonKnown==='known'?weekDate(cfg.nextSeasonWeek):null;
+ const next=cfg.nextSeasonDate&&cfg.nextSeasonDate!=='unknown'?date(cfg.nextSeasonDate):cfg.nextSeasonKnown==='known'?weekDate(cfg.nextSeasonWeek):null;
  const era=day=>Number(cfg.passSeason??5)+(next!==null&&day>=next?1:0);
  const add=(p,day,extra={})=>{if(day>=begin&&day<=last)items.push({...p,day,...extra});};
  for(const p of shopData.passes||[]){if(cfg.singleEW&&p.id==='weaponAdvanced')continue;const tier=p.id.endsWith('Advanced')?'Advanced':'Premium';const typedWeapons=p.frequency==='Release'&&['Tank','Air','Missile'].some(type=>typeof cfg['weapon'+type+tier]==='boolean');if(p.frequency==='Release'&&typedWeapons){if(!['Tank','Air','Missile'].some(type=>cfg['weapon'+type+tier]))continue;}else if(!cfg['pass_'+p.id])continue;

@@ -1,0 +1,10 @@
+import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
+const c=vm.createContext({});vm.runInContext(fs.readFileSync('dist/shop-data.js','utf8'),c);vm.runInContext(fs.readFileSync('dist/engine.js','utf8').replace('root.CrystalEngine={','root.CrystalEngine={cashRoom,reserveCash,'),c);const E=c.CrystalEngine;
+const cfg={asOf:'2026-11-30',goldDailyBudget:1000,goldWeeklyBudget:2000,goldMonthlyBudget:5000,goldDailyLeft:0,goldWeeklyLeft:500,goldMonthlyLeft:0};
+assert.equal(E.cashRoom(cfg,[],E.date('2026-11-30')),0);assert.equal(E.cashRoom(cfg,[],E.date('2026-12-01')),500);assert.equal(E.cashRoom(cfg,[],E.date('2026-12-07')),1000);
+assert.equal(E.reserveCash(cfg,[],500,E.date('2026-12-02')),'2026-12-01');assert.equal(E.reserveCash({...cfg,goldDailyBudget:null,goldWeeklyBudget:null,goldMonthlyBudget:null},[],500,E.date('2026-11-30')),null);
+const zero={asOf:'2026-11-30',timelineSeason:0,passSeason:0,phase:'offseason',seasonTiming:'none',event:'Bounty Hunter',nextSeasonDate:'2026-12-14',weeks:14};
+const schedule=E.schedule(zero);assert(schedule.events.every(x=>x.start>=E.date('2026-12-14')));assert.equal(schedule.events[0].name,'Bounty Hunter');assert.equal(E.iso(schedule.events[0].start),'2026-12-22');
+const passes=E.passSchedule({...zero,pass_seasonAdvanced:true},schedule);assert.equal(E.iso(passes.items.find(x=>x.id==='seasonAdvanced').day),'2026-12-14');
+assert.equal(E.schedule({...zero,nextSeasonDate:'unknown'}).events.length,0);
+console.log('Current-period remaining budgets reset correctly; Season 0 schedules known S1 events and passes.');
