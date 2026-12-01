@@ -6,7 +6,7 @@
   "description": "Browser-only Last War resource planner",
   "scripts": {
     "start": "node scripts/preview.mjs",
-    "test": "node scripts/check-static.mjs && node gold-events-test.mjs && node glitter-controls-test.mjs && node monthly-targets-test.mjs && node paid-purchases-test.mjs && node priority-glitter-test.mjs && node priority-timing-test.mjs"
+    "test": "node scripts/check-static.mjs && node gold-events-test.mjs && node glitter-controls-test.mjs && node monthly-targets-test.mjs && node event-calendar-test.mjs && node paid-purchases-test.mjs && node priority-glitter-test.mjs && node priority-timing-test.mjs"
   },
   "engines": {
     "node": ">=22"
