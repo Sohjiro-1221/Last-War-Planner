@@ -354,57 +354,57 @@ ShopData.bossReward=function(damageG){const damage=Math.round(Number(damageG)*1e
 ShopData.passes=[
   {
     "id": "monthly",
-    "name": "Super Monthly",
+    "name": "Super Monthly Pass",
     "gold": 2500,
     "frequency": "30 days",
     "voucher": "monthlyPass"
   },
   {
     "id": "coin",
-    "name": "Coin Weekly",
+    "name": "Coin Weekly Pass",
     "gold": 500,
     "frequency": "Weekly"
   },
   {
     "id": "exp",
-    "name": "EXP Weekly",
+    "name": "EXP Weekly Pass",
     "gold": 500,
     "frequency": "Weekly"
   },
   {
     "id": "parts",
-    "name": "Drone Parts Weekly",
+    "name": "Drone Parts Weekly Pass",
     "gold": 500,
     "frequency": "Weekly",
     "fromSeason": 1,
-    "previous": "Diamond Weekly"
+    "previous": "Diamond Weekly Pass"
   },
   {
     "id": "components",
-    "name": "Drone Components Weekly",
+    "name": "Drone Components Weekly Pass",
     "gold": 500,
     "frequency": "Weekly",
     "fromSeason": 2,
-    "previous": "Food Weekly"
+    "previous": "Food Weekly Pass"
   },
   {
     "id": "core",
-    "name": "Armament Core Weekly",
+    "name": "Armament Core Weekly Pass",
     "gold": 500,
     "frequency": "Weekly",
     "fromSeason": 4,
-    "previous": "Iron Weekly"
+    "previous": "Iron Weekly Pass"
   },
   {
     "id": "takeAll",
-    "name": "Weekly Take All",
+    "name": "Weekly Take All Pass",
     "gold": 2000,
     "frequency": "Weekly",
     "voucher": "weeklyTakeAll"
   },
   {
     "id": "heroAdvanced",
-    "name": "Hero Growth Advanced",
+    "name": "Hero Growth Advanced Battle Pass",
     "gold": 500,
     "frequency": "Event",
     "event": "Bounty Hunter",
@@ -412,7 +412,7 @@ ShopData.passes=[
   },
   {
     "id": "heroPremium",
-    "name": "Hero Growth Premium",
+    "name": "Hero Growth Premium Battle Pass",
     "gold": 2000,
     "frequency": "Event",
     "event": "Bounty Hunter",
@@ -420,7 +420,7 @@ ShopData.passes=[
   },
   {
     "id": "overlordAdvanced",
-    "name": "Overlord Training Advanced",
+    "name": "Overlord Training Advanced Battle Pass",
     "gold": 500,
     "frequency": "Event",
     "event": "Glittering Market",
@@ -428,7 +428,7 @@ ShopData.passes=[
   },
   {
     "id": "overlordPremium",
-    "name": "Overlord Training Premium",
+    "name": "Overlord Training Premium Battle Pass",
     "gold": 2000,
     "frequency": "Event",
     "event": "Glittering Market",
@@ -436,7 +436,7 @@ ShopData.passes=[
   },
   {
     "id": "droneAdvanced",
-    "name": "Drone Training Advanced",
+    "name": "Drone Training Advanced Battle Pass",
     "gold": 500,
     "frequency": "Event",
     "event": "Bullseye",
@@ -444,7 +444,7 @@ ShopData.passes=[
   },
   {
     "id": "dronePremium",
-    "name": "Drone Training Premium",
+    "name": "Drone Training Premium Battle Pass",
     "gold": 2000,
     "frequency": "Event",
     "event": "Bullseye",
@@ -460,7 +460,7 @@ ShopData.passes=[
   },
   {
     "id": "seasonLuxury",
-    "name": "Season Luxury",
+    "name": "Luxury Season Pass",
     "gold": 2000,
     "frequency": "Season",
     "voucher": "premiumPass"
@@ -485,5 +485,5 @@ ShopData.passes=[
 
 ShopData.weaponHeroes={1:{Tank:"Kimberly",Air:"DVA",Missile:"Tesla"},2:{Tank:"Murphy",Air:"Carlie",Missile:"Swift"},3:{Tank:"Marshall",Air:"Schuyler",Missile:"McGregor"},4:{Air:"Lucius",Missile:"Adam",Tank:"Williams"},5:{Missile:"Fiona",Tank:"Stetmann",Air:"Morrison"}};
 
-ShopData.seasons={1:{name:"Crimson Plague",pack:"Mutant Crystal Pack"},2:{name:"Polar Storm",pack:"Coal Pack"},3:{name:"Golden Kingdom",pack:"Mithril Pack"},4:{name:"Evernight Isle",pack:"Stone Pack"},5:{name:"Wild West",pack:"Coffee Beans Pack"},6:{name:"Lost Rainforest",pack:"Rainforest Mushroom Pack"}};
+ShopData.seasons={1:{name:"Crimson Plague",pack:"Mutant Crystal Pack",icon:"mutantCrystals",color:"#c084fc"},2:{name:"Polar Storm",pack:"Coal Pack",icon:"coal",color:"#60a5fa"},3:{name:"Golden Kingdom",pack:"Mithril Pack",icon:"mithril",color:"#fbbf24"},4:{name:"Evernight Isle",pack:"Stone Pack",icon:"stone",color:"#818cf8"},5:{name:"Wild West",pack:"Coffee Beans Pack",icon:"coffeeBean",color:"#92400e"},6:{name:"Lost Rainforest",pack:"Rainforest Mushroom Pack",icon:"rainforestMushroom",color:"#4ade80"},7:{name:"Return to the Golden Realm",pack:"Mithril Pack",icon:"mithril",color:"#fbbf24"}};
 ShopData.paidGoldPacks=[500,1000,2000,2500,5000,10000,50000,100000].map(gold=>({gold,bonus:gold/20}));

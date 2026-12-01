@@ -22,3 +22,11 @@ Additional reusable item images (user supplied):
 decorationChestUR.png — https://cpt-hedge.com/images/items/decoration-chest-ur-.png
 droneComponentChoiceChest5.png — https://cpt-hedge.com/images/items/lv-5-drone-component-choice-chest.png
 droneComponentChest5.png — https://cpt-hedge.com/images/items/lv-5-drone-component-chest.png
+
+mutantCrystals.png — https://cpt-hedge.com/images/resources/mutant-crystals.png
+coal.png — https://cpt-hedge.com/images/resources/coal.png
+mithril.png — https://cpt-hedge.com/images/resources/mithril.png
+stone.png — https://cpt-hedge.com/images/resources/stone.png
+coffeeBean.png — https://cpt-hedge.com/images/resources/coffee-bean.png
+rainforestMushroom.png — https://cpt-hedge.com/images/resources/rainforest-mushroom.png
+Season accents: https://cpt-hedge.com/buildings/tank-base (sidebar dark-mode labels, checked 2026-12-01). S1 purple-400 #c084fc; S2 blue-400 #60a5fa; S3/S7 amber-400 #fbbf24; S4 indigo-400 #818cf8; S5 amber-800 #92400e; S6 green-400 #4ade80.
