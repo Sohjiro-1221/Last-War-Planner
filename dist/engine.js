@@ -245,8 +245,8 @@ function schedule(cfg){
   const battlePass={'Bounty Hunter':'Hero Growth Battle Pass','Glittering Market':'Overlord Training Battle Pass','Bullseye':'Drone Training Battle Pass'}[name];
   if(battlePass&&(name!=='Glittering Market'||overlordAvailable(cfg,start)))weekPasses.push(battlePass);
   if(isSeason){weekPasses.push('Season Pass');if(seasonNumber>=1&&seasonNumber<=5){const order=seasonNumber<=3?['Tank','Air','Missile']:seasonNumber===4?['Air','Missile','Tank']:['Missile','Tank','Air'];for(let j=0;j<3;j++){const release=[0,2,5][j];if(weekInSeason===release||weekInSeason===release+1)weekPasses.push((shopData.weaponHeroes?.[seasonNumber]?.[order[j]]||order[j])+' EW Pass'+(weekInSeason===release?' (opens Thu)':' (until Thu)'));}}}
-  weeklyHeaders.push({passes:weekPasses,seasonNumber,start,end:start+6*DAY,title:timing+' — '+(name||'No Crystal Shop event')+(isSeason&&weekInSeason===0?' · Season starts':isSeason&&weekInSeason===7?' · Season ends':'') ,detail:'Week of '+iso(start)+' to '+iso(start+6*DAY)+'. '+(phaseNote||'')+(isSeason&&weekInSeason===7?' Season ends at the end of this week.':'')});
-  if(!name){markers.push({start,title:cfg.timelineSeason===0&&start<next?'Before Season 1 — event schedule not modeled':'Season starts — no Crystal Shop event',detail:'Season week 1 has none of the four planned shop events. Save resources; Bounty Hunter starts next week.'});continue;}
+  weeklyHeaders.push({passes:weekPasses,seasonNumber,isSeason,start,end:start+6*DAY,title:timing+' — '+(name||(isSeason&&weekInSeason===0?'Season Starts':'No Hot Deals Event'))+(isSeason&&weekInSeason===0?'':isSeason&&weekInSeason===7?' · Season ends':'') ,detail:'Week of '+iso(start)+' to '+iso(start+6*DAY)+'. '+(phaseNote||'')+(isSeason&&weekInSeason===7?' Season ends at the end of this week.':'')});
+  if(!name){markers.push({start,title:cfg.timelineSeason===0&&start<next?'Before Season 1 — event schedule not modeled':'Season Starts',detail:'Season week 1 has none of the four planned Hot Deals events. Save resources; Bounty Hunter starts next week.'});continue;}
   const eventStart=start+DAY,duration=name==='Bullseye'?5:6,end=eventStart+(duration-1)*DAY;
   events.push({name,start:eventStart,weekStart:start,end,deadline:Math.max(begin,end),current:i===0,skip:i===0&&(cfg.finished==='yes'||begin>end),phaseNote});
  }
@@ -336,9 +336,25 @@ function advancePurchases(input,cfg){
    r.silver=0;r.gold=0;r.paymentPlan=[];r.glitterPacks=g?{valueII:0,valueIII:0,gold200:0,gold500:0,gold1000:0}:undefined;r.title='Complete '+r.event+' spending';
   }rows.push(r);
  }
+ // Only the remaining monthly minimum may be stocked ahead of demand.
+ const purchased=new Map(),stockFields={s:'shopSilver',g:'shopGold',v:'shopVouchers',pw:'shopWeeklyTakeAll',pa:'shopAdvancedPass',pp:'shopPremiumPass',d:'shopDiamonds'};
+ for(const r of [...rows])if(r.type==='shop'){
+  const entry=Object.entries(monthlyItems).find(([,m])=>m.item===r.item);if(!entry)continue;
+  const [k,m]=entry,period=r.date.slice(0,7),id=period+':'+k;
+  if(!purchased.has(id))purchased.set(id,period===cfg.asOf.slice(0,7)?Math.max(0,m.cap-(cfg[stockFields[k]]??m.cap)):0);
+  const prior=purchased.get(id),eligible=Math.min(r.quantity,Math.max(0,(cfg.shopTargets?.[k]||0)-prior));purchased.set(id,prior+r.quantity);
+  r.advanceMonthly=eligible>0;
+  if(eligible>0&&eligible<r.quantity){
+   const key={s:'silver',g:'gold',v:'vouchers',pw:'weeklyTakeAll',pa:'advancedPass',pp:'premiumPass',diamonds:'diamonds'}[m.state],remaining=r.quantity-eligible;
+   const needed={...r,advanceMonthly:false,quantity:remaining,spent:remaining*m.cost,title:'Buy '+(remaining*m.amount).toLocaleString('en-US')+' '+m.name,balance:{...r.balance}};
+   r.quantity=eligible;r.spent=eligible*m.cost;r.title='Buy '+(eligible*m.amount).toLocaleString('en-US')+' '+m.name;r.balance={...r.balance,crystals:r.balance.crystals+remaining*m.cost,[key]:r.balance[key]-remaining*m.amount};
+   rows.splice(rows.indexOf(r)+1,0,needed);
+  }
+ }
  for(const r of [...rows]){
   let delta=r.moveDelta,earliest=cfg.asOf;
   if(r.type==='shop'){
+   if(!r.advanceMonthly)continue;
    const entry=Object.values(monthlyItems).find(m=>m.item===r.item);if(!entry)continue;
    const key={s:'silver',g:'gold',v:'vouchers',pw:'weeklyTakeAll',pa:'advancedPass',pp:'premiumPass',diamonds:'diamonds'}[entry.state];delta={crystals:-r.quantity*entry.cost,[key]:r.quantity*entry.amount};earliest=r.date.slice(0,7)+'-01';
   }else if(r.type==='pass'&&r.status==='Met'){
@@ -448,7 +464,7 @@ function plan(cfg,onProgress){
  for(let day=begin;day<=monthEnd;day+=DAY){
   if(onProgress)onProgress({date:iso(day),percent:Math.round((day-begin)/(monthEnd-begin+DAY)*100)});
   const ev=events.find(x=>day>=Math.max(begin,x.start)&&day<=x.deadline)||{start:-1,current:false};
-  for(const s of states){s.day=day;for(const header of scheduled.weeklyHeaders||[])if(day===header.start||(day===begin&&day>header.start&&day<=header.end))log(s,{date:iso(day),type:'week',title:header.title,weekPasses:header.passes,seasonNumber:header.seasonNumber,detail:header.detail,start:iso(header.start),end:iso(header.end)});daily(s,day,cfg,day===begin,ev);for(const marker of scheduled.markers)if(day===marker.start||(day===begin&&day>marker.start&&day<marker.start+7*DAY))log(s,{date:iso(day),type:'schedule',title:marker.title,detail:marker.detail});}
+  for(const s of states){s.day=day;for(const header of scheduled.weeklyHeaders||[])if(day===header.start||(day===begin&&day>header.start&&day<=header.end))log(s,{date:iso(day),type:'week',title:header.title,weekPasses:header.passes,seasonNumber:header.seasonNumber,isSeason:header.isSeason,detail:header.detail,start:iso(header.start),end:iso(header.end)});daily(s,day,cfg,day===begin,ev);for(const marker of scheduled.markers)if(day===marker.start||(day===begin&&day>marker.start&&day<marker.start+7*DAY))log(s,{date:iso(day),type:'schedule',title:marker.title,detail:marker.detail});}
   for(const p of passes.items.filter(p=>p.early===day&&p.day>day))states=prune(states.flatMap(s=>passOptions(s,p,cfg,true)),day);
   for(const p of passes.items.filter(p=>p.day===day))states=prune(states.flatMap(s=>p.frequency==='30 days'&&s.monthlyPrepaid===p.day?[s]:passOptions(s,p,cfg)),day);
   const due=events.find(x=>x.deadline===day);
