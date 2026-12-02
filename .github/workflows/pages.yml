@@ -95,10 +95,19 @@ jobs:
           token: ${{ secrets.DEV_PUBLISH_TOKEN }}
           path: hosting
       - name: Copy site and preserve dev domain
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           test -f source/dist/index.html
-          (cd source && node scripts/version.mjs dev "$GITHUB_SHA")
-          rsync -av --delete --exclude='.git/' --exclude='.github/' --exclude='README.md' source/dist/ hosting/
+          main_sha=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [ "$GITHUB_SHA" = "$main_sha" ]; then
+            (cd source && node scripts/version.mjs release)
+          else
+            (cd source && node scripts/version.mjs dev "$GITHUB_SHA")
+          fi
+          # Fresh checkouts can give different same-sized files the same timestamp.
+          rsync -av --checksum --delete --exclude='.git/' --exclude='.github/' --exclude='README.md' --exclude='/CNAME' source/dist/ hosting/
+          cmp source/dist/index.html hosting/index.html
           echo 'dev.lastwarplanner.com' > hosting/CNAME
           touch hosting/.nojekyll
       - name: Publish updated site
