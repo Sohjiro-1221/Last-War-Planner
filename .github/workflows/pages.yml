@@ -17,28 +17,39 @@ jobs:
       - uses: actions/checkout@v6
       - name: Check static site and planner calculations
         run: npm test
-  deploy:
+  package-pages:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: check
     runs-on: ubuntu-latest
+    outputs:
+      artifact-name: ${{ steps.artifact-name.outputs.name }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Stamp the production version
+        run: node scripts/version.mjs release
+      - name: Name the Pages artifact for this run attempt
+        id: artifact-name
+        run: echo "name=github-pages-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v5.0.0
+        with:
+          path: dist
+          name: ${{ steps.artifact-name.outputs.name }}
+
+  deploy:
+    needs: package-pages
+    runs-on: ubuntu-latest
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/configure-pages@v5
-      - name: Stamp the production version
-        run: node scripts/version.mjs release
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: dist
       - name: Deploy static planner
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5.0.1
+        with:
+          artifact_name: ${{ needs.package-pages.outputs.artifact-name }}
 
   tag-release:
     needs: deploy
