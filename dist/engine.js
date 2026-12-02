@@ -105,7 +105,7 @@ function daily(s,day,cfg,first,event){
  if(!first&&event.name==='Glittering Market'&&day>=event.start&&day<=event.end){s.k+=60;log(s,{date:iso(day),type:'coin_income',event:event.name,title:'Collect 60 Glitter Coins',detail:'Daily Diamond purchase: 60 Coins. Diamond costs are not tracked.'});}
  s.day=day;s.weekly=cfg.weekly;s.incomeConfig=cfg;if(cfg.dailyAmmo&&!first&&event.name==='Bullseye'&&day>=event.start&&day<=event.start+4*DAY){s.a+=22;log(s,{date:iso(day),type:'ammo_income',title:'Collect 22 Ammo',detail:'Bullseye daily Ammo, Tuesday–Saturday.'});}
  if(month(day)!==s.month){s.month=month(day);s.stock={s:cfg.capSilver,g:cfg.capGold,v:cfg.capVoucher,pw:2,pa:4,pp:2,d:80};log(s,{date:iso(day),type:'reset',title:'Crystal shop resets',detail:'New monthly stock is available. Keep crystals liquid for upcoming events; remaining monthly purchases are batched before reset.'});}
- if(!first){const weekday=new Date(day).getUTCDay();const sources=cfg.sixDayIncome?[['Weekly Boss Damage',weekday===1?(cfg.weeklyBoss||0)*7:0],['VS Chests',weekday!==0?6500*7:0],['Daily Attack Chest',weekday!==0?2500*7:0],['Factory Production',cfg.factory||0]]:[['Projected Crystal Income',incomeUnits(cfg,day)]];for(const [source,units] of sources)if(units){s.c+=units;log(s,{date:iso(day),type:'income',title:'Collect '+(units/7).toLocaleString('en-US')+' Crystals — '+source,detail:source+' collection.',income:units/7,source});}}
+ if(!first){const weekday=new Date(day).getUTCDay();const sources=cfg.sixDayIncome?[['Weekly Boss Damage',weekday===1?(cfg.weeklyBoss||0)*7:0],['VS Chests',weekday!==0?6500*7:0],['Daily Attack Chest',weekday!==0?2500*7:0],['Factory Production',cfg.factory||0]]:[['Projected Crystal Income',incomeUnits(cfg,day)]];const collections=cfg.sixDayIncome?[sources[0],[sources.slice(1).filter(([,units])=>units).map(([name])=>name).join(' + '),sources.slice(1).reduce((total,[,units])=>total+units,0)]]:sources;for(const [source,units] of collections)if(units){s.c+=units;log(s,{date:iso(day),type:'income',title:'Collect '+(units/7).toLocaleString('en-US')+' Crystals — '+source,detail:source+' collection.',income:units/7,source});}}
 
  if(day===event.start||(first&&event.current))log(s,{date:iso(day),start:iso(event.start),end:iso(event.end),type:'event_start',title:(day===event.start?'Event starts — ':'Current event — ')+event.name,detail:event.skip?'Already finished; no further event spending is scheduled.':'Keep resources available for this event. Required purchases are batched on its action date. '+(event.phaseNote||''),status:event.skip?'Finished':undefined});
  const now=new Date(day),reset=Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+1,1);
@@ -246,7 +246,7 @@ function schedule(cfg){
   const battlePass={'Bounty Hunter':'Hero Growth Battle Pass','Glittering Market':'Overlord Training Battle Pass','Bullseye':'Drone Training Battle Pass'}[name];
   if(battlePass&&(name!=='Glittering Market'||overlordAvailable(cfg,start)))weekPasses.push(battlePass);
   if(isSeason){weekPasses.push('Season Pass');if(seasonNumber>=1&&seasonNumber<=5){const order=seasonNumber<=3?['Tank','Air','Missile']:seasonNumber===4?['Air','Missile','Tank']:['Missile','Tank','Air'];for(let j=0;j<3;j++){const release=[0,2,5][j];if(weekInSeason===release||weekInSeason===release+1)weekPasses.push((shopData.weaponHeroes?.[seasonNumber]?.[order[j]]||order[j])+' EW Pass'+(weekInSeason===release?' (opens Thu)':' (until Thu)'));}}}
-  weeklyHeaders.push({passes:weekPasses,seasonNumber,isSeason,start,end:start+6*DAY,title:timing+' — '+(name||(isSeason&&weekInSeason===0?'Season Starts':'No Hot Deals Event'))+(isSeason&&weekInSeason===0?'':isSeason&&weekInSeason===7?' · Season ends':'') ,detail:'Week of '+iso(start)+' to '+iso(start+6*DAY)+'. '+(phaseNote||'')+(isSeason&&weekInSeason===7?' Season ends at the end of this week.':'')});
+  weeklyHeaders.push({passes:weekPasses,seasonNumber:upcomingPre?Number(cfg.timelineSeason??cfg.passSeason??1)+1:seasonNumber,isSeason,start,end:start+6*DAY,title:timing+' — '+(name||(isSeason&&weekInSeason===0?'Season Starts':'No Hot Deals Event'))+(isSeason&&weekInSeason===0?'':isSeason&&weekInSeason===7?' · Season ends':'') ,detail:'Week of '+iso(start)+' to '+iso(start+6*DAY)+'. '+(phaseNote||'')+(isSeason&&weekInSeason===7?' Season ends at the end of this week.':'')});
   if(!name){markers.push({start,title:cfg.timelineSeason===0&&start<next?'Before Season 1 — event schedule not modeled':'Season Starts',detail:'Season week 1 has none of the four planned Hot Deals events. Save resources; Bounty Hunter starts next week.'});continue;}
   const eventStart=start+DAY,duration=name==='Bullseye'?5:6,end=eventStart+(duration-1)*DAY;
   events.push({name,start:eventStart,weekStart:start,end,deadline:Math.max(begin,end),current:i===0,skip:i===0&&(cfg.finished==='yes'||begin>end),phaseNote});
@@ -372,7 +372,7 @@ function advancePurchases(input,cfg){
    const g=r.glitterPacks,delta={silver:-(r.silver||0),gold:-(r.gold||0)};
    if(g)delta.coins=g.valueII*80+g.valueIII*100+(g.gold200||0)*200+(g.gold500||0)*500+(g.gold1000||0)*1000;
    else delta.ammo=(r.silver||0)/5000*10;
-   const before=rows.at(-1)?.balance||initial,acquired={...before};for(const [k,n] of Object.entries(delta))acquired[k]=(acquired[k]||0)+n;
+   const acquired={...r.balance,coins:r.balance.coins+(r.coinsSpent||0),ammo:r.balance.ammo+(r.ammoUsed||0)};
    rows.push({...r,type:'event_purchase',purchaseOnly:true,mr:0,requestedMR:0,coinsSpent:0,ammoUsed:0,fillerItem:null,reward1000Goal:false,customCoinGoal:0,coinBuyGoal:0,status:'Purchased',balance:acquired,moveDelta:delta});
    r.silver=0;r.gold=0;r.paymentPlan=[];r.glitterPacks=g?{valueII:0,valueIII:0,gold200:0,gold500:0,gold1000:0}:undefined;r.title='Complete '+r.event+' spending';
   }rows.push(r);
@@ -387,8 +387,8 @@ function advancePurchases(input,cfg){
   r.advanceMonthly=eligible>0;
   if(eligible>0&&eligible<r.quantity){
    const key={s:'silver',g:'gold',v:'vouchers',pw:'weeklyTakeAll',pa:'advancedPass',pp:'premiumPass',diamonds:'diamonds'}[m.state],remaining=r.quantity-eligible;
-   const needed={...r,advanceMonthly:false,quantity:remaining,spent:remaining*m.cost,title:'Buy '+(remaining*m.amount).toLocaleString('en-US')+' '+m.name,balance:{...r.balance}};
-   r.quantity=eligible;r.spent=eligible*m.cost;r.title='Buy '+(eligible*m.amount).toLocaleString('en-US')+' '+m.name;r.balance={...r.balance,crystals:r.balance.crystals+remaining*m.cost,[key]:r.balance[key]-remaining*m.amount};
+   const needed={...r,advanceMonthly:false,quantity:remaining,spent:remaining*m.cost,exchanges:undefined,title:'Buy '+(remaining*m.amount).toLocaleString('en-US')+' '+m.name,balance:{...r.balance}};
+   r.quantity=eligible;r.spent=eligible*m.cost;r.exchanges=undefined;r.title='Buy '+(eligible*m.amount).toLocaleString('en-US')+' '+m.name;r.balance={...r.balance,crystals:r.balance.crystals+remaining*m.cost,[key]:r.balance[key]-remaining*m.amount};
    rows.splice(rows.indexOf(r)+1,0,needed);
   }
  }
@@ -415,6 +415,20 @@ function advancePurchases(input,cfg){
    rows.splice(originalIndex,1);r.date=stamp;r.balance=movedBalance;r.detail+=' Bought earlier while preserving funding for the remaining plan.';rows.splice(at,0,r);break;
   }
   delete r.moveDelta;
+ }
+ // Batch monthly Gold when the earlier installment is not needed in between.
+ for(let i=0;i<rows.length;i++){
+  const first=rows[i];
+  if(first.type!=='shop'||first.item!=='gold'||!first.advanceMonthly)continue;
+  const j=rows.findIndex((row,index)=>index>i&&row.type==='shop'&&row.item==='gold'&&row.advanceMonthly&&row.date.slice(0,7)===first.date.slice(0,7));
+  if(j<0)continue;
+  const gold=first.quantity*500;
+  if(rows.slice(i,j).some(row=>row.balance.gold<gold))continue;
+  const batch=rows[j];
+  batch.quantity+=first.quantity;batch.spent+=first.spent;
+  batch.title='Buy '+(batch.quantity*500).toLocaleString('en-US')+' Gold Bricks';
+  for(const row of rows.slice(i+1,j)){row.balance.gold-=gold;row.balance.crystals+=first.spent;}
+  rows.splice(i--,1);
  }
  return rows;
 }

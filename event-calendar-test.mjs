@@ -11,6 +11,6 @@ for(const [event,key,expected] of [['Glittering Market','coins',360],['Bullseye'
 const goals=E.priorityGoals({...base,seasonPack1:true,seasonPack2:true,seasonPack3:true});assert.equal(goals.filter(x=>x.id==='seasonPacks').length,1);assert(!goals.some(x=>/^seasonPack[1-4]$/.test(x.id)));assert(goals.find(x=>x.id==='bull').label.includes('2 Mythic Blueprints'));assert(!goals.some(x=>/equivalents|baseline/.test(x.label)));
 console.log('Completed events keep daily rewards; season tiers share one priority.');
 const incomePlan=E.plan({...base,asOf:'2026-11-29',weeks:2,event:'Bullseye',finished:'yes',sixDayIncome:true,factory:700,weeklyBoss:10000,weekly:64700});
-const monday=incomePlan.rows.filter(x=>x.type==='income'&&x.date==='2026-11-30');assert.deepEqual(Array.from(monday,x=>x.source),['Weekly Boss Damage','VS Chests','Daily Attack Chest','Factory Production']);assert.equal(monday.reduce((n,x)=>n+x.income,0),19100);
+const monday=incomePlan.rows.filter(x=>x.type==='income'&&x.date==='2026-11-30');assert.deepEqual(Array.from(monday,x=>x.source),['Weekly Boss Damage','VS Chests + Daily Attack Chest + Factory Production']);assert.equal(monday.reduce((n,x)=>n+x.income,0),19100);
 assert(!incomePlan.rows.some(x=>x.weekPasses?.includes('Special Training Pass')));
 assert(r.rows.filter(x=>x.type==='ammo_income').every(x=>x.title==='Collect 22 Ammo'));
