@@ -202,3 +202,5 @@ footer .creatorBadge strong{color:inherit}
  .planTable tr.actionRow:is(.purchase-extra,.shortfallRow,[data-season-week]) :is(.dateCell,.dateCell time,.actionEvent){color:inherit}
  .planTable tr.actionRow[data-season-week] .dateCell{color:color-mix(in srgb,var(--week-accent) 40%,white)}
 }
+
+.planTable tr.actionRow.purchase-extra .actionEvent{color:#34204d}
