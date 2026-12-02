@@ -12,8 +12,7 @@ on:
           - minor
           - major
 permissions:
-  contents: write
-  actions: write
+  contents: read
 concurrency:
   group: promote-dev-to-main
   cancel-in-progress: false
@@ -21,18 +20,23 @@ jobs:
   promote:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    environment: Release promotion
     steps:
       - uses: actions/checkout@v6
         with:
           ref: main
           fetch-depth: 0
+          persist-credentials: false
       - name: Merge Dev and bump the release version
+        id: prepare
         env:
           VERSION_INCREMENT: ${{ inputs.version }}
+          GH_TOKEN: ${{ github.token }}
         run: |
+          gh auth setup-git
           git fetch origin main dev
           if git log -1 --format=%B --fixed-strings --grep="Release-Run: $GITHUB_RUN_ID" origin/main | grep -q .; then
-            echo "This run already promoted a release. Retrying deployment dispatch only."
+            echo "This run already promoted a release."
             exit 0
           fi
           git switch --detach origin/main
@@ -44,10 +48,20 @@ jobs:
           npm test
           git add package.json dist/index.html
           git commit -m "Release v$version" -m "Release-Run: $GITHUB_RUN_ID"
-          git push --atomic origin HEAD:refs/heads/main HEAD:refs/heads/dev
-      - name: Start the production and dev deployments
+          echo "ready=true" >> "$GITHUB_OUTPUT"
+      - name: Authenticate as the release app
+        if: steps.prepare.outputs.ready == 'true'
+        id: release-app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-workflows: write
+      - name: Publish the release and sync Dev
+        if: steps.prepare.outputs.ready == 'true'
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.release-app.outputs.token }}
         run: |
-          gh workflow run pages.yml --ref main
-          gh workflow run pages.yml --ref dev
+          gh auth setup-git
+          git push --atomic origin HEAD:refs/heads/main HEAD:refs/heads/dev
