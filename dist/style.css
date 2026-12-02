@@ -191,3 +191,14 @@ footer .creatorBadgeIdentity small{font-size:.9rem}
 .creatorBadge .creatorBadgeDonate>span{color:#83b496}
 
 footer .creatorBadge strong{color:inherit}
+
+.timelineScrollTail{height:clamp(180px,38vh,360px);pointer-events:none}
+.timelineFilters .collectionFilter{margin-left:auto}
+@media(max-width:700px){
+ .planTable tr.actionRow.purchase-extra{background:#f4cd36;color:#241c05}
+ .planTable tr.actionRow.shortfallRow{background:#51242c;color:#ffe0e2}
+ .planTable tr.actionRow.shortfallRow:focus{background:#69303b}
+ .planTable tr.actionRow:is(.purchase-extra,.shortfallRow)>:is(.dateCell,.actionItems){background:transparent;color:inherit}
+ .planTable tr.actionRow:is(.purchase-extra,.shortfallRow,[data-season-week]) :is(.dateCell,.dateCell time,.actionEvent){color:inherit}
+ .planTable tr.actionRow[data-season-week] .dateCell{color:color-mix(in srgb,var(--week-accent) 40%,white)}
+}

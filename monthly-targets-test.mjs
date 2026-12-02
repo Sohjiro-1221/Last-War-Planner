@@ -2,15 +2,21 @@ import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:asser
 const c=vm.createContext({});for(const f of ['shop-data.js','engine.js'])vm.runInContext(fs.readFileSync(new URL('./dist/'+f,import.meta.url),'utf8'),c);const E=c.CrystalEngine;
 const income={sixDayIncome:true,factory:700,weeklyBoss:10000,weekly:64700};assert.equal(E.incomeUnits(income,E.date('2026-12-07'))/7,100+10000+9000);assert.equal(E.incomeUnits(income,E.date('2026-12-08'))/7,9100);assert.equal(E.incomeUnits(income,E.date('2026-12-06'))/7,100);
 const targets={s:0,g:0,v:0,pw:0,pa:0,pp:0,d:0};
-const base={asOf:'2026-11-30',phase:'offseason',event:'Bounty Hunter',nextSeasonDate:'unknown',finished:'no',amethyst:5000,silver:0,gold:0,vouchers:0,ammo:1000,coins:0,shopSilver:50,shopGold:24,shopVouchers:20,shopDiamonds:80,capSilver:50,capGold:24,capVoucher:20,tmPacks:40,tmMode:'save',weekly:0,bullseyeValue:135,bountyII:1,bountyIII:0,reward1000:false,mr4:false,mr5:false,remainingAmmo:0,remainingCoins:360,weeks:1,passSeason:5,boundedForecast:true,goldMode:'free',shopTargets:{...targets,g:1},priorityOrder:['bountyII','shopMonthly'],earlyPurchases:true};
+const base={asOf:'2026-12-28',phase:'offseason',event:'Bounty Hunter',nextSeasonDate:'unknown',finished:'no',amethyst:5000,silver:0,gold:0,vouchers:0,ammo:1000,coins:0,shopSilver:50,shopGold:24,shopVouchers:20,shopDiamonds:80,capSilver:50,capGold:24,capVoucher:20,tmPacks:40,tmMode:'save',weekly:0,bullseyeValue:135,bountyII:1,bountyIII:0,reward1000:false,mr4:false,mr5:false,remainingAmmo:0,remainingCoins:360,weeks:1,passSeason:5,boundedForecast:true,goldMode:'free',shopTargets:{...targets,g:1},priorityOrder:['bountyII','shopMonthly'],earlyPurchases:true};
 let r=E.plan(base);assert.equal(r.rows.find(x=>x.type==='event'&&x.event==='Bounty Hunter').status,'Met');assert(r.rows.some(x=>x.title==='Monthly Shop Target Shortfall'));
 r=E.plan({...base,priorityOrder:['shopMonthly','bountyII']});assert(r.rows.some(x=>x.type==='shop'&&x.item==='gold'));assert.equal(r.rows.find(x=>x.type==='event'&&x.event==='Bounty Hunter').status,'Shortfall');
 r=E.plan({...base,amethyst:1000,bountyII:0,shopTargets:{...targets,d:2}});assert.equal(r.end.diamonds,200);assert.equal(r.end.crystals,0);
-r=E.plan({...base,amethyst:0,bountyII:0,shopGold:23});assert(!r.rows.some(x=>x.date==='2026-11-30'&&x.title==='Monthly Shop Target Shortfall'));
-r=E.plan({...base,asOf:'2026-11-02',amethyst:5000,bountyII:0,shopTargets:{...targets,g:1}});assert.equal(r.rows.find(x=>x.type==='shop'&&x.item==='gold').date,'2026-11-02');
+r=E.plan({...base,amethyst:0,bountyII:0,shopGold:23});assert(!r.rows.some(x=>x.date==='2026-12-31'&&x.title==='Monthly Shop Target Shortfall'));
+r=E.plan({...base,asOf:'2026-11-02',weeks:5,amethyst:5000,bountyII:0,shopTargets:{...targets,g:1}});assert.equal(r.rows.find(x=>x.type==='shop'&&x.item==='gold').date,'2026-11-02');
 const glitter={...base,event:'Glittering Market',amethyst:0,silver:250000,gold:100000,shopTargets:targets,bountyII:0,goldMode:'gold',glitterII:6,glitterIII:0,glitterBuyGoal:4000,glitterPackTargets:{},priorityOrder:['glitterBuy'],earlyPurchases:true};r=E.plan(glitter);const e=r.rows.find(x=>x.type==='event'&&x.event==='Glittering Market');assert(e.coinsAcquired>=4000);assert.equal(e.coinsSpent,0);assert.equal(e.mr,0);assert.equal(r.end.coins,e.coinsBought+360);assert(r.rows.filter(x=>x.type==='event_purchase').every(x=>x.date>=base.asOf));for(const row of r.rows)for(const key of ['crystals','silver','gold','vouchers','coins','ammo'])assert(row.balance[key]>=0,key+' negative');
 console.log('Monday income, reorderable shop targets, Diamonds, prior purchases, early buyouts and Coin buying goals passed.');
-const justInTime={...base,asOf:'2026-12-07',amethyst:30000,bountyII:6,shopTargets:targets,priorityOrder:['bountyII']};
+const justInTime={...base,asOf:'2026-12-07',weeks:4,amethyst:30000,bountyII:6,shopTargets:targets,priorityOrder:['bountyII']};
 r=E.plan(justInTime);let silverRows=r.rows.filter(x=>x.type==='shop'&&x.item==='silver');const bounty=r.rows.find(x=>x.type==='event'&&x.event==='Bounty Hunter');assert(silverRows.every(x=>x.date===bounty.date),'Zero minimum Silver must be purchased when used');
 r=E.plan({...justInTime,shopTargets:{...targets,s:2},priorityOrder:['bountyII','shopMonthly']});silverRows=r.rows.filter(x=>x.type==='shop'&&x.item==='silver');const needDate=r.rows.find(x=>x.type==='event'&&x.event==='Bounty Hunter').date;assert.equal(silverRows.filter(x=>x.date<needDate).reduce((n,x)=>n+x.quantity,0),2);assert.equal(silverRows.filter(x=>x.date===needDate).reduce((n,x)=>n+x.quantity,0),4);
 console.log('Only monthly minimum quantities can be bought early; remaining Silver stays on its use date.');
+
+const partial={...base,asOf:'2026-12-07',weeks:1,amethyst:10000,shopTargets:{...targets,g:1}};
+r=E.plan(partial);
+assert(!r.rows.some(x=>x.monthlyTarget||/Monthly Shop Target/.test(x.title)));
+assert.equal(r.rows.find(x=>x.type==='event'&&x.event==='Bounty Hunter').status,'Met');
+assert.equal(r.rows.filter(x=>x.type==='shop'&&x.item==='silver').length,1);

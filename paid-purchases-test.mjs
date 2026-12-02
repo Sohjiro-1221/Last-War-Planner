@@ -20,4 +20,11 @@ cfg={...base,event:'Bounty Hunter',finished:'no',weeks:1,bountyGoldPremium:0,bou
 r=E.plan(cfg);verify(r,cfg);
 assert.equal(r.paidGold,5000);
 assert.deepEqual(Array.from(r.rows.filter(x=>x.type==='acquire_gold'),x=>x.paidGold),[2500,2500]);
+const fundedPack=r.rows.find(x=>x.type==='event'&&x.status==='Met'&&x.title.includes('Daily Luxury'));
+assert(fundedPack);
+for(const purchase of r.rows.filter(x=>x.type==='acquire_gold')){
+ assert.equal(purchase.fundingGoal,'Daily Luxury Bounty Bullet Pack');
+ assert.equal(purchase.neededBy,fundedPack.date);
+ assert(purchase.date<=purchase.neededBy);
+}
 console.log('Paid purchases: indivisible direct payments, budget-aware bonus pack sizes, chronological balances, budget periods, sequential seasonal tiers, availability and two-voucher redemption passed.');

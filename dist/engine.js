@@ -153,7 +153,7 @@ function fundGold(s,orders,cfg){
      trial.push({date:when,paid:pack.gold,received:pack.gold+pack.bonus,bonus:pack.bonus,direct:false,name:order.name});
     }
     if(failedPack){limit=failedPack-1;continue;}
-    const t=copy(state);t.cashLedger=trial;for(const payment of trial.slice(ledger.length)){t.g+=payment.received;t.extraGold+=payment.received;t.paidGold=(t.paidGold||0)+payment.paid;t.bonusGold=(t.bonusGold||0)+payment.bonus;log(t,{date:iso(t.day),purchaseDate:payment.date,type:'acquire_gold',title:'Buy '+payment.paid.toLocaleString('en-US')+' Gold Pack',detail:'Pay for '+payment.paid.toLocaleString('en-US')+' Gold; receive '+payment.received.toLocaleString('en-US')+' Gold including '+payment.bonus.toLocaleString('en-US')+' bonus Gold. Save for '+order.name+'.',extraGold:payment.received,paidGold:payment.paid,bonusGold:payment.bonus,status:'Required'});}t.g-=order.cost;t.paymentPlan=[...state.paymentPlan,{...order,method:"gold"}];next.push(t);
+    const t=copy(state);t.cashLedger=trial;for(const payment of trial.slice(ledger.length)){t.g+=payment.received;t.extraGold+=payment.received;t.paidGold=(t.paidGold||0)+payment.paid;t.bonusGold=(t.bonusGold||0)+payment.bonus;log(t,{date:iso(t.day),purchaseDate:payment.date,neededBy:iso(t.day),fundingGoal:order.name,type:'acquire_gold',title:'Buy '+payment.paid.toLocaleString('en-US')+' Gold Pack',detail:'Pay for '+payment.paid.toLocaleString('en-US')+' Gold; receive '+payment.received.toLocaleString('en-US')+' Gold including '+payment.bonus.toLocaleString('en-US')+' bonus Gold. Save for '+order.name+'.',extraGold:payment.received,paidGold:payment.paid,bonusGold:payment.bonus,status:'Required'});}t.g-=order.cost;t.paymentPlan=[...state.paymentPlan,{...order,method:"gold"}];next.push(t);
     break;
    }
   }
@@ -674,7 +674,7 @@ function plan(cfg,onProgress){
   const due=events.find(x=>x.deadline===day);
   if(due)states=prune(states.flatMap(s=>options(s,due,cfg)),day);
   const today=new Date(day),early=Date.UTC(today.getUTCFullYear(),today.getUTCMonth()+1,0)-2*DAY;
-  if(cfg.shopTargets){const choices=[];for(const s of states){choices.push(s);const needs=monthlyNeeds(s,cfg),cost=Object.entries(needs).reduce((sum,[k,n])=>sum+n*monthlyItems[k].cost*7,0);if(cost>0&&cost<=s.c){const t=copy(s);for(const [k,n] of Object.entries(needs))monthlyBuy(t,k,n,cfg);choices.push(t);}}if(choices.length>states.length)states=prune(choices,day);}
+  if(cfg.shopTargets&&Date.UTC(today.getUTCFullYear(),today.getUTCMonth()+1,0)<=monthEnd){const choices=[];for(const s of states){choices.push(s);const needs=monthlyNeeds(s,cfg),cost=Object.entries(needs).reduce((sum,[k,n])=>sum+n*monthlyItems[k].cost*7,0);if(cost>0&&cost<=s.c){const t=copy(s);for(const [k,n] of Object.entries(needs))monthlyBuy(t,k,n,cfg);choices.push(t);}}if(choices.length>states.length)states=prune(choices,day);}
   if(!cfg.shopTargets&&day>=early&&month(day+DAY)===month(day)){
    const earlyChoices=[];
    for(const s of states){earlyChoices.push(s);if(s.stock.v+s.stock.g>0&&(s.stock.v+s.stock.g)*35000<=s.c){const t=copy(s);buy(t,'voucher',t.stock.v,'Early monthly buyout, with a buffer before reset.');buy(t,'gold',t.stock.g,'Early monthly buyout, with a buffer before reset.');log(t,{date:iso(day),type:'monthly_complete',title:'Monthly buyout complete',detail:'All monthly Gold and vouchers are bought ahead of reset.'});earlyChoices.push(t);}}
@@ -682,7 +682,6 @@ function plan(cfg,onProgress){
   }
   if(month(day+DAY)!==month(day))states=prune(states.flatMap(s=>monthClose(s,cfg)),day);
  }
- if(cfg.shopTargets&&month(monthEnd+DAY)===month(monthEnd))states=prune(states.flatMap(s=>monthClose(s,cfg)),monthEnd);
  states.sort(compare);const best=states[0],rows=[];for(let p=best.log;p;p=p.prev)rows.push(p.row);rows.reverse();
  if(cfg.goldMode==='gold'){const spread=spreadGoldPurchases(rows,cfg);rows.splice(0,rows.length,...spread);}
  if(cfg.shopTargets&&!cfg.allowExtraGold)repairUnusedResources(rows,best,cfg,events,passes);
