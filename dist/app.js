@@ -244,7 +244,7 @@ for(const input of form.querySelectorAll('input[name="monthlyDaysLeft"], input[n
 document.getElementById('exportDebug').addEventListener('click',()=>{
  if(!forecast||worker||button.disabled)return;
  const report={
-  format:'last-war-crystal-planner-debug',schemaVersion:1,appVersion:'2026-11-29-debug-export',
+  format:'last-war-crystal-planner-debug',schemaVersion:1,appVersion:document.getElementById('plannerVersion').textContent.trim(),
   exportedAt:new Date().toISOString(),
   settings:state(),calculationConfig:config(),
   view:{shortfallsOnly:document.getElementById('filterShortfalls').checked,extraGoldOnly:document.getElementById('filterExtraGold').checked},

@@ -31,12 +31,31 @@ jobs:
     steps:
       - uses: actions/checkout@v6
       - uses: actions/configure-pages@v5
+      - name: Stamp the production version
+        run: node scripts/version.mjs release
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
       - name: Deploy static planner
         id: deployment
         uses: actions/deploy-pages@v4
+
+  tag-release:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - name: Tag the deployed release
+        run: |
+          tag="v$(node scripts/version.mjs read)"
+          if [ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then
+            echo "$tag already exists. Keeping the original release tag."
+            exit 0
+          fi
+          git tag "$tag" "$GITHUB_SHA"
+          git push origin "refs/tags/$tag"
 
 
   publish-dev:
@@ -67,6 +86,7 @@ jobs:
       - name: Copy site and preserve dev domain
         run: |
           test -f source/dist/index.html
+          (cd source && node scripts/version.mjs dev "$GITHUB_SHA")
           rsync -av --delete --exclude='.git/' --exclude='.github/' --exclude='README.md' source/dist/ hosting/
           echo 'dev.lastwarplanner.com' > hosting/CNAME
           touch hosting/.nojekyll

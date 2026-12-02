@@ -1,0 +1,53 @@
+name: Promote Dev to Main
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version increment
+        type: choice
+        required: true
+        default: patch
+        options:
+          - patch
+          - minor
+          - major
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: promote-dev-to-main
+  cancel-in-progress: false
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Merge Dev and bump the release version
+        env:
+          VERSION_INCREMENT: ${{ inputs.version }}
+        run: |
+          git fetch origin main dev
+          if git log -1 --format=%B --fixed-strings --grep="Release-Run: $GITHUB_RUN_ID" origin/main | grep -q .; then
+            echo "This run already promoted a release. Retrying deployment dispatch only."
+            exit 0
+          fi
+          git switch --detach origin/main
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          release_version=$(node -p "require('./package.json').version")
+          git merge --no-edit origin/dev
+          version=$(node scripts/version.mjs bump "$VERSION_INCREMENT" "$release_version")
+          npm test
+          git add package.json dist/index.html
+          git commit -m "Release v$version" -m "Release-Run: $GITHUB_RUN_ID"
+          git push --atomic origin HEAD:refs/heads/main HEAD:refs/heads/dev
+      - name: Start the production and dev deployments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run pages.yml --ref main
+          gh workflow run pages.yml --ref dev

@@ -204,3 +204,5 @@ footer .creatorBadge strong{color:inherit}
 }
 
 .planTable tr.actionRow.purchase-extra .actionEvent{color:#34204d}
+
+.plannerVersion{display:block;margin-top:12px;text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
