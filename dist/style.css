@@ -189,3 +189,5 @@ footer .creatorBadgeIdentity small{font-size:.9rem}
 .creatorBadge a.creatorBadgeIdentity,footer .creatorBadge a.creatorBadgeIdentity{color:#a6d9b6}
 .creatorBadge .creatorBadgeIdentity small,.creatorBadge a.creatorBadgeDonate,footer .creatorBadge a.creatorBadgeDonate{color:#8dc9a2}
 .creatorBadge .creatorBadgeDonate>span{color:#83b496}
+
+footer .creatorBadge strong{color:inherit}
