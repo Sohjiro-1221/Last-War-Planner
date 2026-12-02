@@ -16,4 +16,8 @@ r=E.plan({...cfg,asOf:'2026-12-05'});assert.equal(r.rows.filter(x=>x.passId?.sta
 r=E.plan({...cfg,asOf:'2026-12-04',gold:3500});assert.equal(r.rows.filter(x=>x.type==='pass'&&x.status==='Met').length,3);
 assert.throws(()=>E.plan({...base,goldDailyBudget:1500,goldWeeklyBudget:1000}),/Daily/);assert.throws(()=>E.plan({...base,goldWeeklyBudget:750}),/multiple of 500/);
 for(const monthly of [1000,2000,4000]){cfg={...base,goldMonthlyBudget:monthly};r=E.plan(cfg);verify(r,cfg);}
-console.log('Paid purchases: indivisible direct payments, approved bonus packs, chronological balances, budget periods, sequential seasonal tiers, availability and two-voucher redemption passed.');
+cfg={...base,event:'Bounty Hunter',finished:'no',weeks:1,bountyGoldPremium:0,bountyGoldLuxury:1,goldDailyBudget:2500,goldWeeklyBudget:5000,priorityOrder:['bountyGoldLuxury']};
+r=E.plan(cfg);verify(r,cfg);
+assert.equal(r.paidGold,5000);
+assert.deepEqual(Array.from(r.rows.filter(x=>x.type==='acquire_gold'),x=>x.paidGold),[2500,2500]);
+console.log('Paid purchases: indivisible direct payments, budget-aware bonus pack sizes, chronological balances, budget periods, sequential seasonal tiers, availability and two-voucher redemption passed.');

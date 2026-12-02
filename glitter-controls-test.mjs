@@ -5,4 +5,19 @@ let r=c.CrystalEngine.plan(base),e=r.rows.find(x=>x.type==='event');assert.equal
 r=c.CrystalEngine.plan({...base,glitterGold200:0,glitterGold500:0,glitterGold1000:0});e=r.rows.find(x=>x.type==='event');assert(e.coinsSpent<4000);assert.equal(e.status,'Shortfall');assert.equal(e.gold,0);
 r=c.CrystalEngine.plan({...base,gold:0,amethyst:500000,shopGold:24});assert(r.rows.filter(x=>x.type==='event').every(x=>!x.gold));
 r=c.CrystalEngine.plan({...base,glitterCustomGoal:0,reward1000:false,mr4:false,mr5:false,glitterPackTargets:{gold1000:2},priorityOrder:['glitterPack_gold1000','glitter3']});e=r.rows.find(x=>x.type==='event');assert.equal(e.glitterPacks.gold1000,2);
-console.log('Custom spending, explicit Gold pack targets, disabled Gold fallback and stored-Gold-only fallback passed.');
+const savedCoins={...base,coins:1500,silver:0,gold:0,glitterCustomGoal:0,glitterGold200:0,glitterGold500:0,glitterGold1000:0,priorityOrder:['glitter5','glitterSix','glitterIII']};
+for(const targets of [{glitterII:6,glitterIII:0},{glitterII:0,glitterIII:5}]){
+ r=c.CrystalEngine.plan({...savedCoins,...targets});
+ e=r.rows.find(x=>x.type==='event');
+ assert.equal(e.coinsSpent,1500,'unfunded Silver pack targets must not block spending available coins');
+ assert.equal(e.mr,5);
+ assert.equal(e.glitterPacks.valueII+e.glitterPacks.valueIII,0);
+ assert.equal(e.status,'Shortfall','the separate Silver pack target is still unfunded');
+}
+for(const first of ['glitterSix','glitterIII']){
+ r=c.CrystalEngine.plan({...savedCoins,silver:50000,glitterII:6,glitterIII:5,priorityOrder:[first,'glitter5']});
+ e=r.rows.find(x=>x.type==='event');
+ assert.equal(e.mr,5);
+ assert.equal(first==='glitterSix'?e.glitterPacks.valueII:e.glitterPacks.valueIII,first==='glitterSix'?6:5);
+}
+console.log('Custom spending, explicit Gold pack targets, Silver pack versus spending priorities, disabled Gold fallback and stored-Gold-only fallback passed.');

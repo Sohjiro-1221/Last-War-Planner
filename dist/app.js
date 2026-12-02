@@ -53,12 +53,25 @@ function render(){results.hidden=false;const current=config();const last=Crystal
 }
 function compactRows(){
  const out=[];
+ const shopLabels={diamonds:[100,'Diamonds'],gold:[500,'Gold'],silver:[5000,'Silver'],voucher:[1,'Mobilization Pack vouchers'],weeklyTakeAll:[1,'Weekly Take All vouchers'],advancedPass:[1,'Advanced Battle Pass vouchers'],premiumPass:[1,'Premium Battle Pass vouchers']};
+ function shopItems(totals){
+  return Object.entries(totals).map(([item,quantity])=>{
+   const [units,label]=shopLabels[item]||[1,'vouchers'];
+   return fmt(quantity*units)+' '+label;
+  });
+ }
  for(const original of forecast.rows){
   if(original.type==='event_end'||original.type==='event_start'||(original.type==='schedule'&&/^Season [Ss]tarts/.test(original.title)))continue;
   const r={...original,items:[],purchaseKinds:original.item?[original.item]:[]};if(r.extraGold)r.items.push('Acquire '+fmt(r.extraGold)+' Gold');
-  if(r.item)r.items.push((r.item==='diamonds'?fmt(r.quantity*100)+' Diamonds':r.item==='gold'?fmt(r.quantity*500)+' Gold':r.item==='silver'?fmt(r.quantity*5000)+' Silver':fmt(r.quantity)+' '+({voucher:'Mobilization Pack vouchers',weeklyTakeAll:'Weekly Take All vouchers',advancedPass:'Advanced Battle Pass vouchers',premiumPass:'Premium Battle Pass vouchers'}[r.item]||'vouchers')));
+  if(r.item){r.shopTotals={[r.item]:r.quantity};r.items.push(...shopItems(r.shopTotals));}
   const prev=out.at(-1);
-  if(r.type==='shop'&&prev?.type==='shop'&&r.date===prev.date){if(r.item==='gold'&&prev.purchaseKinds.every(k=>k==='gold')){prev.quantity+=r.quantity;prev.items=[fmt(prev.quantity*500)+' Gold'];}else prev.items.push(...r.items);prev.purchaseKinds.push(...r.purchaseKinds);prev.spent=(prev.spent||0)+(r.spent||0);prev.exchanges=(prev.exchanges||0)+(r.exchanges||0);prev.balance=r.balance;prev.detail+=' '+r.detail;prev.title='Buy event resources';continue;}
+  if(r.type==='shop'&&prev?.type==='shop'&&r.date===prev.date){
+   prev.shopTotals??={};
+   for(const [item,quantity] of Object.entries(r.shopTotals||{}))prev.shopTotals[item]=(prev.shopTotals[item]||0)+quantity;
+   prev.items=shopItems(prev.shopTotals);prev.purchaseKinds=Object.keys(prev.shopTotals);
+   prev.spent=(prev.spent||0)+(r.spent||0);prev.exchanges=(prev.exchanges||0)+(r.exchanges||0);
+   prev.balance=r.balance;prev.detail+=' '+r.detail;prev.title='Buy event resources';continue;
+  }
   if(r.type==='monthly_complete'||r.type==='month_end'){
    if(prev?.type==='shop'&&prev.date===r.date){prev.title='Monthly buyout';prev.status='Complete';prev.detail+=' '+r.detail;prev.balance=r.balance;}
    continue;
