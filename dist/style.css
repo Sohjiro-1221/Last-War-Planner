@@ -239,3 +239,6 @@ footer .creatorBadge strong{color:inherit}
 .seasonLookup p{margin:0;min-width:0}
 .serverLookupButton{display:inline-flex;flex:none;flex-direction:column;align-items:center;gap:4px;padding:8px 12px;border:1px solid #35425a;border-radius:8px;background:#1c2739;color:#ffc928;font-size:.75rem;font-weight:700;text-decoration:none}
 .serverLookupButton:hover,.serverLookupButton:focus-visible{background:#27354b;color:#ffe18a}
+
+.storeGuideLink{display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.storeGuideLink:hover,.storeGuideLink:focus-visible{color:#f0e7ff}
