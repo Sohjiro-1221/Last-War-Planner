@@ -209,3 +209,14 @@ footer .creatorBadge strong{color:inherit}
 .footerProjectText{display:flex;flex-direction:column;gap:2px}
 .footerProjectName{color:#e4d3ff;font-size:1rem;font-weight:700;line-height:1.25}
 .plannerVersion{color:var(--muted);font-variant-numeric:tabular-nums}
+
+@media(max-width:800px){
+ .topbar{height:auto;min-height:62px;padding:10px 16px}
+ .topbar .brand{flex-basis:100%}
+ .settingsTransfer>.creatorBadge{flex-basis:100%;justify-content:space-between}
+}
+
+@media(max-width:360px){
+ .topbar .creatorBadge,.settingsTransfer>.creatorBadge{gap:8px;padding-inline:8px}
+ .topbar .creatorBadgeDonate,.settingsTransfer>.creatorBadge .creatorBadgeDonate{padding-left:8px}
+}
