@@ -213,7 +213,9 @@ footer .creatorBadge strong{color:inherit}
 @media(max-width:800px){
  .topbar{height:auto;min-height:62px;padding:10px 16px}
  .topbar .brand{flex-basis:100%}
- .settingsTransfer>.creatorBadge{flex-basis:100%;justify-content:space-between}
+ footer{flex-wrap:wrap}
+ .topbar>.creatorBadge,.settingsTransfer>.creatorBadge,footer>.creatorBadge{flex:0 0 100%;justify-content:space-between}
+ footer>.footerProject{flex:0 0 100%;justify-content:center}
 }
 
 @media(max-width:360px){

@@ -290,6 +290,12 @@ document.getElementById('resetPriorities')?.addEventListener('click',()=>{form.e
 
 restoreTimeline();
 
+if(location.protocol==='file:'||['localhost','127.0.0.1','[::1]'].includes(location.hostname)){
+ const label=document.getElementById('plannerVersion');
+ const releaseVersion=label.textContent.trim().split('-')[0];
+ label.textContent=releaseVersion+'-local';
+}
+
 function enablePlannerAnalytics(){
  if(location.protocol!=='https:'||location.hostname!=='www.lastwarplanner.com')return;
 
