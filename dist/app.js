@@ -289,3 +289,26 @@ document.getElementById('settingsFile').addEventListener('change',async event=>{
 document.getElementById('resetPriorities')?.addEventListener('click',()=>{form.elements.priorityOrder.value='[]';changed();document.getElementById('priorityStatus').textContent='Default priority order restored.';});
 
 restoreTimeline();
+
+function enablePlannerAnalytics(){
+ if(location.protocol!=='https:'||location.hostname!=='www.lastwarplanner.com')return;
+
+ const counter=document.createElement('script');
+ counter.src='https://gc.zgo.at/count.js';
+ counter.async=true;
+ counter.dataset.goatcounter='https://lastwarplanner.goatcounter.com/count';
+ counter.dataset.goatcounterSettings=JSON.stringify({path:'/'});
+
+ let clickedBeforeLoad=false;
+ const event={path:'build-timeline',title:'Build timeline',event:true,referrer:''};
+ button.addEventListener('click',()=>{
+  if(typeof window.goatcounter?.count==='function')window.goatcounter.count(event);
+  else clickedBeforeLoad=true;
+ });
+ counter.addEventListener('load',()=>{
+  if(clickedBeforeLoad)window.goatcounter?.count?.(event);
+ });
+ document.head.append(counter);
+}
+
+enablePlannerAnalytics();
