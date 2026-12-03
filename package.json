@@ -1,6 +1,6 @@
 {
   "name": "last-war-crystal-planner",
-  "version": "0.9.3",
+  "version": "0.10.0",
   "private": true,
   "type": "module",
   "description": "Browser-only Last War resource planner",
