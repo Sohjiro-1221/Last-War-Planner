@@ -232,3 +232,10 @@ footer .creatorBadge strong{color:inherit}
  .footerControls{flex:0 0 100%;flex-direction:column;align-items:center;gap:12px;text-align:center}
  .footerControls .debugExport{align-items:center}
 }
+
+.debugExport small:empty{display:none}
+.outlook.outlookShortfall{background:#51242c;border-left-color:#e68996;color:#ffe0e2}
+.seasonLookup{display:flex;align-items:center;gap:12px}
+.seasonLookup p{margin:0;min-width:0}
+.serverLookupButton{display:inline-flex;flex:none;flex-direction:column;align-items:center;gap:4px;padding:8px 12px;border:1px solid #35425a;border-radius:8px;background:#1c2739;color:#ffc928;font-size:.75rem;font-weight:700;text-decoration:none}
+.serverLookupButton:hover,.serverLookupButton:focus-visible{background:#27354b;color:#ffe18a}
