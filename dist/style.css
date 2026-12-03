@@ -222,3 +222,11 @@ footer .creatorBadge strong{color:inherit}
  .topbar .creatorBadge,.settingsTransfer>.creatorBadge{gap:8px;padding-inline:8px}
  .topbar .creatorBadgeDonate,.settingsTransfer>.creatorBadge .creatorBadgeDonate{padding-left:8px}
 }
+
+.creatorBadge{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.creatorBadgeIdentity img{flex-shrink:0}
+.footerControls{display:flex;align-items:center;gap:20px}
+@media(max-width:800px){
+ .footerControls{flex:0 0 100%;flex-direction:column;align-items:center;gap:12px;text-align:center}
+ .footerControls .debugExport{align-items:center}
+}
