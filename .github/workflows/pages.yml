@@ -56,11 +56,15 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    outputs:
+      tag: ${{ steps.tag.outputs.name }}
     steps:
       - uses: actions/checkout@v6
       - name: Tag the deployed release
+        id: tag
         run: |
           tag="v$(node scripts/version.mjs read)"
+          echo "name=$tag" >> "$GITHUB_OUTPUT"
           if [ -n "$(git ls-remote --tags origin "refs/tags/$tag")" ]; then
             echo "$tag already exists. Keeping the original release tag."
             exit 0
@@ -68,6 +72,13 @@ jobs:
           git tag "$tag" "$GITHUB_SHA"
           git push origin "refs/tags/$tag"
 
+  publish-release:
+    needs: tag-release
+    permissions:
+      contents: write
+    uses: ./.github/workflows/github-release.yml
+    with:
+      tag: ${{ needs.tag-release.outputs.tag }}
 
   publish-dev:
     if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
