@@ -230,10 +230,67 @@ function reorderPriority(id,target,after=false){
  active.splice(active.indexOf(id),1);active.splice(active.indexOf(target)+(after?1:0),0,id);form.elements.priorityOrder.value=JSON.stringify([...active,...all.filter(x=>!available.has(x))]);changed();document.getElementById('priorityStatus').textContent='Priority order saved. Rebuild the timeline to apply it.';
 }
 const priorityList=document.getElementById('priorityList');let draggedPriority=null;
-priorityList.addEventListener('dragstart',e=>{const row=e.target.closest('[data-priority]');if(!row)return;draggedPriority=row.dataset.priority;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',draggedPriority);row.classList.add('dragging');});
+priorityList.addEventListener('dragstart',e=>{if(touchPriorityDrag){e.preventDefault();return;}const row=e.target.closest('[data-priority]');if(!row)return;draggedPriority=row.dataset.priority;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',draggedPriority);row.classList.add('dragging');});
 priorityList.addEventListener('dragover',e=>{if(!draggedPriority)return;e.preventDefault();e.dataTransfer.dropEffect='move';});
 priorityList.addEventListener('drop',e=>{e.preventDefault();const row=e.target.closest('[data-priority]');if(!row||!draggedPriority)return;const rect=row.getBoundingClientRect();reorderPriority(draggedPriority,row.dataset.priority,e.clientY>rect.top+rect.height/2);draggedPriority=null;});
 priorityList.addEventListener('dragend',()=>{draggedPriority=null;for(const row of priorityList.querySelectorAll('.dragging'))row.classList.remove('dragging');});
+
+// Use the grip for touch dragging so swipes on the rest of a row still scroll.
+let touchPriorityDrag=null;
+function updateTouchPriorityTarget(drag){
+ const row=document.elementFromPoint(drag.x,drag.y)?.closest('[data-priority]');
+ drag.target?.classList.remove('priorityDropBefore','priorityDropAfter');
+ drag.target=row!==drag.row&&row&&priorityList.contains(row)?row:null;
+ if(!drag.target)return;
+ const rect=drag.target.getBoundingClientRect();
+ drag.after=drag.y>rect.top+rect.height/2;
+ drag.target.classList.add(drag.after?'priorityDropAfter':'priorityDropBefore');
+}
+function scrollTouchPriority(){
+ const drag=touchPriorityDrag;
+ if(!drag?.active)return;
+ const edge=64;
+ const speed=drag.y<edge?-Math.min(18,(edge-drag.y)/3)
+   :drag.y>window.innerHeight-edge?Math.min(18,(drag.y-window.innerHeight+edge)/3):0;
+ if(speed){window.scrollBy(0,speed);updateTouchPriorityTarget(drag);}
+ drag.frame=requestAnimationFrame(scrollTouchPriority);
+}
+priorityList.addEventListener('pointerdown',event=>{
+ const grip=event.target.closest('.priorityGrip');
+ if(event.pointerType!=='touch'||!event.isPrimary||!grip||touchPriorityDrag)return;
+ const row=grip.closest('[data-priority]');
+ if(!row)return;
+ grip.setPointerCapture(event.pointerId);
+ touchPriorityDrag={row,pointerId:event.pointerId,startY:event.clientY,x:event.clientX,y:event.clientY};
+});
+priorityList.addEventListener('pointermove',event=>{
+ const drag=touchPriorityDrag;
+ if(drag?.pointerId!==event.pointerId)return;
+ drag.x=event.clientX;
+ drag.y=event.clientY;
+ if(!drag.active){
+  if(Math.abs(drag.y-drag.startY)<6)return;
+  drag.active=true;
+  drag.row.classList.add('dragging');
+  drag.frame=requestAnimationFrame(scrollTouchPriority);
+ }
+ updateTouchPriorityTarget(drag);
+});
+function finishTouchPriority(event){
+ const drag=touchPriorityDrag;
+ if(drag?.pointerId!==event.pointerId)return;
+ if(event.type==='pointerup'&&drag.active){
+  drag.x=event.clientX;
+  drag.y=event.clientY;
+  updateTouchPriorityTarget(drag);
+ }
+ touchPriorityDrag=null;
+ cancelAnimationFrame(drag.frame);
+ drag.row.classList.remove('dragging');
+ drag.target?.classList.remove('priorityDropBefore','priorityDropAfter');
+ if(event.type==='pointerup'&&drag.target)reorderPriority(drag.row.dataset.priority,drag.target.dataset.priority,drag.after);
+}
+for(const type of ['pointerup','pointercancel','lostpointercapture'])priorityList.addEventListener(type,finishTouchPriority);
 priorityList.addEventListener('click',e=>{const button=e.target.closest('button[data-move]');if(!button)return;const row=button.closest('[data-priority]'),active=Array.from(priorityList.querySelectorAll('[data-priority]')),i=active.indexOf(row),delta=Number(button.dataset.move);if(active[i+delta]){const id=row.dataset.priority;reorderPriority(id,active[i+delta].dataset.priority,delta>0);priorityList.querySelector('[data-priority="'+id+'"] button[data-move="'+delta+'"]').focus();}});
 
 // -1 is a transient spinner step, immediately converted to the blank/not-owned state.
