@@ -490,10 +490,10 @@ ShopData.paidGoldPacks=[500,1000,2000,2500,5000,10000,50000,100000].map(gold=>({
 
 // HQ Survivor Pack Costs. Each VIP Exclusive Pack is a one-time purchase.
 ShopData.vipSurvivors={
- taylor:{name:'Adventurer Taylor',packs:[
+ taylor:{name:'Adventurer Taylor',shardIcon:'assets/taylor-shard.png',packs:[
   [1,500,10],[2,1000,25],[3,2000,50],[4,2000,50],[5,5000,110],[6,5000,110],[7,10000,230],
  ]},
- shirley:{name:'Agent Shirley',packs:[
+ shirley:{name:'Agent Shirley',shardIcon:'assets/shirley-shard.png',packs:[
   [8,1000,10],[9,2000,25],[10,5000,60],[11,10000,120],[12,10000,120],[13,10000,120],[14,10000,130],
  ]},
 };

@@ -578,7 +578,7 @@ function planVipGoal(best,cfg,goal,final=false){
    if(remaining)state.miss++;
    else state.goals++;
    log(state,{date:iso(state.day),type:'vip_goal',vipSurvivor:key,title:survivor.name+' · '+target+(remaining?' shard shortfall':' Shards ready'),
-    status:remaining?'Shortfall':'Met',detail:remaining?remaining+' more Shards needed. The forecast could not fund all needed packs.':'The scheduled packs provide enough shards for the target.'});
+    status:remaining?'Shortfall':'Met',detail:remaining?remaining+' more '+survivor.name+' Shards needed. The forecast could not fund all needed packs.':'The scheduled packs provide enough '+survivor.name+' Shards for the target.'});
   }
   return state;
  }

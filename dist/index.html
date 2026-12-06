@@ -21,7 +21,7 @@
 </div>
 <div class="plannerPanel" id="planner-timeline-panel" role="tabpanel" aria-labelledby="planner-timeline-tab" tabindex="0">
 <section class="timelineEmpty" id="timelineEmpty"><h2>Your timeline</h2><p>Set your current date, inventory, and goals, then build your timeline using the button above.</p></section>
-<section id="results" class="results" hidden><div class="sectionHead"><div><p class="eyebrow">YOUR SAVING PLAN</p><h2 id="planHeading" class="tabHeading" tabindex="-1">Your resource plan</h2></div><button class="secondary" id="export" type="button">Export CSV</button></div><div class="grid four metrics" id="metrics"></div><div id="outlook" class="outlook"></div><div class="purchaseLegend" aria-label="Timeline color legend"><strong>Timeline colors</strong><span><i class="swatch crystal"></i>Crystals</span><span><i class="swatch silver"></i>Silver</span><span><i class="swatch gold"></i>Gold</span><span><i class="swatch extra"></i>Extra Gold needed</span><span><i class="swatch mob"></i>Mobilization / vouchers</span><span><i class="swatch bounty"></i>Bounty Hunter</span><span><i class="swatch coins"></i>Glittering Market</span><span><i class="swatch ammo"></i>Bullseye</span><span><i class="swatch pass"></i>Mall / pass vouchers</span><span><i class="swatch season"></i>Season passes</span><span><i class="swatch shortfall"></i>Shortfall</span></div><div class="timelineHeader"><h3>Dated action timeline</h3></div><div class="timelineFilters" aria-label="Timeline filters"><label class="check"><input id="filterShortfalls" type="checkbox"><span>Shortfalls only</span></label><label class="check" id="extraGoldFilter" hidden><input id="filterExtraGold" type="checkbox"><span>Extra Gold purchases only</span></label><small id="combinedFilterHint" hidden>With both checked, shows either type.</small><label class="check collectionFilter"><input id="filterCollections" type="checkbox"><span>Show resource collection</span></label></div><p id="timelineFilterCount" class="hint" aria-live="polite"></p><div id="timeline" role="region" aria-label="Detailed saving timeline"></div><div class="chartHeader"><h3>Projected Amethyst balance</h3><span>After income and purchases</span></div><div id="chart"></div><div id="planSummary" class="planSummary" aria-live="polite"></div></section>
+<section id="results" class="results" hidden><div class="sectionHead"><div><p class="eyebrow">YOUR SAVING PLAN</p><h2 id="planHeading" class="tabHeading" tabindex="-1">Your resource plan</h2></div><button class="secondary" id="export" type="button">Export CSV</button></div><div class="grid four metrics" id="metrics"></div><div id="outlook" class="outlook"></div><div class="purchaseLegend" aria-label="Timeline color legend"><strong>Timeline colors</strong><span><i class="swatch crystal"></i>Crystals</span><span><i class="swatch silver"></i>Silver</span><span><i class="swatch gold"></i>Gold</span><span><i class="swatch extra"></i>Extra Gold needed</span><span><i class="swatch mob"></i>Mobilization / vouchers</span><span><i class="swatch bounty"></i>Bounty Hunter / Hero Growth</span><span><i class="swatch coins"></i>Glittering Market</span><span><i class="swatch ammo"></i>Bullseye</span><span><i class="swatch pass"></i>Mall / pass vouchers</span><span><i class="swatch season"></i>Season passes</span><span><i class="swatch vip"></i>VIP survivors</span><span><i class="swatch shortfall"></i>Shortfall</span></div><div class="timelineHeader"><h3>Dated action timeline</h3></div><div class="timelineFilters" aria-label="Timeline filters"><label class="check"><input id="filterShortfalls" type="checkbox"><span>Shortfalls only</span></label><label class="check" id="extraGoldFilter" hidden><input id="filterExtraGold" type="checkbox"><span>Extra Gold purchases only</span></label><small id="combinedFilterHint" hidden>With both checked, shows either type.</small><label class="check collectionFilter"><input id="filterCollections" type="checkbox"><span>Show resource collection</span></label></div><p id="timelineFilterCount" class="hint" aria-live="polite"></p><div id="timeline" role="region" aria-label="Detailed saving timeline"></div><div class="chartHeader"><h3>Projected Amethyst balance</h3><span>After income and purchases</span></div><div id="chart"></div><div id="planSummary" class="planSummary" aria-live="polite"></div></section>
 <div class="plannerPageActions"><button type="button" class="secondary" data-next-panel="planner-time-panel">Next: Time &amp; Income</button></div>
 </div>
 <form id="planner" novalidate>
@@ -98,32 +98,32 @@
 <section class="vipStore">
 <div class="sectionHead"><div><h2>VIP</h2><p>Save Gold for one-time survivor packs. Set a star target to add a survivor to Spending Priorities.</p></div></div>
 <div class="vipSurvivorGrid">
-<fieldset class="vipSurvivorCard" data-vip-survivor="taylor"><legend>Adventurer Taylor</legend>
+<fieldset class="vipSurvivorCard" data-vip-survivor="taylor"><legend><img class="resourceIcon" src="assets/taylor-shard.png" alt="" width="20" height="20"> Adventurer Taylor</legend>
 <div class="vipSurvivorIntro"><div><label>Target Stars<select name="vipTarget_taylor"><option value="">No goal</option><option value="0">Unlock (0 ★)</option><option value="1">1 ★</option><option value="2">2 ★</option><option value="3">3 ★</option><option value="4">4 ★</option><option value="5">5 ★</option></select></label>
 <p class="hint vipShardTarget" role="status"></p></div></div>
 <fieldset class="spendingGoal vipOwnedPacks"><legend><img class="packMetaIcon" src="assets/gold.png" alt="" width="22" height="22"> Purchased Packs</legend>
 <div class="grid vipPackList">
-<label class="check" data-vip-level="1"><input name="vipBought1" type="checkbox"><span><strong>VIP 1 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-level="2"><input name="vipBought2" type="checkbox"><span><strong>VIP 2 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-level="3"><input name="vipBought3" type="checkbox"><span><strong>VIP 3 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-level="4"><input name="vipBought4" type="checkbox"><span><strong>VIP 4 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-level="5"><input name="vipBought5" type="checkbox"><span><strong>VIP 5 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-level="6"><input name="vipBought6" type="checkbox"><span><strong>VIP 6 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-level="7"><input name="vipBought7" type="checkbox"><span><strong>VIP 7 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="1"><input name="vipBought1" type="checkbox"><span><strong class="resourceMark vip">VIP 1 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="2"><input name="vipBought2" type="checkbox"><span><strong class="resourceMark vip">VIP 2 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="3"><input name="vipBought3" type="checkbox"><span><strong class="resourceMark vip">VIP 3 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="4"><input name="vipBought4" type="checkbox"><span><strong class="resourceMark vip">VIP 4 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="5"><input name="vipBought5" type="checkbox"><span><strong class="resourceMark vip">VIP 5 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="6"><input name="vipBought6" type="checkbox"><span><strong class="resourceMark vip">VIP 6 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="7"><input name="vipBought7" type="checkbox"><span><strong class="resourceMark vip">VIP 7 Exclusive Pack</strong><small></small></span></label>
 </div></fieldset>
 </fieldset>
-<fieldset class="vipSurvivorCard" data-vip-survivor="shirley"><legend>Agent Shirley</legend>
+<fieldset class="vipSurvivorCard" data-vip-survivor="shirley"><legend><img class="resourceIcon" src="assets/shirley-shard.png" alt="" width="20" height="20"> Agent Shirley</legend>
 <div class="vipSurvivorIntro"><div><label>Target Stars<select name="vipTarget_shirley"><option value="">No goal</option><option value="0">Unlock (0 ★)</option><option value="1">1 ★</option><option value="2">2 ★</option><option value="3">3 ★</option><option value="4">4 ★</option><option value="5">5 ★</option></select></label>
 <p class="hint vipShardTarget" role="status"></p></div></div>
 <fieldset class="spendingGoal vipOwnedPacks"><legend><img class="packMetaIcon" src="assets/gold.png" alt="" width="22" height="22"> Purchased Packs</legend>
 <div class="grid vipPackList">
-<label class="check" data-vip-level="8"><input name="vipBought8" type="checkbox"><span><strong>VIP 8 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-level="9"><input name="vipBought9" type="checkbox"><span><strong>VIP 9 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-level="10"><input name="vipBought10" type="checkbox"><span><strong>VIP 10 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-level="11"><input name="vipBought11" type="checkbox"><span><strong>VIP 11 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-level="12"><input name="vipBought12" type="checkbox"><span><strong>VIP 12 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-level="13"><input name="vipBought13" type="checkbox"><span><strong>VIP 13 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-level="14"><input name="vipBought14" type="checkbox"><span><strong>VIP 14 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="8"><input name="vipBought8" type="checkbox"><span><strong class="resourceMark vip">VIP 8 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="9"><input name="vipBought9" type="checkbox"><span><strong class="resourceMark vip">VIP 9 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="10"><input name="vipBought10" type="checkbox"><span><strong class="resourceMark vip">VIP 10 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="11"><input name="vipBought11" type="checkbox"><span><strong class="resourceMark vip">VIP 11 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="12"><input name="vipBought12" type="checkbox"><span><strong class="resourceMark vip">VIP 12 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="13"><input name="vipBought13" type="checkbox"><span><strong class="resourceMark vip">VIP 13 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="14"><input name="vipBought14" type="checkbox"><span><strong class="resourceMark vip">VIP 14 Exclusive Pack</strong><small></small></span></label>
 </div></fieldset>
 </fieldset>
 </div>
