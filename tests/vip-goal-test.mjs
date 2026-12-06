@@ -49,6 +49,21 @@ const bothGoals=both.rows.filter(row=>row.type==='vip_goal');
 assert.equal(bothGoals.find(row=>row.vipSurvivor==='taylor').status,'Met');
 assert.equal(bothGoals.find(row=>row.vipSurvivor==='shirley').status,'Shortfall');
 assert.equal(both.end.gold,500);
+const sameBudget={...base,gold:4000,vipTargets:{taylor:1,shirley:1}};
+assert.deepEqual(Array.from(engine.priorityGoals(sameBudget).filter(goal=>goal.id.startsWith('vip_')),goal=>goal.label),
+ ['Adventurer Taylor — 1 ★','Agent Shirley — 1 ★']);
+const shirleyFirst=engine.plan({...sameBudget,priorityOrder:['vip_shirley','vip_taylor']});
+assert.equal(shirleyFirst.rows.find(row=>row.type==='vip_goal'&&row.vipSurvivor==='shirley').status,'Met');
+assert.equal(shirleyFirst.rows.find(row=>row.type==='vip_goal'&&row.vipSurvivor==='taylor').status,'Shortfall');
+
+const withPass={...base,gold:500,weeks:16,pass_coin:true,vipTargets:{taylor:0}};
+const vipFirst=engine.plan({...withPass,priorityOrder:['vip_taylor','pass_coin']});
+assert.equal(vipGoal(vipFirst).status,'Met');
+assert.equal(vipFirst.rows.filter(row=>row.type==='pass'&&row.status==='Met').length,0);
+const passFirst=engine.plan({...withPass,priorityOrder:['pass_coin','vip_taylor']});
+assert.equal(passFirst.rows.find(row=>row.type==='pass').status,'Met');
+assert.equal(vipGoal(passFirst).status,'Shortfall');
+
 const bothFunded=engine.plan({...base,gold:4500,vipTargets:{taylor:1,shirley:1}});
 for(const key of ['taylor','shirley']){
  const ready=bothFunded.rows.findIndex(row=>row.type==='vip_goal'&&row.vipSurvivor===key&&row.status==='Met');
