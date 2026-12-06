@@ -1,0 +1,19 @@
+name: Feature Request
+description: Suggest an improvement or a new option for the planner.
+
+body:
+  - type: textarea
+    id: suggestion
+    attributes:
+      label: What would you like the planner to do?
+      description: Describe the change, what you are trying to plan, and how the change would help.
+    validations:
+      required: true
+
+  - type: textarea
+    id: example
+    attributes:
+      label: Example
+      description: If helpful, share an event, goal, or example timeline that shows how you would use this feature.
+    validations:
+      required: false

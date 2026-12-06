@@ -1,0 +1,53 @@
+name: Bug Report
+description: Report an incorrect timeline, planner error, or display problem.
+assignees:
+  - meisnate12
+
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: >
+        Describe what you did, what happened, and what you expected. For a timeline
+        problem, include the date, event, and spending priority that look wrong.
+    validations:
+      required: true
+
+  - type: input
+    id: device-browser
+    attributes:
+      label: Device and browser
+      description: For display or interaction problems, tell us what you were using.
+      placeholder: "Example: iPhone 15, Safari"
+    validations:
+      required: false
+
+  - type: markdown
+    attributes:
+      value: Issues and attachments are public. Review your files before uploading.
+
+  - type: upload
+    id: planner-export
+    attributes:
+      label: Planner export
+      description: >
+        After building the timeline, use **Export Settings & Timeline** in the
+        footer and attach the JSON here. If the timeline does not build, use
+        **Export Settings** instead and include the error message above or attach
+        a screenshot below.
+    validations:
+      required: false
+      accept: ".json"
+
+  - type: upload
+    id: screenshots
+    attributes:
+      label: Screenshots
+      description: >
+        For a layout or display bug, attach a screenshot showing the affected
+        part of the planner. Screenshots of errors or incorrect timeline rows
+        are welcome too.
+    validations:
+      required: false
+      accept: ".png,.jpg,.jpeg,.webp"
