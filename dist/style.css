@@ -440,17 +440,17 @@ footer .creatorBadge strong{color:inherit}
 .hotDealGoal>.goal>.hint:empty{display:none}
 .eventPanel .eventBattlePasses{grid-template-columns:repeat(3,minmax(0,1fr))}
 #event-battle-passes-panel>h3{color:var(--accent)}
-.eventBattlePasses .tierPair>legend{
+.hotDealGoal>.goal>h3>.storeGuideLink,.eventBattlePasses .tierPair>legend{
  max-width:100%;
  padding:5px 9px;
  border:1px solid color-mix(in srgb,var(--currency-shade) 78%,#454658);
  border-radius:6px;
  background:color-mix(in srgb,var(--currency-shade) 42%,#151a25);
- color:var(--accent);
  font-weight:650;
  line-height:1.35;
  overflow-wrap:anywhere;
 }
+.hotDealGoal>.goal>h3 .goalIcon{width:24px;height:24px;flex:none}
 .eventBattlePasses .tierPair>legend .goalIcon{width:24px;height:24px;margin-right:3px}
 @media(max-width:900px){.eventPanel .eventBattlePasses{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.eventPanel .eventBattlePasses{grid-template-columns:minmax(0,1fr)}}

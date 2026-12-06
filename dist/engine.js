@@ -23,7 +23,14 @@ const dateCache=new Map(),isoCache=new Map();
 const date=s=>{if(dateCache.has(s))return dateCache.get(s);const d=new Date(s+'T00:00:00Z');if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==s)throw Error('Enter a valid calendar date.');if(dateCache.size>4096)dateCache.clear();dateCache.set(s,+d);return +d;};
 const iso=d=>{if(isoCache.has(d))return isoCache.get(d);const value=new Date(d).toISOString().slice(0,10);if(isoCache.size>4096)isoCache.clear();isoCache.set(d,value);return value;};
 const month=d=>iso(d).slice(0,7);
-function incomeUnits(cfg,day){return cfg.sixDayIncome?cfg.factory+(new Date(day).getUTCDay()===1?cfg.weeklyBoss*7:0)+(new Date(day).getUTCDay()===0?0:63000):cfg.weekly;}
+function allianceCelebrationUnits(cfg,weekday){
+ return weekday===0?(cfg.weeklyAllianceCelebration||0)*7:0;
+}
+function incomeUnits(cfg,day){
+ if(!cfg.sixDayIncome)return cfg.weekly;
+ const weekday=new Date(day).getUTCDay();
+ return cfg.factory+(weekday===1?cfg.weeklyBoss*7:0)+(weekday===0?0:63000)+allianceCelebrationUnits(cfg,weekday);
+}
 function incomeBetween(cfg,from,to){const days=Math.max(0,Math.round((to-from)/DAY));if(!cfg.sixDayIncome)return days*(cfg.weekly||0);const full=Math.floor(days/7);let total=full*cfg.weekly*7;for(let i=full*7+1;i<=days;i++)total+=incomeUnits(cfg,from+i*DAY);return total;}
 const copy=s=>({...s,priorityMiss:(s.priorityMiss||[]).slice(),priorityMissDates:(s.priorityMissDates||[]).map(d=>d.slice()),stock:{...s.stock},cashLedger:(s.cashLedger||[]).slice(),log:s.log});
 const balance=s=>({crystals:Math.floor(s.c/7),silver:s.s,gold:s.g,vouchers:s.v,ammo:s.a,coins:s.k,weeklyTakeAll:s.pw||0,advancedPass:s.pa||0,premiumPass:s.pp||0,monthlyPass:s.pm||0,diamonds:s.diamonds||0,reserve:s.configuredShop||s.day==null?0:Math.ceil(Math.max(0,(s.stock.g+s.stock.v)*35000-incomeBetween(s.incomeConfig||s,s.day,Date.UTC(new Date(s.day).getUTCFullYear(),new Date(s.day).getUTCMonth()+1,0)))/7)});
@@ -186,7 +193,23 @@ function daily(s,day,cfg,first,event){
  if(!first&&event.name==='Glittering Market'&&day>=event.start&&day<=event.end){s.k+=60;log(s,{date:iso(day),type:'coin_income',event:event.name,title:'Collect 60 Glitter Coins',detail:'Daily Diamond purchase: 60 Coins. Diamond costs are not tracked.'});}
  s.day=day;s.weekly=cfg.weekly;s.incomeConfig=cfg;if(cfg.dailyAmmo&&!first&&event.name==='Bullseye'&&day>=event.start&&day<=event.start+4*DAY){s.a+=22;log(s,{date:iso(day),type:'ammo_income',title:'Collect 22 Ammo',detail:'Bullseye daily Ammo, Tuesday–Saturday.'});}
  if(month(day)!==s.month){s.month=month(day);s.stock=monthlyStock(cfg);log(s,{date:iso(day),type:'reset',title:'Crystal shop resets',detail:'New monthly stock is available. Keep crystals liquid for upcoming events; remaining monthly purchases are batched before reset.'});}
- if(!first){const weekday=new Date(day).getUTCDay();const sources=cfg.sixDayIncome?[['Weekly Boss Damage',weekday===1?(cfg.weeklyBoss||0)*7:0],['VS Chests',weekday!==0?6500*7:0],['Daily Attack Chest',weekday!==0?2500*7:0],['Factory Production',cfg.factory||0]]:[['Projected Crystal Income',incomeUnits(cfg,day)]];const collections=cfg.sixDayIncome?[sources[0],[sources.slice(1).filter(([,units])=>units).map(([name])=>name).join(' + '),sources.slice(1).reduce((total,[,units])=>total+units,0)]]:sources;for(const [source,units] of collections)if(units){s.c+=units;log(s,{date:iso(day),type:'income',title:'Collect '+(units/7).toLocaleString('en-US')+' Crystals — '+source,detail:source+' collection.',income:units/7,source});}}
+ if(!first){
+  const weekday=new Date(day).getUTCDay();
+  const dailySources=[
+   ['VS Chests',weekday!==0?6500*7:0],
+   ['Daily Attack Chest',weekday!==0?2500*7:0],
+   ['Factory Production',cfg.factory||0],
+  ];
+  const collections=cfg.sixDayIncome?[
+   ['Weekly Boss Damage',weekday===1?(cfg.weeklyBoss||0)*7:0],
+   ['Weekly Alliance Celebration',allianceCelebrationUnits(cfg,weekday)],
+   [dailySources.filter(([,units])=>units).map(([name])=>name).join(' + '),dailySources.reduce((total,[,units])=>total+units,0)],
+  ]:[['Projected Crystal Income',incomeUnits(cfg,day)]];
+  for(const [source,units] of collections)if(units){
+   s.c+=units;
+   log(s,{date:iso(day),type:'income',title:'Collect '+(units/7).toLocaleString('en-US')+' Crystals — '+source,detail:source+' collection.',income:units/7,source});
+  }
+ }
 
  if(day===event.start||(first&&event.current))log(s,{date:iso(day),start:iso(event.start),end:iso(event.end),type:'event_start',title:(day===event.start?'Event starts — ':'Current event — ')+event.name,detail:event.skip?'Already finished; no further event spending is scheduled.':'Keep resources available for this event. Required purchases are batched on its action date. '+(event.phaseNote||''),status:event.skip?'Finished':undefined});
  const now=new Date(day),reset=Date.UTC(now.getUTCFullYear(),now.getUTCMonth()+1,1);
