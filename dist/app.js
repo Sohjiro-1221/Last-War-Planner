@@ -404,16 +404,18 @@ function updatePassControls(){
  }
 }
 
-function priorityIcon(id){
+function priorityIcon(id,cfg){
+ const weeklyPass=ShopData.passes.find(pass=>pass.frequency==='Weekly'&&'pass_'+pass.id===id);
+ const mallIcon=weeklyPass?mallPassDisplay(weeklyPass.id,cfg.timelineSeason).icon:null;
  const shardIcon=id.startsWith('vip_')?ShopData.vipSurvivors[id.slice(4)]?.shardIcon:null;
- const key=id==='bull'?'ammo':id==='tm'?'voucher':id.startsWith('bounty')?'bounty':id.startsWith('glitter')?'coins':id==='shopMonthly'?'crystal':id==='seasonPacks'?(ShopData.seasons[config().weaponSeason]?.icon||'premiumPass'):id.includes('hero')?'hero':id.includes('overlord')?'gorilla':id.includes('drone')?'drone':id.includes('Advanced')?'advancedPass':id.includes('Premium')||id.includes('Luxury')?'premiumPass':id==='pass_monthly'?'monthlyPass':'weeklyTakeAll';
- return '<img class="priorityIcon" src="'+(shardIcon||'assets/'+key+'.png')+'" alt="" width="22" height="22">';
+ const key=id==='bull'?'ammo':id==='tm'?'voucher':id.startsWith('bounty')?'bounty':id.startsWith('glitter')?'coins':id==='shopMonthly'?'crystal':id==='seasonPacks'?(ShopData.seasons[cfg.weaponSeason]?.icon||'premiumPass'):id.includes('hero')?'hero':id.includes('overlord')?'gorilla':id.includes('drone')?'drone':id.includes('Advanced')?'advancedPass':id.includes('Premium')||id.includes('Luxury')?'premiumPass':id==='pass_monthly'?'monthlyPass':'weeklyTakeAll';
+ return '<img class="priorityIcon" src="'+(mallIcon||shardIcon||'assets/'+key+'.png')+'" alt="" width="22" height="22">';
 }
 function renderPriorities(){
  const c=config(),goals=CrystalEngine.priorityGoals(c),byId=new Map(goals.map(g=>[g.id,g]));
  const stored=Array.isArray(c.priorityOrder)&&c.priorityOrder.length?c.priorityOrder.map(id=>/^seasonPack[1-4]$/.test(id)?'seasonPacks':id):CrystalEngine.defaultPriorityOrder,all=[...new Set([...stored.filter(id=>typeof id==='string'),...goals.map(g=>g.id)])];form.elements.priorityOrder.value=JSON.stringify(all);
  const active=all.filter(id=>byId.has(id));
- document.getElementById('priorityList').innerHTML=active.map((id,index)=>'<li draggable="true" data-priority="'+esc(id)+'"><span class="priorityGrip" aria-hidden="true">⠿</span><span class="priorityNumber">'+(index+1)+'</span><span class="priorityName">'+priorityIcon(id)+' '+esc(byId.get(id).label.replace(/\bMR\b/g,'Mythic Blueprints'))+'</span><button type="button" data-move="-1" aria-label="Move '+esc(byId.get(id).label)+' up"'+(index===0?' disabled':'')+'>↑</button><button type="button" data-move="1" aria-label="Move '+esc(byId.get(id).label)+' down"'+(index===active.length-1?' disabled':'')+'>↓</button></li>').join('');
+ document.getElementById('priorityList').innerHTML=active.map((id,index)=>'<li draggable="true" data-priority="'+esc(id)+'"><span class="priorityGrip" aria-hidden="true">⠿</span><span class="priorityNumber">'+(index+1)+'</span><span class="priorityName">'+priorityIcon(id,c)+' '+esc(byId.get(id).label.replace(/\bMR\b/g,'Mythic Blueprints'))+'</span><button type="button" data-move="-1" aria-label="Move '+esc(byId.get(id).label)+' up"'+(index===0?' disabled':'')+'>↑</button><button type="button" data-move="1" aria-label="Move '+esc(byId.get(id).label)+' down"'+(index===active.length-1?' disabled':'')+'>↓</button></li>').join('');
 }
 function reorderPriority(id,target,after=false){
  const available=new Set(CrystalEngine.priorityGoals(config()).map(g=>g.id)),all=config().priorityOrder,active=all.filter(x=>available.has(x));if(id===target||!active.includes(id)||!active.includes(target))return;
