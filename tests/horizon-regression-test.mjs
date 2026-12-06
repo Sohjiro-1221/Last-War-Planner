@@ -4,7 +4,7 @@ import vm from 'node:vm';
 
 const context = vm.createContext({});
 for (const file of ['shop-data.js', 'engine.js']) {
-  const source = fs.readFileSync(new URL('./dist/' + file, import.meta.url), 'utf8');
+  const source = fs.readFileSync(new URL('../dist/' + file, import.meta.url), 'utf8');
   vm.runInContext(source, context);
 }
 const planner = context.CrystalEngine;

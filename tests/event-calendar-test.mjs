@@ -1,5 +1,5 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
-const ctx=vm.createContext({});for(const file of ['shop-data.js','engine.js'])vm.runInContext(fs.readFileSync(new URL('./dist/'+file,import.meta.url),'utf8'),ctx);const E=ctx.CrystalEngine;
+const ctx=vm.createContext({});for(const file of ['shop-data.js','engine.js'])vm.runInContext(fs.readFileSync(new URL('../dist/'+file,import.meta.url),'utf8'),ctx);const E=ctx.CrystalEngine;
 const base={asOf:'2026-11-30',phase:'offseason',event:'Glittering Market',nextSeasonDate:'unknown',finished:'no',amethyst:0,silver:250000,gold:100000,vouchers:40,ammo:0,coins:0,shopSilver:0,shopGold:0,shopVouchers:0,capSilver:0,capGold:0,capVoucher:0,tmPacks:40,tmMode:'gold',weekly:0,bullseyeValue:100,bountyII:6,bountyIII:0,reward1000:false,mr4:false,mr5:false,remainingAmmo:110,remainingCoins:360,weeks:1,passSeason:5,boundedForecast:true,goldMode:'gold',glitterII:0,glitterIII:0,glitterBuyGoal:4000,priorityOrder:['glitterBuy'],earlyPurchases:true,dailyAmmo:true};
 let r=E.plan(base),daily=r.rows.filter(x=>x.type==='coin_income');
 assert.deepEqual(Array.from(daily,x=>x.date),['2026-12-01','2026-12-02','2026-12-03','2026-12-04','2026-12-05','2026-12-06']);

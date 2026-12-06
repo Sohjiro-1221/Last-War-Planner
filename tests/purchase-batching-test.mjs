@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const context = vm.createContext({});
-vm.runInContext(fs.readFileSync(new URL('./dist/shop-data.js', import.meta.url), 'utf8'), context);
-const engine = fs.readFileSync(new URL('./dist/engine.js', import.meta.url), 'utf8');
+vm.runInContext(fs.readFileSync(new URL('../dist/shop-data.js', import.meta.url), 'utf8'), context);
+const engine = fs.readFileSync(new URL('../dist/engine.js', import.meta.url), 'utf8');
 vm.runInContext(engine.replace('root.CrystalEngine={', 'root.batchShopGold=batchShopGold;root.CrystalEngine={'), context);
 
 function gold(date, quantity, crystals, ownedGold, advanceMonthly = false) {
@@ -41,7 +41,7 @@ rows = [gold('2026-12-31', 1, 5000, 500, true), gold('2027-01-01', 1, 0, 1000, t
 context.batchShopGold(rows);
 assert.equal(rows.length, 2, 'Batches must respect the Crystal Shop reset.');
 
-const app = fs.readFileSync(new URL('./dist/app.js', import.meta.url), 'utf8');
+const app = fs.readFileSync(new URL('../dist/app.js', import.meta.url), 'utf8');
 const sameDayShop = [
  {...gold('2026-12-02', 1, 10000, 0), item: 'voucher'},
  gold('2026-12-02', 1, 5000, 500),

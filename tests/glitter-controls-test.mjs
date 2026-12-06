@@ -1,5 +1,5 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
-const c=vm.createContext({});for(const f of ['shop-data.js','engine.js'])vm.runInContext(fs.readFileSync(new URL('./dist/'+f,import.meta.url),'utf8'),c);
+const c=vm.createContext({});for(const f of ['shop-data.js','engine.js'])vm.runInContext(fs.readFileSync(new URL('../dist/'+f,import.meta.url),'utf8'),c);
 const base={asOf:'2026-11-30',phase:'offseason',event:'Glittering Market',nextSeasonDate:'unknown',finished:'no',amethyst:0,silver:250000,gold:100000,vouchers:0,ammo:0,coins:0,shopSilver:0,shopGold:0,shopVouchers:0,capSilver:0,capGold:0,capVoucher:0,tmPacks:40,weekly:0,bullseyeValue:135,bountyII:0,bountyIII:0,reward1000:true,mr4:true,mr5:true,remainingAmmo:0,remainingCoins:360,weeks:1,passSeason:5,boundedForecast:true,goldMode:'free',glitterII:6,glitterIII:0,glitterCustomGoal:4000,glitterStoredGoldOnly:true,glitterPackTargets:{},priorityOrder:['glitterCustom','glitter5']};
 let r=c.CrystalEngine.plan(base),e=r.rows.find(x=>x.type==='event');assert.equal(e.coinsSpent,4000);assert.equal(e.customCoinGoal,4000);assert.equal(e.mr,5);assert(e.gold>0);
 r=c.CrystalEngine.plan({...base,glitterGold200:0,glitterGold500:0,glitterGold1000:0});e=r.rows.find(x=>x.type==='event');assert(e.coinsSpent<4000);assert.equal(e.status,'Shortfall');assert.equal(e.gold,0);

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
 
-const source=fs.readFileSync(new URL('./dist/app.js',import.meta.url),'utf8');
+const source=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
 const persistence=source.slice(source.indexOf('let forecast=null'),source.indexOf('const today='));
 const storage=new Map();
 function openPage(settings, localStorage){

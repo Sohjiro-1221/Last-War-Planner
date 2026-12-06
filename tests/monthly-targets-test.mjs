@@ -1,5 +1,5 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
-const c=vm.createContext({});for(const f of ['shop-data.js','engine.js'])vm.runInContext(fs.readFileSync(new URL('./dist/'+f,import.meta.url),'utf8'),c);const E=c.CrystalEngine;
+const c=vm.createContext({});for(const f of ['shop-data.js','engine.js'])vm.runInContext(fs.readFileSync(new URL('../dist/'+f,import.meta.url),'utf8'),c);const E=c.CrystalEngine;
 const income={sixDayIncome:true,factory:700,weeklyBoss:10000,weekly:64700};assert.equal(E.incomeUnits(income,E.date('2026-12-07'))/7,100+10000+9000);assert.equal(E.incomeUnits(income,E.date('2026-12-08'))/7,9100);assert.equal(E.incomeUnits(income,E.date('2026-12-06'))/7,100);
 const targets={s:0,g:0,v:0,pw:0,pa:0,pp:0,d:0};
 const base={asOf:'2026-12-28',phase:'offseason',event:'Bounty Hunter',nextSeasonDate:'unknown',finished:'no',amethyst:5000,silver:0,gold:0,vouchers:0,ammo:1000,coins:0,shopSilver:50,shopGold:24,shopVouchers:20,shopDiamonds:80,capSilver:50,capGold:24,capVoucher:20,tmPacks:40,tmMode:'save',weekly:0,bullseyeValue:135,bountyII:1,bountyIII:0,reward1000:false,mr4:false,mr5:false,remainingAmmo:0,remainingCoins:360,weeks:1,passSeason:5,boundedForecast:true,goldMode:'free',shopTargets:{...targets,g:1},priorityOrder:['bountyII','shopMonthly'],earlyPurchases:true};

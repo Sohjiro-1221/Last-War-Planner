@@ -1,5 +1,5 @@
 import fs from 'node:fs';import vm from 'node:vm';import assert from 'node:assert/strict';
-const c=vm.createContext({});vm.runInContext(fs.readFileSync('dist/shop-data.js','utf8'),c);vm.runInContext(fs.readFileSync('dist/engine.js','utf8').replace('root.CrystalEngine={','root.CrystalEngine={cashRoom,reserveCash,'),c);const E=c.CrystalEngine;
+const c=vm.createContext({});vm.runInContext(fs.readFileSync(new URL('../dist/shop-data.js',import.meta.url),'utf8'),c);vm.runInContext(fs.readFileSync(new URL('../dist/engine.js',import.meta.url),'utf8').replace('root.CrystalEngine={','root.CrystalEngine={cashRoom,reserveCash,'),c);const E=c.CrystalEngine;
 const cfg={asOf:'2026-11-30',goldDailyBudget:1000,goldWeeklyBudget:2000,goldMonthlyBudget:5000,goldDailyLeft:0,goldWeeklyLeft:500,goldMonthlyLeft:0};
 assert.equal(E.cashRoom(cfg,[],E.date('2026-11-30')),0);assert.equal(E.cashRoom(cfg,[],E.date('2026-12-01')),500);assert.equal(E.cashRoom(cfg,[],E.date('2026-12-07')),1000);
 assert.equal(E.reserveCash(cfg,[],500,E.date('2026-12-02')),'2026-12-01');assert.equal(E.reserveCash({...cfg,goldDailyBudget:null,goldWeeklyBudget:null,goldMonthlyBudget:null},[],500,E.date('2026-11-30')),null);
