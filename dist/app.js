@@ -1,7 +1,7 @@
 'use strict';
 const form=document.getElementById('planner'),statusEl=document.getElementById('saveStatus'),validation=document.getElementById('validation'),button=document.getElementById('generate'),results=document.getElementById('results');
 const fields=Array.from(form.elements).filter(x=>x.name),cookieName='crystalPlannerV2',fmt=n=>Math.floor(n).toLocaleString('en-US');
-function connectTabs(id){
+function connectTabs(id,onSelect){
  const list=document.getElementById(id);
  const tabs=Array.from(list.querySelectorAll('[role="tab"]'));
  const panels=tabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
@@ -14,6 +14,7 @@ function connectTabs(id){
    tab.tabIndex=active?0:-1;
    panels[index].hidden=!active;
   });
+  onSelect?.(panels[selected],tabs[selected+1]);
   if(moveFocus)tabs[selected].focus();
  }
  tabs.forEach((tab,index)=>{
@@ -34,12 +35,45 @@ function connectTabs(id){
  return select;
 }
 const selectPlannerTab=connectTabs('planner-tabs'),selectGoalTab=connectTabs('goal-tabs');
-document.getElementById('startPlannerSetup').addEventListener('click',()=>selectPlannerTab('planner-time-panel',true));
+const selectEventTab=connectTabs('event-tabs',(panel,nextTab)=>{
+ const next=document.getElementById('nextHotDeal');
+ next.dataset.nextPanel=nextTab?.getAttribute('aria-controls')||'goal-mall-panel';
+ next.textContent='Next: '+(nextTab?.textContent.trim()||'Mall');
+ document.getElementById('currentEventCompleted').hidden=panel.id==='event-battle-passes-panel';
+});
+
+function revealPlannerPanel(target){
+ const planner=target.closest('.plannerPanel');
+ const goal=target.closest('.goalPanel');
+ const event=target.closest('.eventPanel');
+ if(planner)selectPlannerTab(planner.id);
+ if(goal)selectGoalTab(goal.id);
+ if(event)selectEventTab(event.id);
+}
+document.querySelectorAll('[data-next-panel]').forEach(next=>next.addEventListener('click',()=>{
+ const panel=document.getElementById(next.dataset.nextPanel);
+ revealPlannerPanel(panel);
+ panel.focus({preventScroll:true});
+ panel.closest('.plannerPanel').scrollIntoView({block:'start'});
+}));
 const aboutDialog=document.getElementById('aboutDialog');
 document.getElementById('openAbout').addEventListener('click',()=>aboutDialog.showModal());
 document.getElementById('closeAbout').addEventListener('click',()=>aboutDialog.close());
 
 let forecast=null,worker=null,buildRevision=0;
+const buildButtons=[button,document.getElementById('generateFromPriorities')];
+function setBuildButtons(text,disabled=false){
+ for(const control of buildButtons){
+  control.textContent=text;
+  control.disabled=disabled;
+ }
+}
+function setBuildStatus(text,error=false){
+ for(const message of [validation,document.getElementById('prioritiesBuildStatus')]){
+  message.textContent=text;
+  message.classList.toggle('error',error);
+ }
+}
 const timelineStorageKey='last-war-planner.timeline.v1';
 
 function clearSavedTimeline(){
@@ -59,7 +93,7 @@ function saveTimeline(settings,plan){
 function showTimeline(plan){
  forecast=plan;
  render();
- button.textContent='Rebuild timeline';
+ setBuildButtons('Rebuild timeline');
  document.getElementById('exportDebug').disabled=false;
  document.getElementById('debugExportStatus').textContent='';
 }
@@ -88,7 +122,7 @@ function state(){return Object.fromEntries(fields.filter(el=>el.type!=='radio'||
 function config(){const raw=state(),c={};for(const el of fields)c[el.name]=el.type==='number'||el.name==='weeks'?Number(raw[el.name]):raw[el.name];for(const key of Object.keys(raw))if(key==='monthlyDaysLeft'||key.startsWith('weeklyDays_'))c[key]=raw[key]===''?'':Number(raw[key]);if(c.seasonTiming==='pre1'||c.seasonTiming==='pre2'){c.phaseWeek=Number(c.seasonTiming.slice(3));c.seasonTiming='pre';}c.timelineSeason=Number(c.passSeason);if(c.timelineSeason===0&&!['pre','pre1','pre2'].includes(c.seasonTiming))c.seasonTiming='none';c.phase=c.seasonTiming.startsWith('week')?'season':'offseason';c.seasonCurrentWeek=c.phase==='season'?Number(c.seasonTiming.slice(4)):1;if(c.seasonTiming==='post')c.event=['Total Mobilization','Bounty Hunter','Glittering Market','Bullseye'][(Number(c.phaseWeek)-1)%4];try{c.priorityOrder=JSON.parse(c.priorityOrder||'[]');if(Array.isArray(c.priorityOrder))c.priorityOrder=c.priorityOrder.flatMap(id=>id==='bounty'?['bountyII','bountyIII']:id);if(!Array.isArray(c.priorityOrder))c.priorityOrder=[];}catch{c.priorityOrder=[];}c.shopTargets=Object.fromEntries(['s','g','v','pw','pa','pp','d'].map(k=>[k,c['target_'+k]||0]));c.glitterBuyGoal=c.glitterGoal==='buy'&&c.goldMode==='gold'?c.glitterBuyCoins:0;c.glitterSaveGoal=c.glitterGoal==='save'?c.glitterSaveCoins:0;c.glitterCustomGoal=0;c.reward1000=!c.glitterSaveGoal&&!c.glitterBuyGoal&&c.glitterGoal!=='3'&&(!c.glitterCustomGoal||c.glitterCustomGoal>=1000);c.mr4=c.glitterGoal==='4'||c.glitterGoal==='5'||c.glitterCustomGoal>=1200;c.mr5=c.glitterGoal==='5'||c.glitterCustomGoal>=1500;c.glitterPackTargets={};for(const n of [200,500,1000]){c.glitterPackTargets['gold'+n]=c.goldMode==='gold'?c['glitterBuyGold'+n]:0;c['glitterGold'+n]=c.goldMode==='gold'||c.glitterUseSavedGold?({200:5,500:2,1000:2}[n]):0;}if(c.goldMode!=='gold'){c.bountyGoldPremium=0;c.bountyGoldLuxury=0;}c.glitterStoredGoldOnly=false;c.buy6=c.bountyII>0||c.bountyIII>0;c.tmPacks=c.tmMode==='all'?67:c.tmMode==='600'?60:40;c.monthlyEarly=false;c.glitterSix=c.glitterII===6;c.finished=c.isFinished?'yes':'no';for(const key of ['goldDailyBudget','goldWeeklyBudget','goldMonthlyBudget','goldDailyLeft','goldWeeklyLeft','goldMonthlyLeft'])c[key]=raw[key]===''?null:Number(raw[key]);c.useGold=true;c.allowExtraGold=c.goldMode==='gold';c.factory=(ShopData.factoryOutputPer3Hours[c.factoryLevel]||0)*56;c.weeklyBoss=ShopData.bossReward(c.weeklyBossDamage);c.dailyBoss=2500*6;c.vs=6500*6;c.earlyPurchases=true;c.sixDayIncome=true;c.dailyAmmo=true;c.boundedForecast=true;c.flexiblePasses=true;c.singleEW=true;const dayMs=86400000,begin=CrystalEngine.date(c.asOf),monday=begin-((new Date(begin).getUTCDay()+6)%7)*dayMs;if(c.phase==='season'){c.nextSeasonDate='unknown';c.weeks=13-c.seasonCurrentWeek;}else if(c.seasonTiming==='pre'){c.phaseWeek=Math.min(2,Math.max(1,Number(c.phaseWeek)));c.nextSeasonDate=CrystalEngine.iso(monday+(3-c.phaseWeek)*7*dayMs);c.weeks=15-c.phaseWeek;}else c.weeks=c.nextSeasonDate&&c.nextSeasonDate!=='unknown'?Math.round((CrystalEngine.date(c.nextSeasonDate)-monday)/(7*dayMs))+12:8;c.weaponSeason=c.timelineSeason===0?1:c.timelineSeason+(c.phase==='season'?0:1);c.weeks+=8;c.capSilver=50;c.capGold=24;c.capVoucher=20;c.remainingAmmo=110;c.remainingCoins=360;c.weekly=c.factory+c.dailyBoss+c.weeklyBoss+c.vs;return c;}
 function store(){try{const encoded=encodeURIComponent(JSON.stringify(state())),suffix='; Max-Age=31536000; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');const pieces=encoded.match(/.{1,3500}/g)||[''];if(pieces.length>8)throw Error();if(pieces.length===1)document.cookie=cookieName+'='+encoded+suffix;else{for(let i=0;i<pieces.length;i++)document.cookie=cookieName+'_'+i+'='+pieces[i]+suffix;document.cookie=cookieName+'=parts:'+pieces.length+suffix;}const expected=pieces.length===1?encoded:'parts:'+pieces.length;const saved=document.cookie.split('; ').includes(cookieName+'='+expected)&&(pieces.length===1||pieces.every((p,i)=>document.cookie.split('; ').includes(cookieName+'_'+i+'='+p)));statusEl.textContent=saved?'Saved in this browser':'Cookies unavailable · inputs not saved';}catch{statusEl.textContent='Cookies unavailable · inputs not saved';}}
 function restore(){try{const raw=document.cookie.split('; ').find(x=>x.startsWith(cookieName+'='));if(!raw)return;let encoded=raw.slice(cookieName.length+1);if(encoded.startsWith('parts:')){const count=Number(encoded.slice(6));if(!Number.isInteger(count)||count<1||count>8)throw Error();encoded=Array.from({length:count},(_,i)=>{const part=document.cookie.split('; ').find(x=>x.startsWith(cookieName+'_'+i+'='));if(!part)throw Error();return part.slice((cookieName+'_'+i+'=').length);}).join('');}const data=JSON.parse(decodeURIComponent(encoded));if(data.glitterGoal==='custom'){data.glitterGoal='buy';data.glitterBuyCoins=data.glitterCustomCoins||'4000';}if(data.glitterFiller==='valor2')data.glitterFiller='luxury';if(!data.glitterGoal)data.glitterGoal=data.mr5?'5':data.mr4?'4':data.reward1000?'1000':'3';if(data.glitterII==null)data.glitterII=data.glitterSix===false?'0':'6';if(data.bountyII==null&&typeof data.buy6==='boolean')data.bountyII=data.buy6?'6':'0';if(data.seasonTiming==='pre')data.seasonTiming='pre'+(Number(data.phaseWeek)===2?2:1);for(const type of ['Tank','Air','Missile'])data['weapon'+type+'Premium']=!!(data['weapon'+type+'Premium']||data['weapon'+type+'Advanced']);if(!data.seasonTiming){data.seasonTiming=data.phase==='season'?'week'+(data.seasonCurrentWeek||1):'post';data.phaseWeek=String(Math.max(0,['Total Mobilization','Bounty Hunter','Glittering Market','Bullseye'].indexOf(data.event))+1);}for(const type of ['Tank','Air','Missile'])for(const tier of ['Advanced','Premium'])if(typeof data['weapon'+type+tier]!=='boolean'&&typeof data['pass_weapon'+tier]==='boolean')data['weapon'+type+tier]=data['pass_weapon'+tier];if(!data.factoryLevel&&data.factory){const level=ShopData.factoryOutputPer3Hours.findIndex(n=>n*56===Number(data.factory));if(level>0)data.factoryLevel=String(level);}if(typeof data.buy6!=='boolean'&&(typeof data.buy5==='boolean'||typeof data.extra6==='boolean'))data.buy6=!!(data.buy5||data.extra6);if(data.asOf){form.elements.asOf.value=data.asOf;}if(!data.seasonCurrentWeek&&data.seasonWeek){const elapsed=Math.floor((CrystalEngine.date(form.elements.asOf.value)-CrystalEngine.weekDate(data.seasonWeek))/(7*86400000))+1;if(elapsed>=1&&elapsed<=8)data.seasonCurrentWeek=String(elapsed);}if(!data.nextSeasonDate&&data.nextSeasonKnown==='known'&&data.nextSeasonWeek)data.nextSeasonDate=CrystalEngine.iso(CrystalEngine.weekDate(data.nextSeasonWeek));if(!['free','gold'].includes(data.goldMode))data.goldMode=data.goldMode==='extra'?'gold':'free';for(const el of fields){if(el.name==='nextSeasonDate')continue;if(el.type==='radio'){if(typeof data[el.name]==='string')el.checked=el.value===data[el.name];}else if(el.type==='checkbox'){if(typeof data[el.name]==='boolean')el.checked=data[el.name];}else if(typeof data[el.name]==='string'){const old=el.value;el.value=el.name==='remainingCoins'?String(Math.min(360,Number(data[el.name]))):data[el.name];if(!el.checkValidity()||(!el.value&&!['goldDailyBudget','goldWeeklyBudget','goldMonthlyBudget'].includes(el.name)))el.value=old;}}scheduleControls();const seasonDate=form.elements.nextSeasonDate;if(!seasonDate.disabled&&Array.from(seasonDate.options).some(o=>o.value===data.nextSeasonDate))seasonDate.value=data.nextSeasonDate;}catch{statusEl.textContent='Saved inputs could not be read';}}
-function changed(event){buildRevision++;clearSavedTimeline();normalizeGoldBudgets(event?.target?.name);if(/^seasonPack[1-4]$/.test(event?.target?.name||"")){const tier=Number(event.target.name.slice(10));for(let i=1;i<=4;i++){if(event.target.checked&&i<tier)form.elements["seasonPack"+i].checked=true;if(!event.target.checked&&i>tier)form.elements["seasonPack"+i].checked=false;}}document.getElementById("exportDebug").disabled=true;document.getElementById("debugExportStatus").textContent="Build a timeline to download a debug report.";syncFundingMode();syncGlitterGoals();scheduleControls();updatePassControls();renderPriorities();updateFactoryOutput();store();if(forecast){results.hidden=true;document.getElementById('timelineEmpty').hidden=false;forecast=null;}if(worker){worker.terminate();worker=null;}button.disabled=false;button.textContent='Build my timeline';validation.classList.remove('error');validation.textContent='Settings saved. Build the timeline to apply your changes.';}
+function changed(event){buildRevision++;clearSavedTimeline();normalizeGoldBudgets(event?.target?.name);if(/^seasonPack[1-4]$/.test(event?.target?.name||"")){const tier=Number(event.target.name.slice(10));for(let i=1;i<=4;i++){if(event.target.checked&&i<tier)form.elements["seasonPack"+i].checked=true;if(!event.target.checked&&i>tier)form.elements["seasonPack"+i].checked=false;}}document.getElementById("exportDebug").disabled=true;document.getElementById("debugExportStatus").textContent="Build a timeline to download a debug report.";syncFundingMode();syncGlitterGoals();scheduleControls();updatePassControls();renderPriorities();updateFactoryOutput();store();if(forecast){results.hidden=true;document.getElementById('timelineEmpty').hidden=false;forecast=null;}if(worker){worker.terminate();worker=null;}setBuildButtons('Build my timeline');setBuildStatus('Settings saved. Build the timeline to apply your changes.');}
 document.querySelectorAll('.fundingCard').forEach(card=>card.addEventListener('click',event=>{if(event.target.closest('label,input'))return;const radio=card.querySelector('input[name="goldMode"]');if(!radio.checked){radio.checked=true;changed();}}));
 function syncFundingMode(){if(form.elements.goldMode.value!=='gold'&&form.elements.glitterGoal.value==='buy')form.querySelector('[name=glitterGoal][value="3"]').checked=true;const gold=form.elements.goldMode.value==='gold';document.querySelectorAll('.goldTierPacks').forEach(el=>{el.hidden=!gold;el.querySelectorAll('input').forEach(input=>input.disabled=!gold);});document.querySelector('.freeGoldFallback').hidden=gold;document.getElementById('goldBudgetFields').classList.toggle('inactive',form.elements.goldMode.value!=='gold');for(const key of ['goldDailyBudget','goldWeeklyBudget','goldMonthlyBudget','goldDailyLeft','goldWeeklyLeft','goldMonthlyLeft'])form.elements[key].disabled=form.elements.goldMode.value!=='gold';syncBudgetLeft();}
 function syncGlitterGoals(){const goal=form.elements.glitterGoal.value;form.elements.glitterBuyCoins.disabled=goal!=='buy';form.elements.glitterSaveCoins.disabled=goal!=='save';const disabled=['3','buy','save'].includes(goal);document.querySelector('.glitterFallback').disabled=disabled;document.querySelector('.glitterFallback').classList.toggle('inactive',disabled);const choice=form.querySelector('input[name="glitterFiller"]:checked')?.value||'luxury';const rewards={luxury:'1 × Luxury Choice Chest',ur2:'2 × Legendary Blueprint',urCore:'1 × Legendary Blueprint + 1 × Armament Core'};document.getElementById('glitterThousandReward').innerHTML=resourceText('3 Mythic Blueprints')+'<span class="goalFillerReward">'+resourceText(rewards[choice]).replace(' + ','<br>')+'</span>';}
@@ -112,23 +146,19 @@ function check(){
  // Native form validation runs before submit, while other tabs are still hidden.
  const invalid=Array.from(form.elements).find(control=>control.willValidate&&!control.validity.valid);
  if(invalid){
-  const panel=invalid.closest('.plannerPanel'),goal=invalid.closest('.goalPanel');
-  if(panel)selectPlannerTab(panel.id);
-  if(goal)selectGoalTab(goal.id);
-  validation.textContent='Check the highlighted setting before building the timeline.';
-  validation.classList.add('error');
+  revealPlannerPanel(invalid);
+  setBuildStatus('Check the highlighted setting before building the timeline.',true);
   invalid.reportValidity();
   return false;
  }
- const c=config();try{const scheduled=CrystalEngine.schedule(c);CrystalEngine.passSchedule(c,scheduled);if(c.shopSilver>c.capSilver||c.shopGold>c.capGold||c.shopVouchers>c.capVoucher)throw Error('Remaining shop purchases cannot exceed the monthly shop limits.');}catch(e){validation.textContent=e.message;validation.classList.add('error');return false;}return true;}
-function build(){if(!check())return;const revision=++buildRevision,settings=config(),signature=JSON.stringify(settings);document.getElementById("exportDebug").disabled=true;store();button.disabled=true;button.textContent='Comparing saving paths…';validation.classList.remove('error');validation.textContent='Planning events, carryover and calendar-month resets…';
+ const c=config();try{const scheduled=CrystalEngine.schedule(c);CrystalEngine.passSchedule(c,scheduled);if(c.shopSilver>c.capSilver||c.shopGold>c.capGold||c.shopVouchers>c.capVoucher)throw Error('Remaining shop purchases cannot exceed the monthly shop limits.');}catch(e){setBuildStatus(e.message,true);return false;}return true;}
+function build(){if(!check())return;const revision=++buildRevision,settings=config(),signature=JSON.stringify(settings);document.getElementById("exportDebug").disabled=true;store();setBuildButtons('Comparing saving paths…',true);setBuildStatus('Planning events, carryover and calendar-month resets…');
  const finish=r=>{
   if(revision!==buildRevision)return;
   worker=null;
-  button.disabled=false;
   showTimeline(r);
   const saved=saveTimeline(signature,r);
-  validation.textContent=saved?'Timeline ready. It is saved in this browser.':'Timeline ready. Browser storage could not save it for refresh.';
+  setBuildStatus(saved?'Timeline ready. It is saved in this browser.':'Timeline ready. Browser storage could not save it for refresh.');
   selectPlannerTab('planner-timeline-panel');
   const heading=document.getElementById('planHeading');
   heading.focus({preventScroll:true});
@@ -137,10 +167,8 @@ function build(){if(!check())return;const revision=++buildRevision,settings=conf
  const fail=e=>{
   if(revision!==buildRevision)return;
   worker=null;
-  button.disabled=false;
-  button.textContent='Build my timeline';
-  validation.classList.add('error');
-  validation.textContent='Could not build the plan: '+e;
+  setBuildButtons('Build my timeline');
+  setBuildStatus('Could not build the plan: '+e,true);
  };
  if(location.protocol==='file:'){setTimeout(()=>{try{if(revision===buildRevision)finish(CrystalEngine.plan(settings));}catch(e){fail(e.message);}},30);return;}
  const buildWorker=new Worker('worker.js');
@@ -148,7 +176,7 @@ function build(){if(!check())return;const revision=++buildRevision,settings=conf
  buildWorker.onmessage=e=>{
   if(revision!==buildRevision)return;
   if(e.data.progress){
-   validation.textContent='Planning '+short(e.data.progress.date)+' · '+e.data.progress.percent+'% complete';
+   setBuildStatus('Planning '+short(e.data.progress.date)+' · '+e.data.progress.percent+'% complete');
    return;
   }
   buildWorker.terminate();
@@ -415,7 +443,7 @@ for(const name of ['goldDailyBudget','goldWeeklyBudget','goldMonthlyBudget']){
  input.addEventListener('change',()=>{if(input.value!==''){input.value=String(Math.max(0,Math.ceil(Number(input.value)/500)*500));changed({target:input});}});
 }
 
-const cancelBuild=document.createElement('button');cancelBuild.type='button';cancelBuild.className='secondary';cancelBuild.textContent='Cancel';cancelBuild.hidden=true;button.after(cancelBuild);new MutationObserver(()=>{cancelBuild.hidden=!button.disabled;}).observe(button,{attributes:true,attributeFilter:['disabled']});cancelBuild.addEventListener('click',()=>{buildRevision++;if(worker)worker.terminate();worker=null;button.disabled=false;button.textContent='Build my timeline';validation.textContent='Calculation cancelled. Your settings are saved.';});
+const cancelBuild=document.createElement('button');cancelBuild.type='button';cancelBuild.className='secondary';cancelBuild.textContent='Cancel';cancelBuild.hidden=true;button.after(cancelBuild);new MutationObserver(()=>{cancelBuild.hidden=!button.disabled;}).observe(button,{attributes:true,attributeFilter:['disabled']});cancelBuild.addEventListener('click',()=>{buildRevision++;if(worker)worker.terminate();worker=null;setBuildButtons('Build my timeline');setBuildStatus('Calculation cancelled. Your settings are saved.');});
 
 document.getElementById('filterCollections').addEventListener('change',renderRows);
 
@@ -449,7 +477,7 @@ function enablePlannerAnalytics(){
 
  let clickedBeforeLoad=false;
  const event={path:'build-timeline',title:'Build timeline',event:true,referrer:''};
- button.addEventListener('click',()=>{
+ for(const control of buildButtons)control.addEventListener('click',()=>{
   if(typeof window.goatcounter?.count==='function')window.goatcounter.count(event);
   else clickedBeforeLoad=true;
  });
