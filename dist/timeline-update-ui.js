@@ -5,12 +5,12 @@ const update=TimelineUpdate,byId=id=>document.getElementById(id);
 const open=byId('updateToday'),dialog=byId('todayDialog'),checklist=byId('todayChecklist');
 const reviewForm=byId('todayConfirmation'),list=byId('todayRows'),toggle=byId('toggleTodayChecks');
 const heading=byId('todayDialogTitle'),reviewNote=byId('todayReviewNote');
-let draft;
+let draft,resetTimer;
 
 function syncButton(){
- const future=form.elements.asOf.value>localDate(new Date());
+ const future=form.elements.asOf.value>update.gameDate();
  open.disabled=button.disabled||!forecast||future;
- open.title=future?'The current timeline starts after today':!forecast?'Build a timeline first':'Review completed actions and update your inventory';
+ open.title=future?'The timeline starts after the current 02:00 UTC game day':!forecast?'Build a timeline first':'Review completed actions and update your inventory';
 }
 
 function updateCheckCount(){
@@ -30,9 +30,9 @@ function showStep(confirming){
  heading.focus({preventScroll:true});
 }
 
-open.addEventListener('click',()=>{
- if(open.disabled)return;
- const settings=config(),today=localDate(new Date());
+const selectedActions=()=>new Set([...list.querySelectorAll('input:checked')].map(input=>Number(input.value)));
+
+function renderChecklist(settings,today,selected=new Set()){
  const rows=update.reviewRows(settings,forecast.rows,compactRows(true),today);
  draft={settings,today,rows};
  list.innerHTML=rows.map(({row,actionable,automatic},index)=>{
@@ -41,11 +41,27 @@ open.addEventListener('click',()=>{
   const date='<time datetime="'+esc(row.date)+'">'+esc(short(row.date))+'</time>';
   const details='<span class="todayRowDetails">'+actionText(row,cost)+'</span>';
   if(!actionable)return '<div class="todayReviewRow todayContextRow">'+date+details+'</div>';
-  return '<label class="todayReviewRow check"><input type="checkbox" value="'+index+'">'+date+details+'</label>';
+  return '<label class="todayReviewRow check"><input type="checkbox" value="'+index+'"'+(selected.has(index)?' checked':'')+'>'+date+details+'</label>';
  }).join('')||'<p class="hint">You can continue to review your inventory and update the date.</p>';
  const last=forecast.rows.at(-1)?.date;
  byId('todayReviewDates').textContent=short(settings.asOf)+' through '+short(today)+(last&&last<today?' · Timeline ends '+short(last):'');
  updateCheckCount();
+}
+
+function refreshDraftDate(){
+ const today=update.gameDate();
+ if(today===draft.today)return false;
+ if(today<draft.settings.asOf){dialog.close();return true;}
+ renderChecklist(draft.settings,today,selectedActions());
+ showStep(false);
+ byId('todayCheckCount').textContent='The game date changed. Review the updated checklist before continuing.';
+ return true;
+}
+
+open.addEventListener('click',()=>{
+ syncButton();
+ if(open.disabled)return;
+ renderChecklist(config(),update.gameDate());
  dialog.showModal();
  showStep(false);
 });
@@ -75,7 +91,8 @@ function numberField(field,labelMarkup,value){
 }
 
 byId('reviewTodayInventory').addEventListener('click',()=>{
- const selected=new Set([...list.querySelectorAll('input:checked')].map(input=>Number(input.value)));
+ if(refreshDraftDate())return;
+ const selected=selectedActions();
  let summary;
  try{
   summary=update.collectReview(draft.settings,draft.rows,selected,draft.today);
@@ -115,7 +132,7 @@ byId('reviewTodayInventory').addEventListener('click',()=>{
 
 reviewForm.addEventListener('submit',event=>{
  event.preventDefault();
- if(!draft?.summary)return;
+ if(!draft?.summary||refreshDraftDate())return;
  const {days,budgets,position,flags,vipBought,carry}=draft.summary;
  for(const field of [...Object.keys(update.inventory),...Object.keys(update.shop),...Object.keys(days)]){
   form.elements[field].value=reviewForm.elements[field].value;
@@ -138,5 +155,14 @@ const observer=new MutationObserver(syncButton);
 observer.observe(results,{attributes:true,attributeFilter:['hidden']});
 observer.observe(button,{attributes:true,attributeFilter:['disabled']});
 form.elements.asOf.addEventListener('input',syncButton);
-syncButton();
+
+function scheduleResetCheck(){
+ clearTimeout(resetTimer);
+ syncButton();
+ const now=Date.now();
+ resetTimer=setTimeout(scheduleResetCheck,update.nextGameReset(now)-now);
+}
+window.addEventListener('focus',scheduleResetCheck);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)scheduleResetCheck();});
+scheduleResetCheck();
 })();

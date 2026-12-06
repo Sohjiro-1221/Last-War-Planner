@@ -7,6 +7,13 @@ for(const file of ['shop-data.js','engine.js','timeline-update.js']){
  vm.runInContext(fs.readFileSync(new URL('../dist/'+file,import.meta.url),'utf8'),context);
 }
 const {CrystalEngine:engine,TimelineUpdate:update}=context;
+assert.equal(update.gameDate(Date.parse('2026-12-06T00:00:00Z')),'2026-12-05');
+assert.equal(update.gameDate(Date.parse('2026-12-06T01:59:59.999Z')),'2026-12-05');
+assert.equal(update.gameDate(Date.parse('2026-12-06T02:00:00Z')),'2026-12-06');
+assert.equal(update.gameDate(Date.parse('2027-01-01T01:59:59Z')),'2026-12-31');
+assert.equal(update.gameDate(Date.parse('2026-12-05T21:00:00-05:00')),'2026-12-06');
+assert.equal(update.nextGameReset(Date.parse('2026-12-06T01:59:59Z')),Date.parse('2026-12-06T02:00:00Z'));
+assert.equal(update.nextGameReset(Date.parse('2026-12-06T02:00:00Z')),Date.parse('2026-12-07T02:00:00Z'));
 const base={
  asOf:'2026-12-30',phase:'offseason',seasonTiming:'post',phaseWeek:2,timelineSeason:6,passSeason:6,
  event:'Bounty Hunter',nextSeasonDate:'2027-01-18',weeks:4,boundedForecast:true,

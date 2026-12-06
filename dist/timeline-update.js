@@ -1,7 +1,7 @@
 /* Reconcile checked timeline actions against the inventory that started the plan. */
 (function(root){
 'use strict';
-const engine=root.CrystalEngine,DAY=86400000;
+const engine=root.CrystalEngine,DAY=86400000,RESET_UTC=2*60*60*1000;
 const inventory={
  amethyst:['crystals','Amethyst Crystal'],gold:['gold','Gold Bricks'],silver:['silver','Silver Bricks'],
  ammo:['ammo','Bullseye Ammo'],coins:['coins','Glitter Coins'],weeklyTakeAll:['weeklyTakeAll','Weekly Take All Voucher'],
@@ -18,6 +18,8 @@ const collectionTypes=new Set(['income','coin_income','ammo_income']);
 const daysField=id=>id==='monthly'?'monthlyDaysLeft':'weeklyDays_'+id;
 const monday=day=>day-((new Date(day).getUTCDay()+6)%7)*DAY;
 const month=value=>value.slice(0,7);
+const gameDate=(now=Date.now())=>new Date(now-RESET_UTC).toISOString().slice(0,10);
+const nextGameReset=(now=Date.now())=>engine.date(gameDate(now))+DAY+RESET_UTC;
 
 function positionAt(settings,today){
  const day=engine.date(today),week=monday(day),start=monday(engine.date(settings.asOf));
@@ -162,5 +164,5 @@ function collectReview(settings,review,selected,today){
  return {position,values,remaining,days,budgets,carry,vipBought:[...vipBought],isFinished,flags,negative};
 }
 
-root.TimelineUpdate={inventory,shop,passIds,daysField,readActivity,reviewRows,collectReview};
+root.TimelineUpdate={inventory,shop,passIds,daysField,gameDate,nextGameReset,readActivity,reviewRows,collectReview};
 })(globalThis);
