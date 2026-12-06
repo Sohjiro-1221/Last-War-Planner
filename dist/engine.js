@@ -80,7 +80,11 @@ function vipProgressDifference(a,b,index,cutoff=Infinity){
  const shards=s=>s.vipProgress?.[index]?.findLast(entry=>entry.day<=cutoff)?.shards||0;
  return shards(b)-shards(a);
 }
-function priorityDifference(a,b){const aa=a.priorityMiss||[],bb=b.priorityMiss||[];for(let i=0;i<Math.max(aa.length,bb.length);i++){const ad=a.priorityMissDates?.[i]||[],bd=b.priorityMissDates?.[i]||[];for(let j=0;j<Math.max(ad.length,bd.length);j++){const av=ad[j]??Infinity,bv=bd[j]??Infinity;if(av!==bv)return av>bv?-1:1;}const d=savingsDifference(a,b,i)||vipProgressDifference(a,b,i)||(aa[i]||0)-(bb[i]||0);if(d)return d;}return 0;}
+function mobilizationOutlookDifference(a,b,index,cutoff=Infinity){
+ const left=a.nextMobilization,right=b.nextMobilization;
+ return left?.index===index&&right?.index===index&&left.day<=cutoff&&right.day<=cutoff?left.gap-right.gap:0;
+}
+function priorityDifference(a,b){const aa=a.priorityMiss||[],bb=b.priorityMiss||[];for(let i=0;i<Math.max(aa.length,bb.length);i++){const ad=a.priorityMissDates?.[i]||[],bd=b.priorityMissDates?.[i]||[];for(let j=0;j<Math.max(ad.length,bd.length);j++){const av=ad[j]??Infinity,bv=bd[j]??Infinity;if(av!==bv)return av>bv?-1:1;}const d=mobilizationOutlookDifference(a,b,i)||savingsDifference(a,b,i)||vipProgressDifference(a,b,i)||(aa[i]||0)-(bb[i]||0);if(d)return d;}return 0;}
 function recordPriority(s,cfg,id,met){if(met||!cfg.priorityOrder)return;const i=cfg.priorityOrder.indexOf(id);if(i>=0){s.priorityMiss[i]=(s.priorityMiss[i]||0)+1;if(!s.priorityMissDates)s.priorityMissDates=[];if(!s.priorityMissDates[i])s.priorityMissDates[i]=[];s.priorityMissDates[i].push(s.day);}}
 
 const PRIORITY_WINDOW = 56 * DAY;
@@ -94,7 +98,7 @@ function priorityThrough(a,b,cutoff,priorityCount=a.priorityMissDates.length){
    if(x!==y)return x>y?-1:1;
    if(x===Infinity)break;
   }
-  const progress=savingsDifference(a,b,i,cutoff)||vipProgressDifference(a,b,i,cutoff);if(progress)return progress;
+  const progress=mobilizationOutlookDifference(a,b,i,cutoff)||savingsDifference(a,b,i,cutoff)||vipProgressDifference(a,b,i,cutoff);if(progress)return progress;
  }
  return 0;
 }
@@ -130,12 +134,12 @@ function reserveCash(cfg,ledger,paid,deadline,direct=false){
  const unlimited=[cfg.goldDailyBudget,cfg.goldWeeklyBudget,cfg.goldMonthlyBudget,cfg.goldDailyLeft,cfg.goldWeeklyLeft,cfg.goldMonthlyLeft].every(x=>x==null);
  if(unlimited)return iso(deadline);
  const cache=cfg.cashDateCache;
- const key=cache&&[deadline,paid,direct,...ledger.map(entry=>entry.date+':'+entry.paid)].join('|');
+ const key=cache&&[deadline,paid,direct,cfg.cashEarliest,...ledger.map(entry=>entry.date+':'+entry.paid)].join('|');
  if(cache?.has(key))return cache.get(key);
  const days=new Map(),weeks=new Map(),months=new Map(),week=d=>d-((new Date(d).getUTCDay()+6)%7)*DAY;
  for(const p of ledger){const day=date(p.date),w=week(day),m=p.date.slice(0,7);days.set(day,(days.get(day)||0)+p.paid);weeks.set(w,(weeks.get(w)||0)+p.paid);months.set(m,(months.get(m)||0)+p.paid);}
  let best=null,bestWeekly=Infinity;
- for(let day=direct?deadline:date(cfg.asOf);day<=deadline;day+=DAY){const weekly=weeks.get(week(day))||0;const room=Math.min(budgetLimit(cfg,'Daily',day)-(days.get(day)||0),budgetLimit(cfg,'Weekly',day)-weekly,budgetLimit(cfg,'Monthly',day)-(months.get(month(day))||0));if(room>=paid&&weekly<bestWeekly){best=day;bestWeekly=weekly;if(!weekly)break;}}
+ for(let day=direct?deadline:Math.max(date(cfg.asOf),cfg.cashEarliest??-Infinity);day<=deadline;day+=DAY){const weekly=weeks.get(week(day))||0;const room=Math.min(budgetLimit(cfg,'Daily',day)-(days.get(day)||0),budgetLimit(cfg,'Weekly',day)-weekly,budgetLimit(cfg,'Monthly',day)-(months.get(month(day))||0));if(room>=paid&&weekly<bestWeekly){best=day;bestWeekly=weekly;if(!weekly)break;}}
  const result=best===null?null:iso(best);
  if(cache){
   if(cache.size>=12000)cache.clear();
@@ -571,13 +575,14 @@ function vipFunds(state,cfg){
  return state.g+500*Math.min(state.stock.g,Math.floor(state.c/35000))+cash*1.05;
 }
 
-function planVipGoal(best,cfg,goal,final=false){
+function planVipGoal(best,cfg,goal,final=false,keepsReserve){
  const {key,id,index,survivor,need,target}=goal;
  const progress=best.vipProgress?.[index]||[];
  const completed=progress.at(-1)?.shards||0;
  if(completed>=need)return best;
  const missing=need-completed,mask=best.vipMask||0;
  const funds=vipFunds(best,cfg);
+ let reservingForMobilization=false;
  for(const choice of vipChoices(best,goal,missing)){
   if(choice.gold>funds)continue;
   if(!final&&!choice.packs.length)return best;
@@ -593,6 +598,10 @@ function planVipGoal(best,cfg,goal,final=false){
     paymentPlan:state.paymentPlan,availableFrom:cfg.asOf,vipSurvivor:key,vipLevel:level,vipShards:shards,detail:'Adds '+shards+' '+survivor.name+' Shards.'});
   }
   if(!state)continue;
+  if(choice.packs.length&&keepsReserve&&!keepsReserve(state)){
+   reservingForMobilization=true;
+   continue;
+  }
   state.vipMask=mask|choice.mask;
   const shards=Math.min(need,completed+choice.shards),remaining=need-shards;
   if(choice.packs.length)state.vipProgress={...state.vipProgress,[index]:[...progress,{day:state.day,shards}]};
@@ -601,14 +610,14 @@ function planVipGoal(best,cfg,goal,final=false){
    if(remaining)state.miss++;
    else state.goals++;
    log(state,{date:iso(state.day),type:'vip_goal',vipSurvivor:key,title:survivor.name+' · '+target+(remaining?' shard shortfall':' Shards ready'),
-    status:remaining?'Shortfall':'Met',detail:remaining?remaining+' more '+survivor.name+' Shards needed. The forecast could not fund all needed packs.':'The scheduled packs provide enough '+survivor.name+' Shards for the target.'});
+    status:remaining?'Shortfall':'Met',detail:remaining?remaining+' more '+survivor.name+' Shards needed. '+(reservingForMobilization?'Resources are reserved for the next Total Mobilization.':'The forecast could not fund all needed packs.'):'The scheduled packs provide enough '+survivor.name+' Shards for the target.'});
   }
   return state;
  }
  return best;
 }
 
-function repairUnusedResources(rows,best,cfg,events,passes){
+function repairUnusedResources(rows,best,cfg,events,passes,keepsReserve){
  const resources={crystals:'c',silver:'s',gold:'g',vouchers:'v',ammo:'a',coins:'k',weeklyTakeAll:'pw',advancedPass:'pa',premiumPass:'pp',monthlyPass:'pm',diamonds:'diamonds'};
  const stockFields={s:'shopSilver',g:'shopGold',v:'shopVouchers',pw:'shopWeeklyTakeAll',pa:'shopAdvancedPass',pp:'shopPremiumPass',d:'shopDiamonds'};
  for(const id of cfg.priorityOrder||[])for(const row of [...rows]){
@@ -635,12 +644,15 @@ function repairUnusedResources(rows,best,cfg,events,passes){
    const delta={};for(const [key,state] of Object.entries(resources))delta[key]=(candidate[state]||0)/(key==='crystals'?7:1)-(row.balance[key]||0);
    if(!Object.entries(monthlyItems).every(([key])=>s.stock[key]-candidate.stock[key]<=remaining[key]))continue;
    if(!rows.slice(index).every(r=>Object.keys(resources).every(key=>(r.balance[key]||0)+delta[key]>=-0.001)))continue;
-   // The replacement cannot spend resources already committed anywhere later in the plan.
+   // The replacement must also respect the next event's reserve.
+   const updated=copy(best);
+   for(const [key,state] of Object.entries(resources))updated[state]=(best[state]||0)+delta[key]*(key==='crystals'?7:1);
+   if(period===best.month)for(const key of Object.keys(monthlyItems))updated.stock[key]-=s.stock[key]-candidate.stock[key];
+   if(!keepsReserve(best,updated,cfg.priorityOrder.indexOf(id),date(row.date),best.day===monthLastDay(best.day)))continue;
    for(const r of rows.slice(index+1))for(const key of Object.keys(resources))r.balance[key]=(r.balance[key]||0)+delta[key];
-   for(const [key,state] of Object.entries(resources))best[state]=(best[state]||0)+delta[key]*(key==='crystals'?7:1);
+   Object.assign(best,updated);
    const newRows=additions.filter(r=>r.type!=='event_end');for(const r of newRows)r.detail+=' Funded from surplus resources without reducing any later planned purchase.';
    rows.splice(index,1,...newRows);if(action.status==='Met')best.miss=Math.max(0,best.miss-1);if(pass){best.passMiss=Math.max(0,best.passMiss-1);best.passMet++;best.passGold+=action.gold||0;}best.mr+=(action.mr||0)-(row.mr||0);
-   if(period===best.month)for(const key of Object.keys(monthlyItems))best.stock[key]-=s.stock[key]-candidate.stock[key];
    const fulfilled=glitter?Object.entries({glitter3:900,glitter1000:1000,glitter4:1200,glitter5:1500}).filter(([,n])=>(row.coinsSpent||0)<n&&(action.coinsSpent||0)>=n).map(([key])=>key):[id];
    for(const key of fulfilled){const priorityIndex=cfg.priorityOrder.indexOf(key);if(priorityIndex<0)continue;const dates=best.priorityMissDates[priorityIndex],at=dates.indexOf(s.day);if(at>=0){dates.splice(at,1);best.priorityMiss[priorityIndex]=Math.max(0,best.priorityMiss[priorityIndex]-1);}}
    break;
@@ -778,6 +790,10 @@ function plan(cfg,onProgress){
   vipDates.push(monthEnd);
  }
  cfg.vipCashCapacity=new Map(cfg.allowExtraGold?vipDates.map(day=>[day,vipCashCapacity(cfg,day)]):[]);
+ const mobilizationId='tm',mobilizationPriority=cfg.priorityOrder?.indexOf(mobilizationId)??-1;
+ // Keep one projected rotation available beyond the visible schedule without adding rows or spending to it.
+ const nextMobilization=cfg.boundedForecast&&mobilizationPriority>=0&&events.length?
+  schedule({...cfg,weeks:cfg.weeks+4}).events.find(event=>event.name==='Total Mobilization'&&event.deadline>monthEnd):null;
 
  function outlook(s,day){
   // Optimistic baseline projection through the next four event deadlines.
@@ -826,7 +842,53 @@ function plan(cfg,onProgress){
   state.c+=incomeBetween(cfg,from,to);
   state.day=to;
  }
+ function projectMobilization(state,cutoff,monthClosed,pendingEvent){
+  if(!nextMobilization||nextMobilization.deadline>cutoff)return;
+  let t=copy(state),from=state.day;
+  t.projection=true;
+  const bankShop=shopPriority>=0&&shopPriority<mobilizationPriority;
+  const projectCfg={...cfg,priorityOrder:[mobilizationId]};
+  // Spend resources on any earlier Mobilization first instead of counting the same Gold and vouchers twice.
+  for(const event of events){
+   if(event.name!=='Total Mobilization'||event.skip||(event.deadline<=state.day&&event!==pendingEvent))continue;
+   projectShopIncome(t,from,event.deadline,bankShop,monthClosed?state.day:null);
+   t.priorityMiss=[0];t.priorityMissDates=[[]];
+   t=options(t,event,projectCfg).sort(compare)[0];
+   from=event.deadline;
+  }
+  const day=nextMobilization.deadline;
+  projectShopIncome(t,from,day,bankShop,monthClosed?state.day:null);
+  const exchanges=Math.floor(t.c/35000);
+  let gap;
+  if(cfg.tmMode==='save'){
+   const at=new Date(day),monthIndex=at.getUTCFullYear()*12+at.getUTCMonth();
+   if(t.tmLastMonth!=null&&monthIndex-t.tmLastMonth<2)gap=0;
+   else gap=Math.max(0,40-t.v-Math.min(exchanges,t.stock.v))*500;
+  }else{
+   const vouchers=Math.min(20,cfg.tmPacks,t.v);
+   const availableVouchers=Math.min(20-vouchers,cfg.tmPacks-vouchers,t.stock.v);
+   const maxExchanges=Math.min(exchanges,t.stock.g+availableVouchers);
+   gap=Math.max(0,cfg.tmPacks-vouchers-Math.floor(t.g/500)-maxExchanges)*500;
+   if(gap&&cfg.allowExtraGold){
+    t.priorityMiss=[0];t.priorityMissDates=[[]];
+    // A hidden purchase may use future cash budgets, but cannot schedule unshown top-ups before the cutoff.
+    const funded=options(t,nextMobilization,{...projectCfg,cashEarliest:monthEnd+DAY}).sort(compare)[0];
+    // A missed goal always ranks below paying up to the full pack price.
+    gap=funded.priorityMiss[0]?cfg.tmPacks*500+gap:funded.paidGold-t.paidGold;
+   }
+  }
+  return {index:mobilizationPriority,day,gap};
+ }
+
+ function keepsMobilizationReserve(before,after,rank,decisionDay,monthClosed){
+  if(!nextMobilization||rank<=mobilizationPriority||nextMobilization.deadline>decisionDay+PRIORITY_WINDOW)return true;
+  const cutoff=decisionDay+PRIORITY_WINDOW;
+  return projectMobilization(after,cutoff,monthClosed).gap<=projectMobilization(before,cutoff,monthClosed).gap;
+ }
+
  function priorityOutlook(s,day,limit,pending){
+  const continuationLimit=limit;
+  limit=Math.min(limit,scheduled.lastDay);
   if(!cfg.priorityOrder)return s;
   const result=copy(s),cacheKey=[s.c,s.s,s.g,JSON.stringify(s.cashLedger),s.v,s.a,s.k,s.pw,s.pa,s.pp,s.pm,s.tmLastMonth,s.monthlyPrepaid,JSON.stringify(s.resourceProgress),JSON.stringify(s.stock)].join('|');const cached=forecastCache.get(cacheKey);
   const vipDate=vipDates.find(d=>d>day||d===day&&!pending.vipClosed);
@@ -844,6 +906,7 @@ function plan(cfg,onProgress){
     if(choice.shards)result.vipProgress={...result.vipProgress,[goal.index]:[...progress,{day:vipDate,shards:Math.min(goal.need,completed+choice.shards)}]};
    }
   }
+  result.nextMobilization=cached?cached.nextMobilization:projectMobilization(s,continuationLimit,pending.monthClosed,pending.event);
   if(cached){
    for(let i=0;i<cached.misses.length;i++){result.priorityMiss[i]+=cached.misses[i].length;result.priorityMissDates[i].push(...cached.misses[i]);}
    result.savingProgress=[...s.savingProgress,...cached.savings];
@@ -905,6 +968,7 @@ function plan(cfg,onProgress){
    const index=cfg.priorityOrder.indexOf(id);result.priorityMiss[index]+=(t.priorityMiss[0]||0);result.priorityMissDates[index].push(...(t.priorityMissDates[0]||[]));if(id==='glitterSave')result.savingProgress=[...s.savingProgress,...t.savingProgress];if(++checkedPriorities>=3)break;
   }
   forecastCache.set(cacheKey,{
+   nextMobilization:result.nextMobilization,
    misses:result.priorityMissDates.map((dates,i)=>dates.slice(s.priorityMissDates[i].length)),
    savings:result.savingProgress.slice(s.savingProgress.length)
   });return result;
@@ -932,7 +996,7 @@ function plan(cfg,onProgress){
   const earliest=cfg.priorityOrder?earliestDifferentOutcome(next):Infinity;
   // Look forward from this decision. Keep a lane for the oldest open decision
    // so the longer forecast cannot displace an outcome beyond its own window.
-   const limit=Math.min(scheduled.lastDay,day+PRIORITY_WINDOW);
+  const limit=Math.min(nextMobilization?.deadline??scheduled.lastDay,day+PRIORITY_WINDOW);
    const olderLimit=Math.min(limit,earliest+PRIORITY_WINDOW);
   for(const s of next){s.predicted=cfg.priorityOrder?0:outlook(s,day);s.priorityForecast=priorityOutlook(s,day,limit,pending);}
   const ranked=(a,b)=>(cfg.shopTargets?0:a.monthMiss-b.monthMiss)||priorityDifference(a.priorityForecast||a,b.priorityForecast||b)||priorityDifference(a,b)||(a.miss+a.predicted)-(b.miss+b.predicted)||compare(a,b);
@@ -975,19 +1039,31 @@ function plan(cfg,onProgress){
   if(monthClosed)states=prune(states.flatMap(s=>monthClose(s,cfg)),day,{monthClosed});
   if(vipDates.includes(day)){
    // VIP packs stay available, so keep both a purchase and a savings path.
-   // At the end of the forecast use any Gold that remains for these goals.
+   // At the end of the forecast buy what is affordable after protecting the next higher-priority Mobilization.
    const final=day===monthEnd;
    for(const goal of vipGoals){
     const choices=states.flatMap(s=>{
-     const purchased=planVipGoal(s,cfg,goal,final);
+     const keep=nextMobilization&&mobilizationPriority<goal.index&&nextMobilization.deadline<=day+PRIORITY_WINDOW?
+      updated=>keepsMobilizationReserve(s,updated,goal.index,day,monthClosed):null;
+     const purchased=planVipGoal(s,cfg,goal,final,keep);
      return final||purchased===s?[purchased]:[purchased,s];
     });
     states=final?choices:prune(choices,day,{monthClosed,vipClosed:true});
    }
   }
  }
- states.sort(compare);const best=states[0];const rows=[];for(let p=best.log;p;p=p.prev)rows.push(p.row);rows.reverse();
- if(cfg.shopTargets&&!cfg.allowExtraGold)repairUnusedResources(rows,best,cfg,events,passes);
+ let best;
+ if(nextMobilization){
+  const cutoff=monthEnd+PRIORITY_WINDOW,monthClosed=monthEnd===monthLastDay(monthEnd);
+  const ranked=states.map(state=>({state,order:{...state,nextMobilization:projectMobilization(state,cutoff,monthClosed)}}));
+  ranked.sort((a,b)=>compare(a.order,b.order));
+  best=ranked[0].state;
+ }else{
+  states.sort(compare);
+  best=states[0];
+ }
+ const rows=[];for(let p=best.log;p;p=p.prev)rows.push(p.row);rows.reverse();
+ if(cfg.shopTargets&&!cfg.allowExtraGold)repairUnusedResources(rows,best,cfg,events,passes,keepsMobilizationReserve);
  if(cfg.goldMode==='gold'){const spread=spreadGoldPurchases(rows,cfg);rows.splice(0,rows.length,...spread);}
  if(cfg.earlyPurchases){const advanced=advancePurchases(rows,cfg);rows.splice(0,rows.length,...advanced);}
  for(const ready of rows.filter(r=>r.type==='vip_goal'&&r.status==='Met')){
