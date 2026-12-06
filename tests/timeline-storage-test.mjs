@@ -6,12 +6,12 @@ const source=fs.readFileSync(new URL('../dist/app.js',import.meta.url),'utf8');
 const persistence=source.slice(source.indexOf('let forecast=null'),source.indexOf('const today='));
 const storage=new Map();
 function openPage(settings, localStorage){
- const elements=new Map(),button={},pageBuild={};
+ const elements=new Map(),button={dataset:{}},pageBuild={dataset:{}},next={dataset:{buildLabel:"Next: Timeline"}};
  const context=vm.createContext({
   localStorage:localStorage||{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value),removeItem:key=>storage.delete(key)},
   config:()=>settings,render:()=>vm.runInContext('forecast',context),
-  button,pageBuild,validation:{},results:{hidden:true},
-  document:{querySelectorAll:()=>[button,pageBuild],getElementById(id){if(!elements.has(id))elements.set(id,{});return elements.get(id);}},
+  button,pageBuild,next,validation:{},results:{hidden:true},
+  document:{querySelectorAll:()=>[button,pageBuild,next],getElementById(id){if(!elements.has(id))elements.set(id,{});return elements.get(id);}},
  });
  vm.runInContext(persistence,context);
  return context;
@@ -26,6 +26,7 @@ assert.equal(page.validation.textContent,'Saved timeline restored.');
 assert.equal(vm.runInContext('forecast.end.silver',page),5000);
 assert.equal(page.button.textContent,'Rebuild timeline');
 assert.equal(page.pageBuild.textContent,'Rebuild timeline');
+assert.equal(page.next.textContent,'Next: Timeline');
 page=openPage({...settings,silver:0});
 vm.runInContext('restoreTimeline()',page);
 assert.equal(vm.runInContext('forecast',page),null);
