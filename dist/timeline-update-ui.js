@@ -1,0 +1,133 @@
+/* Update to Today dialog. Settings change only after inventory confirmation. */
+(function(){
+'use strict';
+const update=TimelineUpdate,byId=id=>document.getElementById(id);
+const open=byId('updateToday'),dialog=byId('todayDialog'),checklist=byId('todayChecklist');
+const reviewForm=byId('todayConfirmation'),list=byId('todayRows'),toggle=byId('toggleTodayChecks');
+const heading=byId('todayDialogTitle'),reviewNote=byId('todayReviewNote');
+let draft;
+
+function syncButton(){
+ const future=form.elements.asOf.value>localDate(new Date());
+ open.disabled=button.disabled||!forecast||future;
+ open.title=future?'The current timeline starts after today':!forecast?'Build a timeline first':'Review completed actions and update your inventory';
+}
+
+function updateCheckCount(){
+ const boxes=[...list.querySelectorAll('input[type=checkbox]')],checked=boxes.filter(input=>input.checked).length;
+ toggle.disabled=!boxes.length;
+ toggle.textContent=checked===boxes.length&&boxes.length?'Clear checks':'Check all';
+ byId('todayCheckCount').textContent=checked+' of '+boxes.length+' checked';
+}
+
+function showStep(confirming){
+ checklist.hidden=confirming;
+ reviewForm.hidden=!confirming;
+ byId('todayChecklistFooter').hidden=confirming;
+ byId('todayConfirmationFooter').hidden=!confirming;
+ heading.textContent=confirming?'Confirm Today’s Inventory':'Update to Today';
+ dialog.querySelector('.aboutDialogContent').scrollTop=0;
+ heading.focus({preventScroll:true});
+}
+
+open.addEventListener('click',()=>{
+ if(open.disabled)return;
+ const settings=config(),today=localDate(new Date());
+ const rows=update.reviewRows(settings,forecast.rows,compactRows(true),today);
+ draft={settings,today,rows};
+ list.innerHTML=rows.map(({row,actionable},index)=>{
+  const cost=(row.spent||0)+(row.exchanges||0)*5000;
+  const date='<time datetime="'+esc(row.date)+'">'+esc(short(row.date))+'</time>';
+  const details='<span class="todayRowDetails">'+actionText(row,cost)+'</span>';
+  if(!actionable)return '<div class="todayReviewRow todayContextRow">'+date+details+'</div>';
+  return '<label class="todayReviewRow check"><input type="checkbox" value="'+index+'">'+date+details+'</label>';
+ }).join('')||'<p class="hint">There are no planned rows through today. You can still confirm your inventory and update the date.</p>';
+ const last=forecast.rows.at(-1)?.date;
+ byId('todayReviewDates').textContent=short(settings.asOf)+' through '+short(today)+(last&&last<today?' · Timeline ends '+short(last):'');
+ updateCheckCount();
+ dialog.showModal();
+ showStep(false);
+});
+byId('closeToday').addEventListener('click',()=>dialog.close());
+dialog.addEventListener('close',()=>{draft=null;});
+list.addEventListener('change',updateCheckCount);
+toggle.addEventListener('click',()=>{
+ const boxes=[...list.querySelectorAll('input[type=checkbox]')],check=boxes.some(input=>!input.checked);
+ for(const box of boxes)box.checked=check;
+ updateCheckCount();
+});
+byId('backToTodayChecklist').addEventListener('click',()=>showStep(false));
+
+function numberField(field,label,value){
+ const source=form.elements[field],required=source.required?' required':'';
+ const max=source.max?' max="'+esc(source.max)+'"':'';
+ const placeholder=source.placeholder?' placeholder="'+esc(source.placeholder)+'"':'';
+ return '<label><span>'+esc(label)+'</span><input type="number" name="'+esc(field)+'" min="0" step="1" value="'+esc(value)+
+  '"'+max+placeholder+required+'></label>';
+}
+
+byId('reviewTodayInventory').addEventListener('click',()=>{
+ const selected=new Set([...list.querySelectorAll('input:checked')].map(input=>Number(input.value)));
+ let summary;
+ try{
+  summary=update.collectReview(draft.settings,draft.rows,selected,draft.today);
+  if(![...form.elements.passSeason.options].some(option=>Number(option.value)===summary.position.passSeason)){
+   throw Error('Season '+summary.position.passSeason+' is outside the planner’s season list. Review the current season in Time & Income.');
+  }
+ }catch(error){
+  byId('todayCheckCount').textContent=error.message;
+  return;
+ }
+ draft.summary=summary;
+ const {position,values,remaining,days,negative,vipBought,isFinished}=summary;
+ const cards=[
+  ['Your Inventory',Object.entries(update.inventory).map(([field,[,label]])=>numberField(field,label,Math.max(0,values[field]))).join('')],
+  ['Crystal Shop Inventory',Object.entries(update.shop).map(([field,[,cap,label]])=>numberField(field,label,Math.max(0,Math.min(cap,remaining[field])))).join('')],
+ ];
+ byId('todayInventoryFields').innerHTML=cards.map(([title,body])=>'<fieldset><legend>'+title+'</legend><div class="todayCountGrid">'+body+'</div></fieldset>').join('');
+ byId('todayPassFields').innerHTML=Object.entries(update.passDays).map(([id,label])=>{
+  const field=update.daysField(id);
+  return numberField(field,label,days[field]);
+ }).join('');
+ const timing=position.seasonTiming.startsWith('week')?'Season '+position.passSeason+' · Week '+position.seasonTiming.slice(4):
+  position.seasonTiming.startsWith('pre')?'Pre-Season S'+(position.passSeason+1)+' · Week '+position.seasonTiming.slice(3):
+  position.seasonTiming==='post'?'Post-Season S'+position.passSeason+' · Week '+position.phaseWeek:'Season 0';
+ byId('todayPositionSummary').textContent=short(draft.today)+' · '+timing+(position.eventStart?' · '+position.event:'');
+ byId('todayEventCheck').hidden=!position.eventStart||draft.today<position.eventStart||draft.today>position.eventEnd;
+ reviewForm.elements.isFinished.checked=isFinished;
+ const messages=[];
+ if(negative.length)messages.push('Some checked actions need resources from unchecked rows. Review '+negative.join(', ')+' before confirming.');
+ const newPacks=vipBought.filter(level=>!draft.settings.vipBought.includes(level)).length;
+ if(newPacks)messages.push(newPacks+' VIP '+(newPacks===1?'pack will':'packs will')+' be marked as purchased.');
+ reviewNote.textContent=messages.join(' ');
+ reviewNote.hidden=!messages.length;
+ showStep(true);
+});
+
+reviewForm.addEventListener('submit',event=>{
+ event.preventDefault();
+ if(!draft?.summary)return;
+ const {days,budgets,position,flags,vipBought,carry}=draft.summary;
+ for(const field of [...Object.keys(update.inventory),...Object.keys(update.shop),...Object.keys(days)]){
+  form.elements[field].value=reviewForm.elements[field].value;
+ }
+ for(const [key,value] of Object.entries(budgets))form.elements[key].value=value;
+ for(const field of ['asOf','passSeason','seasonTiming','phaseWeek','event'])form.elements[field].value=position[field];
+ for(const [key,value] of Object.entries(flags))form.elements[key].checked=value;
+ form.elements.isFinished.checked=reviewForm.elements.isFinished.checked;
+ for(const level of vipBought)form.elements['vipBought'+level].checked=true;
+ form.elements.completedActions.value=JSON.stringify(carry);
+ scheduleControls();
+ const next=form.elements.nextSeasonDate;
+ if(!next.disabled&&[...next.options].some(option=>option.value===position.nextSeasonDate))next.value=position.nextSeasonDate;
+ dialog.close();
+ changed();
+ build();
+});
+
+const observer=new MutationObserver(syncButton);
+observer.observe(results,{attributes:true,attributeFilter:['hidden']});
+observer.observe(button,{attributes:true,attributeFilter:['disabled']});
+form.elements.asOf.addEventListener('input',syncButton);
+syncButton();
+})();

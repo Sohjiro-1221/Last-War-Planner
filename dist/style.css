@@ -558,6 +558,49 @@ footer .creatorBadge strong{color:inherit}
 .aboutSupport .creatorBadge{width:fit-content;max-width:100%;margin-left:0}
 @media(max-width:540px){.aboutSupport .creatorBadge{width:100%;gap:8px;padding-inline:8px}.aboutSupport .creatorBadgeDonate{padding-left:8px}}
 
+.todayDialog{width:min(920px,calc(100% - 24px))}
+.todayDialog .aboutDialogHeading{flex:none}
+.todayDialog p{margin:0 0 12px;line-height:1.5}
+#todayReviewDates,#todayPositionSummary{font-weight:700;color:#d9c7ff}
+.todayChecklistActions,.todayDialogActions>div{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.todayChecklistActions{margin-bottom:12px;font-size:.875rem;color:var(--muted)}
+.todayDialogActions{flex:none;padding:12px clamp(14px,3vw,24px);border-top:1px solid var(--line)}
+.todayDialogActions>div{justify-content:flex-end}
+.todayDialogActions>div[hidden]{display:none}
+.todayRows{max-height:50dvh;overflow:auto;overscroll-behavior:contain;border:1px solid var(--line);border-radius:8px}
+.todayRows>.hint{padding:12px;margin:0}
+.todayReviewRow{
+ display:grid;
+ grid-template-columns:18px 58px minmax(0,1fr);
+ align-items:start;
+ gap:10px;
+ padding:10px 12px;
+ min-height:0;
+ margin:0;
+}
+.todayReviewRow+.todayReviewRow{border-top:1px solid var(--line)}
+.todayReviewRow:has(input:checked){background:#232d2c}
+.todayReviewRow time{grid-column:2;color:#c5b4ff;white-space:nowrap;font-size:.875rem}
+.todayReviewRow input{margin-top:2px}
+.todayContextRow{background:#191827}
+.todayRowDetails{grid-column:3;min-width:0;overflow-wrap:anywhere}
+.todayInventoryFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.todayInventoryFields fieldset{min-width:0;margin:0;padding:12px;border:1px solid var(--line);border-radius:8px}
+.todayInventoryFields legend{padding:0 5px;font-weight:650}
+.todayCountGrid{display:grid;gap:8px}
+.todayCountGrid label{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,36%);align-items:center;gap:8px;font-size:.875rem}
+.todayCountGrid input{min-width:0;width:100%;margin:0}
+.todayPassDays{margin-top:12px}
+.todayPassDays summary{padding:10px 0}
+.todayPassDays .todayCountGrid{margin:6px 0 12px}
+#todayEventCheck{margin:10px 0 0}
+#todayEventCheck[hidden]{display:none}
+@media(max-width:620px){
+ .todayInventoryFields{grid-template-columns:minmax(0,1fr)}
+ .todayReviewRow{grid-template-columns:18px 52px minmax(0,1fr);gap:6px;padding:8px}
+ .todayDialogActions .primary{flex:1}
+}
+
 :root{--vip-accent:#b6d86c;--vip-text:#e5f5bd;--vip-chip:#424d28;--vip-border:#5e7240}
 .resourceMark.vip,.swatch.vip{background:var(--vip-chip);color:var(--vip-text)}
 

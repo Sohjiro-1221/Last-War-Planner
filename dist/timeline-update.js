@@ -1,0 +1,167 @@
+/* Reconcile checked timeline actions against the inventory that started the plan. */
+(function(root){
+'use strict';
+const engine=root.CrystalEngine,DAY=86400000;
+const inventory={
+ amethyst:['crystals','Amethyst Crystal'],gold:['gold','Gold Bricks'],silver:['silver','Silver Bricks'],
+ ammo:['ammo','Bullseye Ammo'],coins:['coins','Glitter Coins'],weeklyTakeAll:['weeklyTakeAll','Weekly Take All Voucher'],
+ advancedPass:['advancedPass','Advanced Battle Pass Voucher I'],premiumPass:['premiumPass','Premium Battle Pass Voucher I'],
+ monthlyPass:['monthlyPass','Monthly Pass Voucher'],vouchers:['vouchers','Mobilization Pack Voucher'],
+};
+const shop={
+ shopGold:['gold',24,'Gold Bricks'],shopWeeklyTakeAll:['weeklyTakeAll',2,'Weekly Take All Voucher'],
+ shopAdvancedPass:['advancedPass',4,'Advanced Battle Pass Voucher I'],shopPremiumPass:['premiumPass',2,'Premium Battle Pass Voucher I'],
+ shopSilver:['silver',50,'Silver Bricks'],shopVouchers:['voucher',20,'Mobilization Pack Voucher'],shopDiamonds:['diamonds',80,'Diamonds'],
+};
+const passDays={
+ monthly:'Super Monthly Pass',takeAll:'Weekly Take All Pass',coin:'Coin Weekly Pass',exp:'EXP Weekly Pass',
+ parts:'Drone Parts / Diamond Weekly Pass',components:'Drone Components / Food Weekly Pass',core:'Armament Core / Iron Weekly Pass',
+};
+const daysField=id=>id==='monthly'?'monthlyDaysLeft':'weeklyDays_'+id;
+const monday=day=>day-((new Date(day).getUTCDay()+6)%7)*DAY;
+const month=value=>value.slice(0,7);
+
+function positionAt(settings,today){
+ const day=engine.date(today),week=monday(day),start=monday(engine.date(settings.asOf));
+ const schedule=engine.schedule({...settings,weeks:Math.max(settings.weeks,Math.round((week-start)/(7*DAY))+1)});
+ const slot=schedule.weeklyHeaders?.find(header=>header.start===week)?.position;
+ const event=schedule.events.find(item=>item.weekStart===week);
+ const position=slot||{passSeason:0,seasonTiming:'none',phaseWeek:1,event:null,nextSeasonDate:'unknown'};
+ return {
+  ...position,event:position.event||settings.event,asOf:today,
+  eventStart:event?engine.iso(event.start):null,eventEnd:event?engine.iso(event.end):null,
+  seasonStart:position.seasonTiming.startsWith('week')?engine.iso(week-(Number(position.seasonTiming.slice(4))-1)*7*DAY):null,
+ };
+}
+
+function readActivity(value){
+ try{
+  const saved=JSON.parse(value);
+  const passes=Object.fromEntries(Object.entries(saved.passes||{}).filter(([key,end])=>
+   /^[A-Za-z0-9_]+@\d{4}-\d\d-\d\d$/.test(key)&&typeof end==='string'&&/^\d{4}-\d\d-\d\d$/.test(end)));
+  const counters={ammoPacks:5,valueII:6,valueIII:15,gold200:5,gold500:2,gold1000:2,coinsSpent:100000,mythics:5,freeCoins:360};
+  const progress=saved.progress;
+  const event=progress&&/^\d{4}-\d\d-\d\d$/.test(progress.start)?
+   {start:progress.start,...Object.fromEntries(Object.entries(counters).map(([key,limit])=>[key,Math.max(0,Math.min(limit,Math.floor(Number(progress[key])||0)))]))}:null;
+  const tmLastMonth=Number.isInteger(saved.tmLastMonth)?saved.tmLastMonth:null;
+  return {passes,progress:event,tmLastMonth};
+ }catch{return {passes:{},progress:null,tmLastMonth:null};}
+}
+
+function reviewRows(settings,rows,display,today){
+ const values=Object.fromEntries(Object.entries(inventory).map(([field,[balance]])=>[balance,Number(settings[field])||0]));
+ const ledger=new Map();
+ let before=values;
+ for(const row of rows){
+  if(row.date>today)break;
+  const delta=Object.fromEntries(Object.keys(values).map(key=>[key,(row.balance[key]||0)-(before[key]||0)]));
+  ledger.set(row,{row,delta});
+  before=row.balance;
+ }
+ return display.filter(row=>row.date<=today).map(row=>{
+  const entries=(row.reviewRows||[]).map(raw=>ledger.get(raw)).filter(Boolean);
+  const actionable=entries.some(({row:raw,delta})=>Object.values(delta).some(Boolean)||raw.type==='cash_purchase'||
+   raw.status==='Met'&&(['pass','vip_pack'].includes(raw.type)||raw.type==='event'&&raw.paymentPlan?.some(order=>order.method==='cash')));
+  return {row,entries,actionable};
+ });
+}
+
+function expiryFromCount(asOf,value){
+ return value===''||value==null?0:engine.date(asOf)+(Number(value)+1)*DAY;
+}
+
+function passInstance(row,position){
+ if(!row.passId||row.coverageUntil)return null;
+ if(row.availableUntil)return {key:row.passId+'@'+row.availableFrom,end:row.availableUntil};
+ if(!row.availableFrom)return null;
+ const pass=root.ShopData.passes.find(item=>item.id===row.passId);
+ if(pass?.frequency==='Season'&&position.seasonStart&&row.date>=position.seasonStart){
+  return {key:row.passId+'@'+position.seasonStart,end:engine.iso(engine.date(position.seasonStart)+55*DAY)};
+ }
+ const duration=row.passId.startsWith('seasonPack')?4:pass?.frequency==='Release'?7:pass?.frequency==='Event'?6:null;
+ return duration===null?null:{key:row.passId+'@'+row.availableFrom,end:engine.iso(engine.date(row.availableFrom)+duration*DAY)};
+}
+
+function collectReview(settings,review,selected,today){
+ const position=positionAt(settings,today);
+ const day=engine.date(today),start=engine.date(settings.asOf),sameWeek=monday(day)===monday(start);
+ const values=Object.fromEntries(Object.keys(inventory).map(field=>[field,Number(settings[field])||0]));
+ const remaining=Object.fromEntries(Object.entries(shop).map(([field,[,cap]])=>[field,month(today)===month(settings.asOf)?settings[field]??cap:cap]));
+ const shopFields=Object.fromEntries(Object.entries(shop).map(([field,[item]])=>[item,field]));
+ const expires=Object.fromEntries(Object.keys(passDays).map(id=>[id,expiryFromCount(settings.asOf,settings[daysField(id)])]));
+ const carry=readActivity(JSON.stringify(settings.completedActions||{}));
+ carry.passes=Object.fromEntries(Object.entries(carry.passes).filter(([,end])=>end>=today));
+ if(carry.progress?.start!==position.eventStart)carry.progress=null;
+ if(position.event==='Glittering Market'&&position.eventStart&&!carry.progress){
+  const days=Math.max(0,Math.min(6,(start-engine.date(position.eventStart))/DAY+1));
+  carry.progress={start:position.eventStart,freeCoins:days*60};
+ }
+ const vipBought=new Set(settings.vipBought||[]);
+ const paid={Daily:0,Weekly:0,Monthly:0};
+ const sameSeason=!!position.seasonStart&&engine.date(position.seasonStart)<=start;
+ const weaponSettings={...settings,completedActions:null,weaponPassesBought:false,
+  weaponTankPremium:true,weaponAirPremium:true,weaponMissilePremium:true};
+ const sameWeapon=!!settings.weaponPassesBought&&engine.passSchedule(weaponSettings,engine.schedule(weaponSettings)).items
+  .some(pass=>pass.frequency==='Release'&&pass.start<=start&&pass.end>=day);
+ const flags={
+  battlePassesBought:sameWeek&&!!settings.battlePassesBought,
+  weaponPassesBought:sameWeapon,
+  seasonPassesBought:sameSeason&&!!settings.seasonPassesBought,
+  seasonPacksBought:sameSeason&&!!settings.seasonPacksBought,
+ };
+ let isFinished=sameWeek&&settings.finished==='yes';
+ const entries=review.filter((group,index)=>group.actionable&&selected.has(index)).flatMap(group=>group.entries);
+ for(const {row,delta} of entries){
+  for(const [field,[balance]] of Object.entries(inventory))values[field]+=delta[balance]||0;
+  if(row.type==='shop'&&month(row.date)===month(today)&&shopFields[row.item])remaining[shopFields[row.item]]-=row.quantity||0;
+  if(row.type==='vip_pack'&&row.vipLevel)vipBought.add(row.vipLevel);
+  if(row.paidGold){
+   if(row.date===today)paid.Daily+=row.paidGold;
+   if(monday(engine.date(row.date))===monday(day))paid.Weekly+=row.paidGold;
+   if(month(row.date)===month(today))paid.Monthly+=row.paidGold;
+  }
+  const oldBountyPack=!row.passId&&row.event==='Bounty Hunter'&&/^Buy 1 Daily (Premium|Luxury) Bounty Bullet Pack$/.exec(row.title);
+  const instance=oldBountyPack?{key:'bountyGold'+oldBountyPack[1]+'@'+row.date,end:row.date}:passInstance(row,position);
+  if(instance?.end>=today&&row.status==='Met'){
+   carry.passes[instance.key]=instance.end;
+   const tier=/^seasonPack([2-4])@(.+)$/.exec(instance.key);
+   if(tier)for(let n=1;n<Number(tier[1]);n++)carry.passes['seasonPack'+n+'@'+tier[2]]=instance.end;
+  }
+  if(row.type==='pass'&&row.status==='Met'&&row.coverageUntil&&row.passId in passDays){
+   const coverage=engine.date(row.coverageUntil);
+   const ids=row.passId==='takeAll'?Object.keys(passDays).filter(id=>id!=='monthly'):[row.passId];
+   for(const id of ids)expires[id]=Math.max(expires[id],coverage);
+  }
+  if(row.event==='Total Mobilization'&&row.status==='Met'&&settings.tmMode==='save'){
+   const when=new Date(engine.date(row.date));
+   carry.tmLastMonth=when.getUTCFullYear()*12+when.getUTCMonth();
+  }
+  if(row.type==='coin_income'&&carry.progress&&position.eventStart<=row.date&&row.date<=position.eventEnd){
+   carry.progress.freeCoins=(carry.progress.freeCoins||0)+(delta.coins||0);
+  }
+  if(!position.eventStart||row.start!==position.eventStart||row.passId||oldBountyPack||!['event','event_purchase'].includes(row.type))continue;
+  if(row.type==='event'&&row.status==='Met')isFinished=true;
+  const progress=carry.progress??={start:position.eventStart};
+  if(row.event==='Bullseye')progress.ammoPacks=(progress.ammoPacks||0)+(row.silver||0)/5000;
+  if(row.event==='Glittering Market'){
+   for(const [key,count] of Object.entries(row.glitterPacks||{}))progress[key]=(progress[key]||0)+count;
+   progress.coinsSpent=(progress.coinsSpent||0)+(row.coinsSpent||0);
+   progress.mythics=(progress.mythics||0)+(row.mr||0);
+  }
+  if(row.event==='Bounty Hunter')for(const [key,count] of Object.entries(row.bountyPacks||{}))progress[key]=(progress[key]||0)+count;
+ }
+ const negative=[...Object.entries(values).filter(([,n])=>n<0).map(([key])=>inventory[key][1]),
+  ...Object.entries(remaining).filter(([,n])=>n<0).map(([key])=>shop[key][2]+' shop stock')];
+ const budgets={};
+ for(const kind of Object.keys(paid)){
+  const limit=settings['gold'+kind+'Budget'],same=kind==='Daily'?today===settings.asOf:kind==='Weekly'?sameWeek:month(today)===month(settings.asOf);
+  const before=same?settings['gold'+kind+'Left']??limit:limit;
+  const remainingBudget=before==null?null:Math.max(0,before-paid[kind]);
+  budgets['gold'+kind+'Left']=remainingBudget==null||remainingBudget===limit?'':remainingBudget;
+ }
+ const days=Object.fromEntries(Object.entries(expires).map(([id,end])=>[daysField(id),end>day?(end-day)/DAY-1:'']));
+ return {position,values,remaining,days,budgets,carry,vipBought:[...vipBought],isFinished,flags,negative};
+}
+
+root.TimelineUpdate={inventory,shop,passDays,daysField,readActivity,reviewRows,collectReview};
+})(globalThis);
