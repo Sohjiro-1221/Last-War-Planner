@@ -102,7 +102,7 @@ input[type=radio]{width:18px;height:18px;min-height:18px;flex:0 0 18px;padding:0
 
 .timelineIncomeSplit{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}.timelineIncomeSplit .incomePanel{width:auto;min-width:0;margin:0 0 24px;padding:24px;border:1px solid var(--line);border-radius:12px}.timelineIncomeSplit .timelineSelectors{grid-template-columns:repeat(2,minmax(0,1fr))}.timelineIncomeSplit .timelineSelectors #phaseWeekControl{grid-column:1}.timelineIncomeSplit .timelineSelectors #offseasonControls{grid-column:2}.factoryIcon{object-fit:contain;vertical-align:middle;margin-right:8px}.goalsSubheading{margin:18px 0 10px;color:#c7cfe0;font-size:1rem}.mallStore .weeklyPassRow{grid-template-columns:minmax(0,1fr) 112px}.mallStore .passChoice>span{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:8px;align-items:center}.mallStore .passRewardIcon{float:none;margin:0;grid-row:1 / span 2}.mallStore .passChoice>span>small{grid-column:2}.mallStore .weeklyDays input{min-width:0}.swatch.crystal{background:#b88be3}.swatch.bounty{background:#ffd1dc}.swatch.ammo{background:#c6fbff}.swatch.season{background:#e6d3ff}#chart{margin-bottom:16px}@media(max-width:900px){.timelineIncomeSplit{grid-template-columns:1fr}}@media(max-width:700px){.planTable tr.seasonStart>td,.planTable tr.seasonStart>th{border:0!important}.planTable tr.seasonStart{border-top:1px solid #9b81d6;border-bottom:1px solid #9b81d6}.mobileBalances .balanceLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.planTable .mobileBalances{gap:8px}.mobileBalances>div{display:flex;align-items:center;gap:5px}.mobileBalances dd{margin:0;font-size:.85rem}.timelineIncomeSplit .incomePanel{padding:16px}.mallWeeklyGrid{grid-template-columns:1fr}}
 
-main>header{display:block;width:100%}main>header h1{font-size:clamp(2.3rem,5vw,4.4rem);max-width:none}.heroTagline{font-size:1.25rem;color:#c1b3e6;margin:12px 0}.incomePanel{position:relative;overflow:hidden}.factoryAccent{position:absolute;right:12px;top:8px;width:140px;height:140px;object-fit:contain;opacity:.26;pointer-events:none}.incomePanel>.incomeHeading,.incomePanel>.incomeInputs,.incomePanel>.incomeBreakdown,.incomePanel>.incomeGrandTotal{position:relative}.timelineIncomeSplit .timelineSelectors #phaseWeekControl{grid-column:2}.goals .check:has(input:disabled){opacity:.45}.goals label small{display:block}.goals .resourceMark{line-height:1.4}.statusCheck{margin-top:18px}
+.plannerPanel>header{display:block;width:100%}.plannerPanel>header h1{font-size:clamp(2.3rem,5vw,4.4rem);max-width:none}.heroTagline{font-size:1.25rem;color:#c1b3e6;margin:12px 0}.incomePanel{position:relative;overflow:hidden}.factoryAccent{position:absolute;right:12px;top:8px;width:140px;height:140px;object-fit:contain;opacity:.26;pointer-events:none}.incomePanel>.incomeHeading,.incomePanel>.incomeInputs,.incomePanel>.incomeBreakdown,.incomePanel>.incomeGrandTotal{position:relative}.timelineIncomeSplit .timelineSelectors #phaseWeekControl{grid-column:2}.goals .check:has(input:disabled){opacity:.45}.goals label small{display:block}.goals .resourceMark{line-height:1.4}.statusCheck{margin-top:18px}
 
 .check input[type=radio]{width:16px;height:16px;min-width:16px;flex:0 0 16px;padding:0;margin:3px 0 0;accent-color:#90d3ad}
 
@@ -170,7 +170,7 @@ fieldset.eventPack{min-width:0;padding:10px 12px;margin:12px 0}fieldset.eventPac
 
 .creatorBadge{margin-left:auto;display:flex;align-items:center;gap:16px;padding:7px 12px;border:1px solid #635077;border-radius:12px;background:linear-gradient(120deg,#30253e,#171d2c);box-shadow:0 3px 12px #0003}.creatorBadgeIdentity{display:flex;align-items:center;gap:9px;text-decoration:none;color:#f2eaff}.creatorBadgeIdentity img{border-radius:50%;border:2px solid #bba0de;object-fit:cover}.creatorBadgeIdentity>span,.creatorBadgeDonate{display:flex;flex-direction:column;gap:2px}.creatorBadgeIdentity small{color:#c2a8f4;font-size:.8rem}.creatorBadgeIdentity>span>span,.creatorBadgeDonate>span{font-size:.68rem;color:#b8bfd2}.creatorBadgeDonate{padding-left:14px;border-left:1px solid #635077;text-decoration:none;color:#e3c5ff;font-size:.78rem}.settingsTransfer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px}.settingsTransfer h3{margin:0}.settingsTransfer p{margin:5px 0 0;font-size:.82rem;color:var(--muted)}.settingsTransferButtons{display:flex;gap:10px}#settingsTransferStatus{flex-basis:100%}#settingsTransferStatus:empty{display:none}@media(max-width:800px){.topbar{flex-wrap:wrap;gap:10px}.creatorBadge{margin-left:0}.topbar .save{margin-left:auto}}
 
-.settingsTransfer .creatorBadge,footer .creatorBadge{margin-left:0}.settingsTransfer{gap:18px}.repoIcon{display:inline-flex;align-items:center;justify-content:center;padding:10px;color:#d9c3ff;border:1px solid #635077;border-radius:10px}.repoIcon:hover{background:#30253e}footer{align-items:center}
+footer .creatorBadge{margin-left:0}.settingsTransfer{gap:18px}.repoIcon{display:inline-flex;align-items:center;justify-content:center;padding:10px;color:#d9c3ff;border:1px solid #635077;border-radius:10px}.repoIcon:hover{background:#30253e}footer{align-items:center}
 
 .planTable tr[data-season-week=post]>*{background:color-mix(in srgb,var(--week-accent) 14%,#171822)}.planTable tr[data-season-week=pre]>*{background:color-mix(in srgb,var(--week-accent) 32%,#171822)}@media(max-width:700px){.planTable tr[data-season-week]{display:flex;align-items:baseline;gap:6px;flex-wrap:nowrap;background:color-mix(in srgb,var(--week-accent) var(--week-shade,24%),#171822)}.planTable tr[data-season-week]>.dateCell,.planTable tr[data-season-week]>.actionItems{border:0;background:transparent;width:auto;min-width:0}.planTable tr[data-season-week]>.dateCell{white-space:nowrap;flex:none}.planTable tr[data-season-week] .weekPasses{display:block}}
 
@@ -215,13 +215,13 @@ footer .creatorBadge strong{color:inherit}
  .topbar{height:auto;min-height:62px;padding:10px 16px}
  .topbar .brand{flex-basis:100%}
  footer{flex-wrap:wrap}
- .topbar>.creatorBadge,.settingsTransfer>.creatorBadge,footer>.creatorBadge{flex:0 0 100%;justify-content:space-between}
+ .topbar>.creatorBadge,footer>.creatorBadge{flex:0 0 100%;justify-content:space-between}
  footer>.footerProject{flex:0 0 100%;justify-content:center}
 }
 
 @media(max-width:360px){
- .topbar .creatorBadge,.settingsTransfer>.creatorBadge{gap:8px;padding-inline:8px}
- .topbar .creatorBadgeDonate,.settingsTransfer>.creatorBadge .creatorBadgeDonate{padding-left:8px}
+ .topbar .creatorBadge{gap:8px;padding-inline:8px}
+ .topbar .creatorBadgeDonate{padding-left:8px}
 }
 
 .creatorBadge{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -246,3 +246,113 @@ footer .creatorBadge strong{color:inherit}
 
 .storeGuideLink{display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .storeGuideLink:hover,.storeGuideLink:focus-visible{color:#f0e7ff}
+
+/* Keep the planner destinations visible while each step shows its own fields. */
+.plannerTabs{
+ position:sticky;
+ top:8px;
+ z-index:5;
+ margin-bottom:24px;
+}
+.plannerTabList,.goalTabList{
+ display:grid;
+ gap:5px;
+ min-width:0;
+ padding:5px;
+ border:1px solid var(--line);
+ border-radius:12px;
+ background:#121722;
+}
+.plannerTabList{
+ grid-template-columns:repeat(5,minmax(0,1fr));
+ box-shadow:0 5px 18px #0003;
+}
+.goalTabList{
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ margin-bottom:16px;
+}
+.plannerTabList button[role=tab],.goalTabList button[role=tab]{
+ min-width:0;
+ min-height:44px;
+ padding:8px 6px;
+ border:1px solid transparent;
+ border-radius:8px;
+ background:transparent;
+ color:#bdc4d8;
+ font-size:.875rem;
+ font-weight:600;
+ line-height:1.25;
+ overflow-wrap:anywhere;
+}
+.plannerTabList button[role=tab]:hover,.goalTabList button[role=tab]:hover{
+ background:#202638;
+ color:#f3edff;
+}
+.plannerTabList button[role=tab][aria-selected=true]{
+ border-color:#76649e;
+ background:#302646;
+ color:#f3eaff;
+ box-shadow:inset 0 -2px #b6a1ff;
+}
+.goalTabList button[role=tab][aria-selected=true]{
+ border-color:#5c5278;
+ background:#282238;
+ color:#f3eaff;
+}
+.plannerPanel,.goalPanel{
+ min-width:0;
+}
+.tabHeading{
+ scroll-margin-block-start:90px;
+}
+.tabHeading:focus-visible{
+ outline:2px solid var(--purple);
+ outline-offset:5px;
+}
+.timelineEmpty{
+ padding:clamp(20px,4vw,36px);
+ border:1px solid var(--line);
+ border-radius:14px;
+ background:#161b26;
+}
+.timelineEmpty :is(h2,h3){
+ margin:0;
+}
+.timelineEmpty p{
+ max-width:64ch;
+ margin:8px 0 0;
+ color:var(--muted);
+ line-height:1.6;
+}
+.timelineEmpty p:last-child{
+ margin-bottom:0;
+}
+.timelineEmpty button{
+ margin-top:16px;
+}
+@media(max-width:720px){
+ .plannerTabs{
+  position:static;
+  margin-bottom:20px;
+ }
+ .tabHeading{
+  scroll-margin-block-start:16px;
+ }
+}
+@media(max-width:540px){
+ .plannerTabList{
+  grid-template-columns:repeat(6,minmax(0,1fr));
+ }
+ .plannerTabList button[role=tab]{
+  grid-column:span 2;
+ }
+ .plannerTabList button[role=tab]:nth-child(n+4){
+  grid-column:span 3;
+ }
+ .goalTabList button[role=tab]{
+  font-size:.8125rem;
+ }
+}
+
+.aboutSupport .creatorBadge{width:fit-content;max-width:100%;margin-left:0}
+@media(max-width:540px){.aboutSupport .creatorBadge{width:100%;gap:8px;padding-inline:8px}.aboutSupport .creatorBadgeDonate{padding-left:8px}}
