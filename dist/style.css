@@ -88,9 +88,14 @@ input[type=radio]{width:18px;height:18px;min-height:18px;flex:0 0 18px;padding:0
 .planTable thead th:nth-child(2){width:53%}
 
 /* Store groups and currency-matched event accents. */
-.goal.bounty{--accent:#fff1bf;--currency-shade:#6b5623}.goal.glitter{--accent:#bceaff;--currency-shade:#214b65}.goal.bull{--accent:#c6fbff;--currency-shade:#275d62}.goal.total{--accent:#fff0b8;--currency-shade:#655027}.goals .goal,.eventBattlePasses .goal{border-top-color:var(--accent);background:linear-gradient(180deg,color-mix(in srgb,var(--currency-shade) 32%,#101520),#101520 110px)}.goal h3,.eventBattlePasses .goal legend{color:var(--accent)}.mallGroups{display:grid;grid-template-columns:1fr 2fr;gap:18px}.mallGroups>fieldset{min-width:0;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:9px}.mallGroups legend{font-weight:600;padding:0 6px}.mallWeeklyGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}.mallStore .weeklyPassRow{grid-template-columns:minmax(0,1fr) 76px;gap:10px;margin:0;padding:5px 0}.mallStore .weeklyDays input{padding:5px 8px;min-height:32px;height:32px}.seasonStore>.heroPassSection{margin-top:0}.mallStore>.hint{font-size:.8rem;margin-bottom:0}@media(max-width:900px){.mallGroups{grid-template-columns:1fr}.mallWeeklyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.mallWeeklyGrid{grid-template-columns:1fr}}
+:is(.goal,.eventTab).bounty{--accent:#ffd1dc;--currency-shade:#713b4c}
+:is(.goal,.eventTab).glitter{--accent:#bceaff;--currency-shade:#214b65}
+:is(.goal,.eventTab).bull{--accent:#c6fbff;--currency-shade:#275d62}
+:is(.goal,.eventTab).total{--accent:#d4ffe7;--currency-shade:#246044}
+.eventTab.passes,#event-battle-passes-panel{--accent:#e6d3ff;--currency-shade:#55416e}
+.goals .goal,.eventBattlePasses .goal{border-top-color:var(--accent);background:linear-gradient(180deg,color-mix(in srgb,var(--currency-shade) 32%,#101520),#101520 110px)}.goal h3,.eventBattlePasses .goal legend{color:var(--accent)}.mallGroups{display:grid;grid-template-columns:1fr 2fr;gap:18px}.mallGroups>fieldset{min-width:0;margin:0;padding:12px 14px;border:1px solid var(--line);border-radius:9px}.mallGroups legend{font-weight:600;padding:0 6px}.mallWeeklyGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 20px}.mallStore .weeklyPassRow{grid-template-columns:minmax(0,1fr) 76px;gap:10px;margin:0;padding:5px 0}.mallStore .weeklyDays input{padding:5px 8px;min-height:32px;height:32px}.seasonStore>.heroPassSection{margin-top:0}.mallStore>.hint{font-size:.8rem;margin-bottom:0}@media(max-width:900px){.mallGroups{grid-template-columns:1fr}.mallWeeklyGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.mallWeeklyGrid{grid-template-columns:1fr}}
 
-.goal.total{--accent:#d4ffe7;--currency-shade:#246044}.goal.bounty{--accent:#ffd1dc;--currency-shade:#713b4c}.resourceMark.bounty{background:#713b4c;color:#ffd1dc}.resourceMark.season{background:#55416e;color:#e6d3ff}.resourceMark.pass{background:#79451f;color:#ffe2c7}.eventBattlePasses #overlordAvailability{grid-column:1/-1;margin:3px 0 0}.eventBattlePasses .tierPair:has(input:disabled){opacity:.5}.mallGroups legend,.mallGroups .passChoice>span>span{color:#ffe2c7}.heroPassSection>.tierPair legend{color:#e6d3ff}
+.resourceMark.bounty{background:#713b4c;color:#ffd1dc}.resourceMark.season{background:#55416e;color:#e6d3ff}.resourceMark.pass{background:#79451f;color:#ffe2c7}.eventBattlePasses #overlordAvailability{grid-column:1/-1;margin:3px 0 0}.eventBattlePasses .tierPair:has(input:disabled){opacity:.5}.mallGroups legend,.mallGroups .passChoice>span>span{color:#ffe2c7}.heroPassSection>.tierPair legend{color:#e6d3ff}
 
 .mobilizationPayment{display:block;margin-top:3px;font-weight:400}
 
@@ -146,7 +151,7 @@ fieldset.eventPack{min-width:0;padding:10px 12px;margin:12px 0}fieldset.eventPac
 
 .goldPackOptions .eventPack{border:0;border-top:1px solid #394555;border-bottom:1px solid #394555;border-radius:0;padding:10px 0;margin:14px 0}.goldPackOptions .eventPack legend{padding-right:7px}.goldBudgetGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.goldBudgetGrid label{min-width:0}.fundingCard #goldBudgetFields input{max-width:none;width:100%}.tmOptionHeading{align-items:flex-start}.tmOptionTitle{line-height:1.4}.tmOption .tmCadence{font-size:.8rem;margin:0;color:#a7cabb}@media(max-width:900px){.goldBudgetGrid{grid-template-columns:1fr}}
 
-.debugExport{display:flex;flex-direction:column;gap:8px;max-width:320px}.debugExport small{line-height:1.4;color:var(--muted,#aab5d0)}.debugExport button{white-space:normal}footer strong{display:inline-block;margin-top:6px;color:#cbb5ff}
+footer strong{display:inline-block;margin-top:6px;color:#cbb5ff}
 
 .seasonPackGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.seasonResourcePacks{border:1px solid #a891d7;border-radius:12px;padding:16px;margin-bottom:20px}.creatorIdentity{display:flex;align-items:center;gap:12px;text-decoration:none}.creatorIdentity img{border-radius:50%}.supportLinks,.plannerSupport{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.plannerSupport{justify-content:space-between;padding:16px 0;color:var(--muted)}.supportLinks a,.plannerSupport a{color:#c9adff}.seasonResourcePacks[disabled]{opacity:.5}@media(max-width:700px){.seasonPackGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -171,9 +176,9 @@ fieldset.eventPack{min-width:0;padding:10px 12px;margin:12px 0}fieldset.eventPac
 
 .budgetSection{min-width:0;margin:0 0 16px;padding:10px;border:1px solid #41435b;border-radius:8px}.budgetSection>legend{font-weight:600;padding:0 6px}.budgetSection .currentBudgetLeft{margin-top:0}.fundingCard .fundingCardChoice{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:start}.fundingCardChoice>input{grid-column:1;grid-row:1;margin-top:4px}.fundingCardChoice>span{grid-column:2;grid-row:1;min-width:0}.fundingCardChoice strong{margin:0;line-height:24px}.planTable tr[data-season-week]>*{background:color-mix(in srgb,var(--week-accent) 24%,#171822);color:color-mix(in srgb,var(--week-accent) 40%,white);border-color:color-mix(in srgb,var(--week-accent) 60%,#303344)}.planTable tr[data-season-week] .actionItems>strong>span[style]{color:color-mix(in srgb,var(--week-accent) 40%,white)!important}.planTable tr[data-season-week] .weekPasses{color:color-mix(in srgb,var(--week-accent) 30%,white)}
 
-.creatorBadge{margin-left:auto;display:flex;align-items:center;gap:16px;padding:7px 12px;border:1px solid #635077;border-radius:12px;background:linear-gradient(120deg,#30253e,#171d2c);box-shadow:0 3px 12px #0003}.creatorBadgeIdentity{display:flex;align-items:center;gap:9px;text-decoration:none;color:#f2eaff}.creatorBadgeIdentity img{border-radius:50%;border:2px solid #bba0de;object-fit:cover}.creatorBadgeIdentity>span,.creatorBadgeDonate{display:flex;flex-direction:column;gap:2px}.creatorBadgeIdentity small{color:#c2a8f4;font-size:.8rem}.creatorBadgeIdentity>span>span,.creatorBadgeDonate>span{font-size:.68rem;color:#b8bfd2}.creatorBadgeDonate{padding-left:14px;border-left:1px solid #635077;text-decoration:none;color:#e3c5ff;font-size:.78rem}.settingsTransfer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px}.settingsTransfer h3{margin:0}.settingsTransfer p{margin:5px 0 0;font-size:.82rem;color:var(--muted)}.settingsTransferButtons{display:flex;gap:10px}#settingsTransferStatus{flex-basis:100%}#settingsTransferStatus:empty{display:none}@media(max-width:800px){.topbar{flex-wrap:wrap;gap:10px}.creatorBadge{margin-left:0}.topbar .save{margin-left:auto}}
+.creatorBadge{margin-left:auto;display:flex;align-items:center;gap:16px;padding:7px 12px;border:1px solid #635077;border-radius:12px;background:linear-gradient(120deg,#30253e,#171d2c);box-shadow:0 3px 12px #0003}.creatorBadgeIdentity{display:flex;align-items:center;gap:9px;text-decoration:none;color:#f2eaff}.creatorBadgeIdentity img{border-radius:50%;border:2px solid #bba0de;object-fit:cover}.creatorBadgeIdentity>span,.creatorBadgeDonate{display:flex;flex-direction:column;gap:2px}.creatorBadgeIdentity small{color:#c2a8f4;font-size:.8rem}.creatorBadgeIdentity>span>span,.creatorBadgeDonate>span{font-size:.68rem;color:#b8bfd2}.creatorBadgeDonate{padding-left:14px;border-left:1px solid #635077;text-decoration:none;color:#e3c5ff;font-size:.78rem}.settingsTransfer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px}.settingsTransfer h3{margin:0}.settingsTransfer p{margin:5px 0 0;font-size:.82rem;color:var(--muted)}.settingsTransferButtons{display:flex;gap:10px}@media(max-width:800px){.topbar{flex-wrap:wrap;gap:10px}.creatorBadge{margin-left:0}.topbar .save{margin-left:auto}}
 
-footer .creatorBadge{margin-left:0}.settingsTransfer{gap:18px}.repoIcon{display:inline-flex;align-items:center;justify-content:center;padding:10px;color:#d9c3ff;border:1px solid #635077;border-radius:10px}.repoIcon:hover{background:#30253e}footer{align-items:center;flex-wrap:wrap}
+footer .creatorBadge{margin-left:0}.settingsTransfer{gap:18px}.repoIcon{display:inline-flex;align-items:center;justify-content:center;padding:10px;color:#d9c3ff;border:1px solid #635077;border-radius:10px}.repoIcon:hover{background:#30253e}footer{align-items:center;flex-wrap:wrap;gap:14px 16px}
 
 .planTable tr[data-season-week=post]>*{background:color-mix(in srgb,var(--week-accent) 14%,#171822)}.planTable tr[data-season-week=pre]>*{background:color-mix(in srgb,var(--week-accent) 32%,#171822)}@media(max-width:700px){.planTable tr[data-season-week]{display:flex;align-items:baseline;gap:6px;flex-wrap:nowrap;background:color-mix(in srgb,var(--week-accent) var(--week-shade,24%),#171822)}.planTable tr[data-season-week]>.dateCell,.planTable tr[data-season-week]>.actionItems{border:0;background:transparent;width:auto;min-width:0}.planTable tr[data-season-week]>.dateCell{white-space:nowrap;flex:none}.planTable tr[data-season-week] .weekPasses{display:block}}
 
@@ -208,7 +213,9 @@ footer .creatorBadge strong{color:inherit}
 
 .planTable tr.actionRow.purchase-extra .actionEvent{color:#34204d}
 
-.footerProject{display:flex;align-items:center;gap:10px}
+.footerProject{display:flex;align-items:center;gap:8px}
+.footerProject .repoIcon{padding:8px}
+.footerProject .repoIcon svg{width:24px;height:24px}
 .footerProjectText{display:flex;flex-direction:column;gap:2px}
 .footerProjectName{color:#e4d3ff;font-size:1rem;font-weight:700;line-height:1.25}
 .plannerVersion{color:var(--muted);font-variant-numeric:tabular-nums}
@@ -231,28 +238,43 @@ footer .creatorBadge strong{color:inherit}
 .creatorBadgeIdentity img{flex-shrink:0}
 .creatorBadgeIdentity{justify-content:center;text-align:center}
 .creatorBadgeDonate{align-items:center;text-align:center}
-.footerControls{
- display:flex;
- flex:0 0 100%;
- flex-wrap:wrap;
- align-items:center;
- gap:12px 16px;
- padding-top:14px;
- border-top:1px solid var(--line);
+.footerControls{display:grid;gap:4px;min-width:0;margin-inline-start:auto}
+.footerButtons{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+.footerButtons button{
+ min-height:36px;
+ padding:6px 9px;
+ font-size:.8125rem;
+ line-height:1.25;
 }
-.footerSettings{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
-.footerSettings #settingsTransferStatus{flex:0 0 100%;margin:0;color:var(--muted)}
-.footerControls .debugExport{margin-inline-start:auto}
+.footerNotices{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:flex-end;
+ gap:4px 12px;
+ color:var(--muted);
+ font-size:.75rem;
+ text-align:right;
+ line-height:1.4;
+}
+.footerNotices :is(p,small){margin:0;font-size:inherit}
+.footerNotices>:empty{display:none}
+.footerNotices:not(:has(>:not(:empty))){display:none}
 .priorityGrip{display:inline-grid;place-items:center;min-width:24px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .priorityList .priorityDropBefore{box-shadow:inset 0 2px #b5a0fa}
 .priorityList .priorityDropAfter{box-shadow:inset 0 -2px #b5a0fa}
+@media(max-width:1100px){
+ .footerControls{
+  flex:0 0 100%;
+  padding-top:10px;
+  border-top:1px solid var(--line);
+ }
+}
 @media(max-width:800px){
- .footerControls{flex:0 0 100%;flex-direction:column;align-items:center;gap:12px;text-align:center}
- .footerSettings{justify-content:center}
- .footerControls .debugExport{align-items:center;margin-inline-start:0}
+ .footerControls{margin-inline-start:0}
+ .footerButtons,.footerNotices{justify-content:center;text-align:center}
+ .footerButtons button{min-height:44px}
 }
 
-.debugExport small:empty{display:none}
 .outlook.outlookShortfall{background:#51242c;border-left-color:#e68996;color:#ffe0e2}
 .seasonLookup{display:flex;align-items:center;gap:12px}
 .seasonLookup p{margin:0;min-width:0}
@@ -329,6 +351,19 @@ footer .creatorBadge strong{color:inherit}
  border-bottom-color:var(--purple);
 }
 :is(.plannerTabList,.goalTabList,.eventTabList) button[role=tab]:focus-visible{outline-offset:-4px}
+.eventTabList button.eventTab[role=tab]{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ color:var(--accent);
+}
+.eventTabList button.eventTab:hover{background:color-mix(in srgb,var(--currency-shade) 24%,transparent)}
+.eventTabList button.eventTab[aria-selected=true]{
+ background:color-mix(in srgb,var(--currency-shade) 40%,transparent);
+ border-bottom-color:var(--accent);
+}
+.eventTabIcon{width:22px;height:22px;flex:none;object-fit:contain}
 .plannerPanel,.goalPanel,.eventPanel{min-width:0}
 .plannerPanel{scroll-margin-block-start:68px}
 .plannerPageActions{
@@ -338,7 +373,7 @@ footer .creatorBadge strong{color:inherit}
  gap:8px 12px;
  margin-top:20px;
 }
-.plannerPageActions button,.footerControls button{min-height:44px}
+.plannerPageActions button{min-height:44px}
 #prioritiesBuildStatus{margin:0;color:var(--muted);font-size:.8125rem}
 .tabHeading{
  scroll-margin-block-start:90px;
@@ -391,6 +426,8 @@ footer .creatorBadge strong{color:inherit}
  :is(.plannerTabList,.eventTabList){grid-template-columns:repeat(6,minmax(0,1fr))}
  :is(.plannerTabList,.eventTabList) button[role=tab]{grid-column:span 2}
  :is(.plannerTabList,.eventTabList) button[role=tab]:nth-child(n+4){grid-column:span 3}
+ .eventTabList button.eventTab[role=tab]{min-height:58px;flex-direction:column;gap:4px}
+ .eventTabIcon{width:20px;height:20px}
  .goalTabList{grid-template-columns:repeat(4,minmax(0,1fr))}
  :is(.plannerTabList,.goalTabList,.eventTabList) button[role=tab]{
   padding-inline:4px;
@@ -402,6 +439,19 @@ footer .creatorBadge strong{color:inherit}
 .goals.hotDealGoal{display:grid;grid-template-columns:minmax(0,1fr)}
 .hotDealGoal>.goal>.hint:empty{display:none}
 .eventPanel .eventBattlePasses{grid-template-columns:repeat(3,minmax(0,1fr))}
+#event-battle-passes-panel>h3{color:var(--accent)}
+.eventBattlePasses .tierPair>legend{
+ max-width:100%;
+ padding:5px 9px;
+ border:1px solid color-mix(in srgb,var(--currency-shade) 78%,#454658);
+ border-radius:6px;
+ background:color-mix(in srgb,var(--currency-shade) 42%,#151a25);
+ color:var(--accent);
+ font-weight:650;
+ line-height:1.35;
+ overflow-wrap:anywhere;
+}
+.eventBattlePasses .tierPair>legend .goalIcon{width:24px;height:24px;margin-right:3px}
 @media(max-width:900px){.eventPanel .eventBattlePasses{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.eventPanel .eventBattlePasses{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:681px){
