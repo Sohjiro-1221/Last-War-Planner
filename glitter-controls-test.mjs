@@ -21,3 +21,38 @@ for(const first of ['glitterSix','glitterIII']){
  assert.equal(first==='glitterSix'?e.glitterPacks.valueII:e.glitterPacks.valueIII,first==='glitterSix'?6:5);
 }
 console.log('Custom spending, explicit Gold pack targets, Silver pack versus spending priorities, disabled Gold fallback and stored-Gold-only fallback passed.');
+
+const saving={...base,glitterSaveGoal:4000,coins:700,silver:300000,gold:0,
+ glitterII:0,glitterIII:0,glitterGold200:0,glitterGold500:0,glitterGold1000:0,
+ weeks:13,shopTargets:{},priorityOrder:['glitterSave']};
+r=c.CrystalEngine.plan(saving);
+const markets=plan=>plan.rows.filter(row=>row.type==='event'&&row.event==='Glittering Market');
+let savings=markets(r);
+assert.equal(savings.length,4);
+assert(savings.every(row=>row.coinsSpent===0&&row.mr===0),'saved coins must not be spent on milestones');
+assert(savings[0].balance.coins>700+360&&savings[0].balance.coins<4000,'first event makes partial progress');
+assert(savings.some(row=>row.coinSaveGoal===4000&&row.balance.coins>=4000),'goal is reached across events');
+assert.equal(savings.at(-1).coinsBought,0,'saving stops once the inventory goal is reached');
+assert(r.priorityOrder.includes('glitterSave')&&!r.priorityOrder.includes('glitter3'));
+savings=markets(c.CrystalEngine.plan({...saving,weeks:1,coins:3500,silver:20000}));
+assert.equal(savings[0].balance.coins,4020,'carryover and six daily pickups reduce required pack purchases');
+assert.equal(savings[0].silver,10000);
+savings=markets(c.CrystalEngine.plan({...saving,weeks:1,coins:3900,silver:20000}));
+assert.equal(savings[0].coinsBought,0,'daily pickups can finish the saving goal without a purchase');
+savings=markets(c.CrystalEngine.plan({...saving,weeks:1,silver:0,coins:200,asOf:'2026-12-05'}));
+assert.equal(savings[0].balance.coins,260,'a current event only adds future daily pickups');
+
+const competing={...saving,asOf:'2026-11-23',event:'Bounty Hunter',weeks:2,
+ glitterSaveGoal:1000,coins:160,silver:30000,bountyII:6};
+for(const first of ['glitterSave','bountyII']){
+ const competition=c.CrystalEngine.plan({...competing,priorityOrder:[first,first==='glitterSave'?'bountyII':'glitterSave']});
+ assert.equal(markets(competition)[0].coinsBought,first==='glitterSave'?480:0);
+ const bounty=competition.rows.find(row=>row.type==='event'&&row.event==='Bounty Hunter');
+ assert.equal(bounty.bountyPacks.valueII,first==='bountyII'?6:0);
+}
+const paidSaving=c.CrystalEngine.plan({...saving,weeks:1,coins:0,silver:0,goldMode:'gold',glitterStoredGoldOnly:false,
+ glitterGold200:5,glitterGold500:2,glitterGold1000:2,
+ goldDailyBudget:2000,goldWeeklyBudget:2000,goldMonthlyBudget:2000});
+assert.equal(markets(paidSaving)[0].coinsBought,200,'Gold Tier can buy partial progress within the set budgets');
+assert.equal(paidSaving.paidGold,2000);
+console.log('Cumulative Glittering Market savings, current-event collections, purchase cutoff, priorities and Gold budgets passed.');
