@@ -96,7 +96,6 @@ function showTimeline(plan){
  render();
  setBuildButtons();
  document.getElementById('exportDebug').disabled=false;
- document.getElementById('debugExportStatus').textContent='';
 }
 
 function restoreTimeline(){
@@ -123,7 +122,7 @@ function state(){return Object.fromEntries(fields.filter(el=>el.type!=='radio'||
 function config(){const raw=state(),c={};for(const el of fields)c[el.name]=el.type==='number'||el.name==='weeks'?Number(raw[el.name]):raw[el.name];for(const key of Object.keys(raw))if(key==='monthlyDaysLeft'||key.startsWith('weeklyDays_'))c[key]=raw[key]===''?'':Number(raw[key]);if(c.seasonTiming==='pre1'||c.seasonTiming==='pre2'){c.phaseWeek=Number(c.seasonTiming.slice(3));c.seasonTiming='pre';}c.timelineSeason=Number(c.passSeason);if(c.timelineSeason===0&&!['pre','pre1','pre2'].includes(c.seasonTiming))c.seasonTiming='none';c.phase=c.seasonTiming.startsWith('week')?'season':'offseason';c.seasonCurrentWeek=c.phase==='season'?Number(c.seasonTiming.slice(4)):1;if(c.seasonTiming==='post')c.event=['Total Mobilization','Bounty Hunter','Glittering Market','Bullseye'][(Number(c.phaseWeek)-1)%4];try{c.priorityOrder=JSON.parse(c.priorityOrder||'[]');if(Array.isArray(c.priorityOrder))c.priorityOrder=c.priorityOrder.flatMap(id=>id==='bounty'?['bountyII','bountyIII']:id);if(!Array.isArray(c.priorityOrder))c.priorityOrder=[];}catch{c.priorityOrder=[];}c.shopTargets=Object.fromEntries(['s','g','v','pw','pa','pp','d'].map(k=>[k,c['target_'+k]||0]));c.glitterBuyGoal=c.glitterGoal==='buy'?c.glitterBuyCoins:0;c.glitterSaveGoal=c.glitterGoal==='save'?c.glitterSaveCoins:0;c.glitterCustomGoal=0;c.reward1000=!c.glitterSaveGoal&&!c.glitterBuyGoal&&c.glitterGoal!=='3'&&(!c.glitterCustomGoal||c.glitterCustomGoal>=1000);c.mr4=c.glitterGoal==='4'||c.glitterGoal==='5'||c.glitterCustomGoal>=1200;c.mr5=c.glitterGoal==='5'||c.glitterCustomGoal>=1500;c.glitterPackTargets={};for(const n of [200,500,1000]){c.glitterPackTargets['gold'+n]=c['glitterBuyGold'+n];c['glitterGold'+n]=c.glitterUseSavedGold?({200:5,500:2,1000:2}[n]):c['glitterBuyGold'+n];}c.glitterStoredGoldOnly=false;c.buy6=c.bountyII>0||c.bountyIII>0;c.tmPacks=c.tmMode==='all'?67:c.tmMode==='600'?60:40;c.monthlyEarly=false;c.glitterSix=c.glitterII===6;c.finished=c.isFinished?'yes':'no';for(const key of ['goldDailyBudget','goldWeeklyBudget','goldMonthlyBudget','goldDailyLeft','goldWeeklyLeft','goldMonthlyLeft'])c[key]=raw[key]===''?null:Number(raw[key]);c.useGold=true;c.allowExtraGold=c.goldMode==='gold';c.factory=(ShopData.factoryOutputPer3Hours[c.factoryLevel]||0)*56;c.weeklyBoss=ShopData.bossReward(c.weeklyBossDamage);c.weeklyAllianceCelebration=4000;c.dailyBoss=2500*6;c.vs=6500*6;c.earlyPurchases=true;c.sixDayIncome=true;c.dailyAmmo=true;c.boundedForecast=true;c.flexiblePasses=true;c.singleEW=true;const dayMs=86400000,begin=CrystalEngine.date(c.asOf),monday=begin-((new Date(begin).getUTCDay()+6)%7)*dayMs;if(c.phase==='season'){c.nextSeasonDate='unknown';c.weeks=13-c.seasonCurrentWeek;}else if(c.seasonTiming==='pre'){c.phaseWeek=Math.min(2,Math.max(1,Number(c.phaseWeek)));c.nextSeasonDate=CrystalEngine.iso(monday+(3-c.phaseWeek)*7*dayMs);c.weeks=15-c.phaseWeek;}else c.weeks=c.nextSeasonDate&&c.nextSeasonDate!=='unknown'?Math.round((CrystalEngine.date(c.nextSeasonDate)-monday)/(7*dayMs))+12:8;c.weaponSeason=c.timelineSeason===0?1:c.timelineSeason+(c.phase==='season'?0:1);c.weeks+=8;c.capSilver=50;c.capGold=24;c.capVoucher=20;c.remainingAmmo=110;c.remainingCoins=360;c.weekly=c.factory+c.dailyBoss+c.weeklyBoss+c.vs+c.weeklyAllianceCelebration;c.vipTargets={};for(const key of ['taylor','shirley'])if(raw['vipTarget_'+key]!=='')c.vipTargets[key]=Number(raw['vipTarget_'+key]);c.vipBought=Array.from({length:14},(_,i)=>i+1).filter(level=>c['vipBought'+level]);if(raw.completedActions)c.completedActions=TimelineUpdate.readActivity(raw.completedActions);else delete c.completedActions;return c;}
 function store(){try{const encoded=encodeURIComponent(JSON.stringify(state())),suffix='; Max-Age=31536000; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');const pieces=encoded.match(/.{1,3500}/g)||[''];if(pieces.length>8)throw Error();if(pieces.length===1)document.cookie=cookieName+'='+encoded+suffix;else{for(let i=0;i<pieces.length;i++)document.cookie=cookieName+'_'+i+'='+pieces[i]+suffix;document.cookie=cookieName+'=parts:'+pieces.length+suffix;}const expected=pieces.length===1?encoded:'parts:'+pieces.length;const saved=document.cookie.split('; ').includes(cookieName+'='+expected)&&(pieces.length===1||pieces.every((p,i)=>document.cookie.split('; ').includes(cookieName+'_'+i+'='+p)));statusEl.textContent=saved?'Saved in this browser':'Cookies unavailable · inputs not saved';}catch{statusEl.textContent='Cookies unavailable · inputs not saved';}}
 function restore(){try{const raw=document.cookie.split('; ').find(x=>x.startsWith(cookieName+'='));if(!raw)return;let encoded=raw.slice(cookieName.length+1);if(encoded.startsWith('parts:')){const count=Number(encoded.slice(6));if(!Number.isInteger(count)||count<1||count>8)throw Error();encoded=Array.from({length:count},(_,i)=>{const part=document.cookie.split('; ').find(x=>x.startsWith(cookieName+'_'+i+'='));if(!part)throw Error();return part.slice((cookieName+'_'+i+'=').length);}).join('');}const data=JSON.parse(decodeURIComponent(encoded));if(data.glitterGoal==='custom'){data.glitterGoal='buy';data.glitterBuyCoins=data.glitterCustomCoins||'4000';}if(data.glitterFiller==='valor2')data.glitterFiller='luxury';if(!data.glitterGoal)data.glitterGoal=data.mr5?'5':data.mr4?'4':data.reward1000?'1000':'3';if(data.glitterII==null)data.glitterII=data.glitterSix===false?'0':'6';if(data.bountyII==null&&typeof data.buy6==='boolean')data.bountyII=data.buy6?'6':'0';if(data.seasonTiming==='pre')data.seasonTiming='pre'+(Number(data.phaseWeek)===2?2:1);for(const type of ['Tank','Air','Missile'])data['weapon'+type+'Premium']=!!(data['weapon'+type+'Premium']||data['weapon'+type+'Advanced']);if(!data.seasonTiming){data.seasonTiming=data.phase==='season'?'week'+(data.seasonCurrentWeek||1):'post';data.phaseWeek=String(Math.max(0,['Total Mobilization','Bounty Hunter','Glittering Market','Bullseye'].indexOf(data.event))+1);}for(const type of ['Tank','Air','Missile'])for(const tier of ['Advanced','Premium'])if(typeof data['weapon'+type+tier]!=='boolean'&&typeof data['pass_weapon'+tier]==='boolean')data['weapon'+type+tier]=data['pass_weapon'+tier];if(!data.factoryLevel&&data.factory){const level=ShopData.factoryOutputPer3Hours.findIndex(n=>n*56===Number(data.factory));if(level>0)data.factoryLevel=String(level);}if(typeof data.buy6!=='boolean'&&(typeof data.buy5==='boolean'||typeof data.extra6==='boolean'))data.buy6=!!(data.buy5||data.extra6);if(data.asOf){form.elements.asOf.value=data.asOf;}if(!data.seasonCurrentWeek&&data.seasonWeek){const elapsed=Math.floor((CrystalEngine.date(form.elements.asOf.value)-CrystalEngine.weekDate(data.seasonWeek))/(7*86400000))+1;if(elapsed>=1&&elapsed<=8)data.seasonCurrentWeek=String(elapsed);}if(!data.nextSeasonDate&&data.nextSeasonKnown==='known'&&data.nextSeasonWeek)data.nextSeasonDate=CrystalEngine.iso(CrystalEngine.weekDate(data.nextSeasonWeek));if(!['free','gold'].includes(data.goldMode))data.goldMode=data.goldMode==='extra'?'gold':'free';for(const el of fields){if(el.name==='nextSeasonDate')continue;if(el.type==='radio'){if(typeof data[el.name]==='string')el.checked=el.value===data[el.name];}else if(el.type==='checkbox'){if(typeof data[el.name]==='boolean')el.checked=data[el.name];}else if(typeof data[el.name]==='string'){const old=el.value;el.value=el.name==='remainingCoins'?String(Math.min(360,Number(data[el.name]))):data[el.name];if(!el.checkValidity()||(!el.value&&!['goldDailyBudget','goldWeeklyBudget','goldMonthlyBudget'].includes(el.name)))el.value=old;}}scheduleControls();const seasonDate=form.elements.nextSeasonDate;if(!seasonDate.disabled&&Array.from(seasonDate.options).some(o=>o.value===data.nextSeasonDate))seasonDate.value=data.nextSeasonDate;}catch{statusEl.textContent='Saved inputs could not be read';}}
-function changed(event){buildRevision++;clearSavedTimeline();normalizeGoldBudgets(event?.target?.name);if(/^seasonPack[1-4]$/.test(event?.target?.name||"")){const tier=Number(event.target.name.slice(10));for(let i=1;i<=4;i++){if(event.target.checked&&i<tier)form.elements["seasonPack"+i].checked=true;if(!event.target.checked&&i>tier)form.elements["seasonPack"+i].checked=false;}}document.getElementById("exportDebug").disabled=true;document.getElementById("debugExportStatus").textContent="";syncFundingMode();syncGlitterGoals();scheduleControls();updatePassControls();renderPriorities();updateFactoryOutput();updateVipControls();store();if(forecast){results.hidden=true;document.getElementById('timelineEmpty').hidden=false;forecast=null;}if(worker){worker.terminate();worker=null;}setBuildButtons();validation.textContent='';}
+function changed(event){buildRevision++;clearSavedTimeline();normalizeGoldBudgets(event?.target?.name);if(/^seasonPack[1-4]$/.test(event?.target?.name||"")){const tier=Number(event.target.name.slice(10));for(let i=1;i<=4;i++){if(event.target.checked&&i<tier)form.elements["seasonPack"+i].checked=true;if(!event.target.checked&&i>tier)form.elements["seasonPack"+i].checked=false;}}document.getElementById("exportDebug").disabled=true;syncFundingMode();syncGlitterGoals();scheduleControls();updatePassControls();renderPriorities();updateFactoryOutput();updateVipControls();store();if(forecast){results.hidden=true;document.getElementById('timelineEmpty').hidden=false;forecast=null;}if(worker){worker.terminate();worker=null;}setBuildButtons();validation.textContent='';}
 document.querySelectorAll('.fundingCard').forEach(card=>card.addEventListener('click',event=>{if(event.target.closest('label,input'))return;const radio=card.querySelector('input[name="goldMode"]');if(!radio.checked){radio.checked=true;changed();}}));
 function syncFundingMode(){const gold=form.elements.goldMode.value==='gold';document.getElementById('goldBudgetFields').classList.toggle('inactive',form.elements.goldMode.value!=='gold');for(const key of ['goldDailyBudget','goldWeeklyBudget','goldMonthlyBudget','goldDailyLeft','goldWeeklyLeft','goldMonthlyLeft'])form.elements[key].disabled=form.elements.goldMode.value!=='gold';syncBudgetLeft();}
 function syncGlitterGoals(){const goal=form.elements.glitterGoal.value;form.elements.glitterBuyCoins.disabled=goal!=='buy';form.elements.glitterSaveCoins.disabled=goal!=='save';const disabled=['3','buy','save'].includes(goal);document.querySelector('.glitterFallback').disabled=disabled;document.querySelector('.glitterFallback').classList.toggle('inactive',disabled);const choice=form.querySelector('input[name="glitterFiller"]:checked')?.value||'luxury';const rewards={luxury:'1 × Luxury Choice Chest',ur2:'2 × Legendary Blueprint',urCore:'1 × Legendary Blueprint + 1 × Armament Core'};document.getElementById('glitterThousandReward').innerHTML=resourceText('3 Mythic Blueprints')+'<span class="goalFillerReward">'+resourceText(rewards[choice]).replace(' + ','<br>')+'</span>';}
@@ -504,7 +503,6 @@ document.getElementById('exportDebug').addEventListener('click',()=>{
  const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));
  const link=document.createElement('a');link.href=url;link.download='last-war-crystal-planner-debug-'+localDate(new Date())+'.json';
  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- document.getElementById('debugExportStatus').textContent='Debug report downloaded. Attach this file when reporting a planning issue.';
 });
 
 function normalizeGoldBudgets(changedName){
@@ -530,11 +528,68 @@ document.getElementById('filterCollections').addEventListener('change',renderRow
 function syncBudgetLeft(){for(const kind of ['Daily','Weekly','Monthly']){const limit=form.elements['gold'+kind+'Budget'],left=form.elements['gold'+kind+'Left'];left.disabled=limit.value===''||form.elements.goldMode.value!=='gold';if(limit.value===''){left.value='';left.removeAttribute('max');}else{left.max=limit.value;if(left.value!=='')left.value=String(Math.max(0,Math.min(Number(left.value),Number(limit.value))));}}}
 document.getElementById('exportSettings').addEventListener('click',()=>{const data={format:'last-war-planner-settings',version:1,settings:state()},blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='last-war-planner-settings-'+localDate(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);document.getElementById('settingsTransferStatus').textContent='Settings and priorities exported.';});
 document.getElementById('importSettings').addEventListener('click',()=>document.getElementById('settingsFile').click());
-document.getElementById('settingsFile').addEventListener('change',async event=>{const input=event.target,file=input.files[0],notice=document.getElementById('settingsTransferStatus');if(!file)return;try{if(file.size>1024*1024)throw Error('Choose a settings JSON file smaller than 1 MB.');const data=JSON.parse(await file.text());if(data.format!=='last-war-planner-settings'||data.version!==1||!data.settings||typeof data.settings!=='object'||Array.isArray(data.settings))throw Error('This is not a supported planner settings file.');const values=data.settings;
- for(const el of fields){if(el.name==='completedActions'&&!Object.hasOwn(values,el.name))values[el.name]='';if(!Object.hasOwn(values,el.name))throw Error('The settings file is missing '+el.name+'.');const value=values[el.name];if(el.type==='checkbox'){if(typeof value!=='boolean')throw Error('Invalid checkbox value.');continue;}if(typeof value!=='string')throw Error('Invalid setting: '+el.name);if(el.type==='radio'){if(!fields.some(x=>x.name===el.name&&x.value===value))throw Error('Invalid choice: '+el.name);continue;}if(el.name==='priorityOrder'){const ids=JSON.parse(value);if(!Array.isArray(ids)||ids.some(x=>typeof x!=='string'||!/^[a-zA-Z0-9_]+$/.test(x))||new Set(ids).size!==ids.length)throw Error('Invalid priority order.');continue;}if(el.tagName==='SELECT'){if(el.name==='nextSeasonDate'){if(value!=='unknown'&&!/^\d{4}-\d{2}-\d{2}$/.test(value))throw Error('Invalid season date.');}else if(!Array.from(el.options).some(x=>x.value===value))throw Error('Invalid selection: '+el.name);continue;}const check=el.cloneNode();check.disabled=false;if(el.name.endsWith('Left'))check.max='10000000';check.value=value;if(!check.checkValidity())throw Error('Invalid value: '+el.name);}
- for(const el of fields){const value=values[el.name];if(el.name==='nextSeasonDate')continue;if(el.type==='checkbox')el.checked=value;else if(el.type==='radio')el.checked=el.value===value;else el.value=value;}
- scheduleControls();const dateSelect=form.elements.nextSeasonDate,wanted=values.nextSeasonDate;if(Array.from(dateSelect.options).some(o=>o.value===wanted))dateSelect.value=wanted;changed();notice.textContent='Settings and priorities loaded. Build the timeline to apply them.';
- }catch(error){notice.textContent='Could not import settings: '+error.message;}finally{input.value='';}});
+document.getElementById('settingsFile').addEventListener('change',async event=>{
+ const input=event.target,file=input.files[0],notice=document.getElementById('settingsTransferStatus');
+ if(!file)return;
+ try{
+  // A timeline export contains both the forecast and the formatted timeline.
+  if(file.size>8*1024*1024)throw Error('Choose a planner JSON file smaller than 8 MB.');
+  const data=JSON.parse(await file.text());
+  const settingsExport=data?.format==='last-war-planner-settings'&&data.version===1;
+  const timelineExport=data?.format==='last-war-crystal-planner-debug'&&data.schemaVersion===1;
+  const values=data?.settings;
+  if((!settingsExport&&!timelineExport)||!values||typeof values!=='object'||Array.isArray(values)){
+   throw Error('Choose a file from Export Settings or Export Settings & Timeline.');
+  }
+  for(const el of fields){
+   if(el.name==='completedActions'&&!Object.hasOwn(values,el.name))values[el.name]='';
+   if(!Object.hasOwn(values,el.name))throw Error('The settings file is missing '+el.name+'.');
+   const value=values[el.name];
+   if(el.type==='checkbox'){
+    if(typeof value!=='boolean')throw Error('Invalid checkbox value.');
+    continue;
+   }
+   if(typeof value!=='string')throw Error('Invalid setting: '+el.name);
+   if(el.type==='radio'){
+    if(!fields.some(x=>x.name===el.name&&x.value===value))throw Error('Invalid choice: '+el.name);
+    continue;
+   }
+   if(el.name==='priorityOrder'){
+    const ids=JSON.parse(value);
+    if(!Array.isArray(ids)||ids.some(x=>typeof x!=='string'||!/^[a-zA-Z0-9_]+$/.test(x))||new Set(ids).size!==ids.length)throw Error('Invalid priority order.');
+    continue;
+   }
+   if(el.tagName==='SELECT'){
+    if(el.name==='nextSeasonDate'){
+     if(value!=='unknown'&&!/^\d{4}-\d{2}-\d{2}$/.test(value))throw Error('Invalid season date.');
+    }else if(!Array.from(el.options).some(x=>x.value===value))throw Error('Invalid selection: '+el.name);
+    continue;
+   }
+   const check=el.cloneNode();
+   check.disabled=false;
+   if(el.name.endsWith('Left'))check.max='10000000';
+   if(el.name==='phaseWeek')check.max=['pre1','pre2'].includes(values.seasonTiming)?'2':'999';
+   check.value=value;
+   if(check.value!==value||!check.checkValidity())throw Error('Invalid value: '+el.name);
+  }
+  for(const el of fields){
+   const value=values[el.name];
+   if(el.name==='nextSeasonDate')continue;
+   if(el.type==='checkbox')el.checked=value;
+   else if(el.type==='radio')el.checked=el.value===value;
+   else el.value=value;
+  }
+  scheduleControls();
+  const dateSelect=form.elements.nextSeasonDate;
+  if(Array.from(dateSelect.options).some(o=>o.value===values.nextSeasonDate))dateSelect.value=values.nextSeasonDate;
+  changed();
+  notice.textContent='Settings and priorities loaded. Build the timeline to apply them.';
+ }catch(error){
+  notice.textContent='Could not import settings: '+error.message;
+ }finally{
+  input.value='';
+ }
+});
 
 document.getElementById('resetPriorities')?.addEventListener('click',()=>{form.elements.priorityOrder.value='[]';changed();document.getElementById('priorityStatus').textContent='Default priority order restored.';});
 
