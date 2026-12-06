@@ -304,6 +304,8 @@ footer .creatorBadge strong{color:inherit}
  gap:8px;
 }
 .plannerToolbarButtons button{min-height:44px;padding:10px 12px}
+#updateToday:enabled{border-color:#70a1ff;background:#2563db;color:#fff}
+#updateToday:enabled:hover{background:#306bde}
 #updateToday:disabled{border-color:#2d3342;background:#151922;color:#81899d;cursor:not-allowed;box-shadow:none}
 .visuallyHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .plannerTabs{
