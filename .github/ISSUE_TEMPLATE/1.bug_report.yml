@@ -1,5 +1,6 @@
 name: Bug Report
 description: Report an incorrect timeline, planner error, or display problem.
+labels: ['--status:not-yet-viewed--', 'bug']
 assignees:
   - meisnate12
 
