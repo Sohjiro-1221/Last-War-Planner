@@ -589,6 +589,9 @@ footer .creatorBadge strong{color:inherit}
 .todayInventoryFields legend{padding:0 5px;font-weight:650}
 .todayCountGrid{display:grid;gap:8px}
 .todayCountGrid label{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,36%);align-items:center;gap:8px;font-size:.875rem}
+.todayCountGrid label>span{display:flex;align-items:center;gap:8px;min-width:0}
+.todayCountGrid .resourceMark{min-width:0;overflow-wrap:anywhere}
+.todayCountGrid :is(.inventoryIcon,.passRewardIcon){flex:none;width:28px;height:28px;object-fit:contain}
 .todayCountGrid input{min-width:0;width:100%;margin:0}
 .todayPassDays{margin-top:12px}
 .todayPassDays summary{padding:10px 0}

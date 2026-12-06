@@ -371,6 +371,15 @@ function updateVipControls(){
  }
 }
 
+function mallPassDisplay(id,season){
+ const pass=ShopData.passes.find(item=>item.id===id);
+ const alternatives={parts:['diamonds','droneParts'],components:['foodChest','droneComponents'],core:['ironChest','armamentCore']}[id];
+ const previous=season<pass.fromSeason;
+ const icon=alternatives?'assets/'+alternatives[previous?0:1]+'.png':
+  form.elements['pass_'+id].closest('label').querySelector('.passRewardIcon').getAttribute('src');
+ return {label:previous?pass.previous:pass.name,icon};
+}
+
 function updatePassControls(){
  const sc=config();const seasonInfo=ShopData.seasons[sc.weaponSeason];document.getElementById('seasonStoreTitle').textContent='Season Store · Season '+sc.weaponSeason+(seasonInfo?' — '+seasonInfo.name:'');document.getElementById('seasonResourceTitle').innerHTML=seasonInfo?'<img class="packMetaIcon" src="assets/'+seasonInfo.icon+'.png" alt="" width="28" height="28"> '+esc(seasonInfo.pack):'Season Resource Packs';document.querySelector('.seasonStore').style.setProperty('--season-accent',seasonInfo?.color||'#bba0de');document.getElementById('seasonResourcePacks').disabled=!seasonInfo;
  const overlordAllowed=CrystalEngine.overlordAvailable(sc,CrystalEngine.schedule(sc).lastDay);for(const tier of ['Advanced','Premium'])form.elements['pass_overlord'+tier].disabled=!overlordAllowed;document.getElementById('overlordAvailability').hidden=overlordAllowed;
@@ -389,7 +398,11 @@ function updatePassControls(){
   form.elements['weapon'+type+'Premium'].disabled=!hasWeapons;
  }
  for(const id of ['coin','exp','parts','components','core']){form.elements['pass_'+id].disabled=takeAll;form.elements['weeklyDays_'+id].disabled=takeAll;}
- for(const [id,threshold,modern,old] of [['parts',1,'Drone Parts Weekly','Diamond Weekly'],['components',2,'Drone Components Weekly','Food Weekly'],['core',4,'Armament Core Weekly','Iron Weekly']]){document.getElementById('label_'+id).textContent=(Number(form.elements.passSeason.value)>=threshold?modern:old)+' Pass';const paths={parts:['assets/diamonds.png','assets/droneParts.png'],components:['assets/foodChest.png','assets/droneComponents.png'],core:['assets/ironChest.png','assets/armamentCore.png']};document.getElementById('weeklyIcon_'+id).src=paths[id][Number(form.elements.passSeason.value)>=threshold?1:0];}
+ for(const id of ['parts','components','core']){
+  const {label,icon}=mallPassDisplay(id,sc.timelineSeason);
+  document.getElementById('label_'+id).textContent=label;
+  document.getElementById('weeklyIcon_'+id).src=icon;
+ }
 }
 
 function priorityIcon(id){

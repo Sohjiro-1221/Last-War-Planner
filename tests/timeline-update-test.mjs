@@ -26,9 +26,11 @@ const rows=[
 const display=rows.map(row=>({...row,reviewRows:[row]}));
 const today='2027-01-02',review=update.reviewRows(base,rows,display,today);
 assert.equal(review.length,6);
-assert(!review[1].actionable);
+assert(review[0].automatic&&!review[0].actionable);
+assert(!review[1].actionable&&!review[1].automatic);
 const unchecked=update.collectReview(base,review,new Set(),today);
-assert.equal(unchecked.values.amethyst,10000);
+assert.equal(unchecked.values.amethyst,19000);
+assert.equal(unchecked.values.gold,1000);
 assert.equal(unchecked.remaining.shopGold,24);
 const checked=update.collectReview(base,review,new Set([0,2,3,4,5]),today);
 assert.equal(checked.values.amethyst,14000);
@@ -40,6 +42,17 @@ assert.equal(checked.days.weeklyDays_core,6);
 assert.equal(checked.budgets.goldDailyLeft,500);
 assert.equal(checked.budgets.goldWeeklyLeft,1000);
 assert.equal(checked.budgets.goldMonthlyLeft,4500);
+
+const collections=[
+ {type:'coin_income',date:'2027-01-02',balance:{crystals:10000,gold:1000,coins:60}},
+ {type:'ammo_income',date:'2027-01-02',balance:{crystals:10000,gold:1000,coins:60,ammo:22}},
+ {type:'coin_income',date:'2027-01-03',balance:{crystals:10000,gold:1000,coins:120,ammo:22}},
+];
+const collectionsReview=update.reviewRows(base,collections,collections.map(row=>({...row,reviewRows:[row]})),today);
+assert(collectionsReview.every(group=>group.automatic&&!group.actionable));
+const collected=update.collectReview(base,collectionsReview,new Set(),today);
+assert.equal(collected.values.coins,60);
+assert.equal(collected.values.ammo,22);
 
 const pre=update.collectReview(base,[],new Set(),'2027-01-13').position;
 assert.equal(pre.seasonTiming,'pre2');

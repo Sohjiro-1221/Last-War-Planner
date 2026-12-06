@@ -13,10 +13,8 @@ const shop={
  shopAdvancedPass:['advancedPass',4,'Advanced Battle Pass Voucher I'],shopPremiumPass:['premiumPass',2,'Premium Battle Pass Voucher I'],
  shopSilver:['silver',50,'Silver Bricks'],shopVouchers:['voucher',20,'Mobilization Pack Voucher'],shopDiamonds:['diamonds',80,'Diamonds'],
 };
-const passDays={
- monthly:'Super Monthly Pass',takeAll:'Weekly Take All Pass',coin:'Coin Weekly Pass',exp:'EXP Weekly Pass',
- parts:'Drone Parts / Diamond Weekly Pass',components:'Drone Components / Food Weekly Pass',core:'Armament Core / Iron Weekly Pass',
-};
+const passIds=['monthly','takeAll','core','parts','components','exp','coin'];
+const collectionTypes=new Set(['income','coin_income','ammo_income']);
 const daysField=id=>id==='monthly'?'monthlyDaysLeft':'weeklyDays_'+id;
 const monday=day=>day-((new Date(day).getUTCDay()+6)%7)*DAY;
 const month=value=>value.slice(0,7);
@@ -60,9 +58,10 @@ function reviewRows(settings,rows,display,today){
  }
  return display.filter(row=>row.date<=today).map(row=>{
   const entries=(row.reviewRows||[]).map(raw=>ledger.get(raw)).filter(Boolean);
-  const actionable=entries.some(({row:raw,delta})=>Object.values(delta).some(Boolean)||raw.type==='cash_purchase'||
+  const automatic=collectionTypes.has(row.type);
+  const actionable=!automatic&&entries.some(({row:raw,delta})=>Object.values(delta).some(Boolean)||raw.type==='cash_purchase'||
    raw.status==='Met'&&(['pass','vip_pack'].includes(raw.type)||raw.type==='event'&&raw.paymentPlan?.some(order=>order.method==='cash')));
-  return {row,entries,actionable};
+  return {row,entries,actionable,automatic};
  });
 }
 
@@ -88,7 +87,7 @@ function collectReview(settings,review,selected,today){
  const values=Object.fromEntries(Object.keys(inventory).map(field=>[field,Number(settings[field])||0]));
  const remaining=Object.fromEntries(Object.entries(shop).map(([field,[,cap]])=>[field,month(today)===month(settings.asOf)?settings[field]??cap:cap]));
  const shopFields=Object.fromEntries(Object.entries(shop).map(([field,[item]])=>[item,field]));
- const expires=Object.fromEntries(Object.keys(passDays).map(id=>[id,expiryFromCount(settings.asOf,settings[daysField(id)])]));
+ const expires=Object.fromEntries(passIds.map(id=>[id,expiryFromCount(settings.asOf,settings[daysField(id)])]));
  const carry=readActivity(JSON.stringify(settings.completedActions||{}));
  carry.passes=Object.fromEntries(Object.entries(carry.passes).filter(([,end])=>end>=today));
  if(carry.progress?.start!==position.eventStart)carry.progress=null;
@@ -110,7 +109,7 @@ function collectReview(settings,review,selected,today){
   seasonPacksBought:sameSeason&&!!settings.seasonPacksBought,
  };
  let isFinished=sameWeek&&settings.finished==='yes';
- const entries=review.filter((group,index)=>group.actionable&&selected.has(index)).flatMap(group=>group.entries);
+ const entries=review.filter((group,index)=>group.automatic||(group.actionable&&selected.has(index))).flatMap(group=>group.entries);
  for(const {row,delta} of entries){
   for(const [field,[balance]] of Object.entries(inventory))values[field]+=delta[balance]||0;
   if(row.type==='shop'&&month(row.date)===month(today)&&shopFields[row.item])remaining[shopFields[row.item]]-=row.quantity||0;
@@ -127,9 +126,9 @@ function collectReview(settings,review,selected,today){
    const tier=/^seasonPack([2-4])@(.+)$/.exec(instance.key);
    if(tier)for(let n=1;n<Number(tier[1]);n++)carry.passes['seasonPack'+n+'@'+tier[2]]=instance.end;
   }
-  if(row.type==='pass'&&row.status==='Met'&&row.coverageUntil&&row.passId in passDays){
+  if(row.type==='pass'&&row.status==='Met'&&row.coverageUntil&&passIds.includes(row.passId)){
    const coverage=engine.date(row.coverageUntil);
-   const ids=row.passId==='takeAll'?Object.keys(passDays).filter(id=>id!=='monthly'):[row.passId];
+   const ids=row.passId==='takeAll'?passIds.filter(id=>id!=='monthly'):[row.passId];
    for(const id of ids)expires[id]=Math.max(expires[id],coverage);
   }
   if(row.event==='Total Mobilization'&&row.status==='Met'&&settings.tmMode==='save'){
@@ -163,5 +162,5 @@ function collectReview(settings,review,selected,today){
  return {position,values,remaining,days,budgets,carry,vipBought:[...vipBought],isFinished,flags,negative};
 }
 
-root.TimelineUpdate={inventory,shop,passDays,daysField,readActivity,reviewRows,collectReview};
+root.TimelineUpdate={inventory,shop,passIds,daysField,readActivity,reviewRows,collectReview};
 })(globalThis);

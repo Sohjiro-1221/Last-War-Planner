@@ -15,9 +15,9 @@ function syncButton(){
 
 function updateCheckCount(){
  const boxes=[...list.querySelectorAll('input[type=checkbox]')],checked=boxes.filter(input=>input.checked).length;
- toggle.disabled=!boxes.length;
+ toggle.hidden=!boxes.length;
  toggle.textContent=checked===boxes.length&&boxes.length?'Clear checks':'Check all';
- byId('todayCheckCount').textContent=checked+' of '+boxes.length+' checked';
+ byId('todayCheckCount').textContent=boxes.length?checked+' of '+boxes.length+' checked':'No actions to check off.';
 }
 
 function showStep(confirming){
@@ -35,13 +35,14 @@ open.addEventListener('click',()=>{
  const settings=config(),today=localDate(new Date());
  const rows=update.reviewRows(settings,forecast.rows,compactRows(true),today);
  draft={settings,today,rows};
- list.innerHTML=rows.map(({row,actionable},index)=>{
+ list.innerHTML=rows.map(({row,actionable,automatic},index)=>{
+  if(automatic)return '';
   const cost=(row.spent||0)+(row.exchanges||0)*5000;
   const date='<time datetime="'+esc(row.date)+'">'+esc(short(row.date))+'</time>';
   const details='<span class="todayRowDetails">'+actionText(row,cost)+'</span>';
   if(!actionable)return '<div class="todayReviewRow todayContextRow">'+date+details+'</div>';
   return '<label class="todayReviewRow check"><input type="checkbox" value="'+index+'">'+date+details+'</label>';
- }).join('')||'<p class="hint">There are no planned rows through today. You can still confirm your inventory and update the date.</p>';
+ }).join('')||'<p class="hint">You can continue to review your inventory and update the date.</p>';
  const last=forecast.rows.at(-1)?.date;
  byId('todayReviewDates').textContent=short(settings.asOf)+' through '+short(today)+(last&&last<today?' · Timeline ends '+short(last):'');
  updateCheckCount();
@@ -58,11 +59,18 @@ toggle.addEventListener('click',()=>{
 });
 byId('backToTodayChecklist').addEventListener('click',()=>showStep(false));
 
-function numberField(field,label,value){
+function inventoryLabel(field){
+ const source=form.elements[field];
+ const label=source.closest('.shopItemRow')?.querySelector('.shopItemName > span')||
+  source.closest('label').querySelector(':scope > span');
+ return label.outerHTML;
+}
+
+function numberField(field,labelMarkup,value){
  const source=form.elements[field],required=source.required?' required':'';
  const max=source.max?' max="'+esc(source.max)+'"':'';
  const placeholder=source.placeholder?' placeholder="'+esc(source.placeholder)+'"':'';
- return '<label><span>'+esc(label)+'</span><input type="number" name="'+esc(field)+'" min="0" step="1" value="'+esc(value)+
+ return '<label>'+labelMarkup+'<input type="number" name="'+esc(field)+'" min="0" step="1" value="'+esc(value)+
   '"'+max+placeholder+required+'></label>';
 }
 
@@ -81,13 +89,14 @@ byId('reviewTodayInventory').addEventListener('click',()=>{
  draft.summary=summary;
  const {position,values,remaining,days,negative,vipBought,isFinished}=summary;
  const cards=[
-  ['Your Inventory',Object.entries(update.inventory).map(([field,[,label]])=>numberField(field,label,Math.max(0,values[field]))).join('')],
-  ['Crystal Shop Inventory',Object.entries(update.shop).map(([field,[,cap,label]])=>numberField(field,label,Math.max(0,Math.min(cap,remaining[field])))).join('')],
+  ['Your Inventory',Object.keys(update.inventory).map(field=>numberField(field,inventoryLabel(field),Math.max(0,values[field]))).join('')],
+  ['Crystal Shop Inventory',Object.entries(update.shop).map(([field,[,cap]])=>numberField(field,inventoryLabel(field),Math.max(0,Math.min(cap,remaining[field])))).join('')],
  ];
  byId('todayInventoryFields').innerHTML=cards.map(([title,body])=>'<fieldset><legend>'+title+'</legend><div class="todayCountGrid">'+body+'</div></fieldset>').join('');
- byId('todayPassFields').innerHTML=Object.entries(update.passDays).map(([id,label])=>{
-  const field=update.daysField(id);
-  return numberField(field,label,days[field]);
+ byId('todayPassFields').innerHTML=update.passIds.map(id=>{
+  const field=update.daysField(id),{label,icon}=mallPassDisplay(id,position.passSeason);
+  const markup='<span><img class="passRewardIcon" src="'+esc(icon)+'" alt="" width="32" height="32"><span class="resourceMark pass">'+esc(label)+'</span></span>';
+  return numberField(field,markup,days[field]);
  }).join('');
  const timing=position.seasonTiming.startsWith('week')?'Season '+position.passSeason+' · Week '+position.seasonTiming.slice(4):
   position.seasonTiming.startsWith('pre')?'Pre-Season S'+(position.passSeason+1)+' · Week '+position.seasonTiming.slice(3):
