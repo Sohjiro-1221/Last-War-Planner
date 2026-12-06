@@ -533,7 +533,15 @@ footer .creatorBadge strong{color:inherit}
 @media(max-width:540px){.aboutSupport .creatorBadge{width:100%;gap:8px;padding-inline:8px}.aboutSupport .creatorBadgeDonate{padding-left:8px}}
 
 .vipStore{border-top:3px solid #e8a56b}
-.vipInputs,.vipPackList{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-top:14px}
+.vipSurvivorGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.vipSurvivorCard{min-width:0;margin:0;padding:14px;border:1px solid #514034;border-top:2px solid #e8a56b;border-radius:8px;background:#18191f}
+.vipSurvivorCard>legend{max-width:100%;padding:4px 8px;border:1px solid #674b36;border-radius:6px;background:#36261e;color:#f3ccaa;font-weight:650}
+.vipSurvivorIntro{display:grid;grid-template-columns:76px minmax(0,1fr);align-items:center;gap:12px}
+.vipPortrait{width:76px;height:76px;object-fit:cover;border-radius:8px;background:#24222c}
+.vipSurvivorIntro select{max-width:13rem}
+.vipShardTarget{margin-bottom:0}
+.vipPackList{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+@media(max-width:780px){.vipSurvivorGrid{grid-template-columns:minmax(0,1fr)}}
 .vipOwnedPacks .check{margin:0;padding:9px;border:1px solid #483b30;border-radius:7px;background:#211d1d}
 .vipOwnedPacks .check small{display:block;margin-top:3px;color:var(--muted)}
 

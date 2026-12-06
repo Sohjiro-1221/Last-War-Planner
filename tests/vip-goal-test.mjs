@@ -13,7 +13,7 @@ const base={
  amethyst:0,silver:0,gold:15000,vouchers:0,ammo:0,coins:0,
  capSilver:50,capGold:24,capVoucher:20,shopSilver:50,shopGold:24,shopVouchers:20,shopTargets:{},
  weekly:0,tmPacks:40,bullseyeValue:135,goldMode:'free',
- vipSurvivor:'taylor',vipLevel:7,vipCurrentStar:-1,vipCurrentTier:0,vipTargetStar:4,vipShards:0,vipBought:[],
+ vipTargets:{taylor:4},vipBought:[],
 };
 const purchases=result=>result.rows.filter(row=>row.type==='vip_pack');
 const vipGoal=result=>result.rows.find(row=>row.type==='vip_goal');
@@ -25,16 +25,17 @@ assert.equal(taylor.end.gold,500);
 assert.equal(vipGoal(taylor).status,'Met');
 assert.equal(vipGoal(taylor).date,base.asOf);
 
-const shirley=engine.plan({...base,vipSurvivor:'shirley',vipLevel:14,vipCurrentStar:1,vipBought:[8,9],gold:25000});
+const shirley=engine.plan({...base,vipTargets:{shirley:4},vipBought:[8,9],gold:25000});
 assert.deepEqual(boughtLevels(shirley),[10,11,12]);
 assert.equal(vipGoal(shirley).status,'Met');
 assert.equal(shirley.paidGold,0);
-assert.equal(engine.vipShardGap({...base,vipCurrentStar:3,vipCurrentTier:2,vipShards:10}),80);
+assert.equal(engine.vipProgress({...base,vipBought:[1,2]},'taylor').needed,300);
+assert.equal(engine.vipProgress({...base,vipBought:[1,2]},'taylor').stars,1);
 
-const limited=engine.plan({...base,gold:2000,vipLevel:4,vipBought:[1],vipCurrentStar:0});
+const limited=engine.plan({...base,gold:2000,vipBought:[1]});
 assert.deepEqual(boughtLevels(limited),[3]);
 assert.equal(vipGoal(limited).status,'Shortfall');
-const goldTier=engine.plan({...base,gold:0,shopGold:0,vipTargetStar:0,goldMode:'gold',goldWeeklyBudget:500});
+const goldTier=engine.plan({...base,gold:0,shopGold:0,vipTargets:{taylor:0},goldMode:'gold',goldWeeklyBudget:500});
 assert.equal(goldTier.paidGold,500);
 assert.equal(vipGoal(goldTier).status,'Met');
 
@@ -43,4 +44,16 @@ assert.equal(vipGoal(saving).status,'Met');
 assert(new Set(purchases(saving).map(row=>row.date)).size>1);
 assert(saving.rows.every(row=>row.balance.gold>=0&&row.balance.crystals>=0));
 assert.equal(saving.rows.at(-1).balance.gold,saving.end.gold);
-console.log('VIP shard goals respect unlocked and purchased packs, choose affordable combinations, and schedule Gold over time.');
+const both=engine.plan({...base,gold:4000,vipTargets:{taylor:1,shirley:1}});
+const bothGoals=both.rows.filter(row=>row.type==='vip_goal');
+assert.equal(bothGoals.find(row=>row.vipSurvivor==='taylor').status,'Met');
+assert.equal(bothGoals.find(row=>row.vipSurvivor==='shirley').status,'Shortfall');
+assert.equal(both.end.gold,500);
+const bothFunded=engine.plan({...base,gold:4500,vipTargets:{taylor:1,shirley:1}});
+for(const key of ['taylor','shirley']){
+ const ready=bothFunded.rows.findIndex(row=>row.type==='vip_goal'&&row.vipSurvivor===key&&row.status==='Met');
+ const lastPack=bothFunded.rows.findLastIndex(row=>row.type==='vip_pack'&&row.vipSurvivor===key);
+ assert.equal(ready,lastPack+1);
+}
+assert.equal(bothFunded.end.gold,0);
+console.log('VIP shard goals infer progress from purchased packs, choose affordable combinations, and schedule Gold over time.');

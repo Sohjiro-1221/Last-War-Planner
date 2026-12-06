@@ -32,3 +32,6 @@ rainforestMushroom.png — https://cpt-hedge.com/images/resources/rainforest-mus
 Season accents: https://cpt-hedge.com/buildings/tank-base (sidebar dark-mode labels, checked 2026-12-01). S1 purple-400 #c084fc; S2 blue-400 #60a5fa; S3/S7 amber-400 #fbbf24; S4 indigo-400 #818cf8; S5 amber-800 #92400e; S6 green-400 #4ade80.
 
 cpt-hedge.png (PNG embedded in favicon) — https://cpt-hedge.com/favicon.svg
+
+adventurerTaylor.webp https://lastwar.wiki/wp-content/uploads/2024/09/adventurer-taylor-last-war-survival-game-298x300.webp
+agentShirley.webp https://lastwar.wiki/wp-content/uploads/2024/09/agent-shirley-last-war-survival-game.webp

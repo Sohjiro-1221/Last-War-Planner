@@ -97,34 +97,36 @@
 <div class="goalPanel" id="goal-vip-panel" role="tabpanel" aria-labelledby="goal-vip-tab" tabindex="0" hidden>
 <section class="vipStore">
 <div class="sectionHead"><div><h2>VIP</h2><p>Save Gold for one-time survivor packs after funding your other goals.</p></div></div>
-<label>Survivor<select name="vipSurvivor"><option value="">None</option><option value="taylor">Adventurer Taylor</option><option value="shirley">Agent Shirley</option></select></label>
-<div id="vipSurvivorControls" hidden>
-<div class="grid vipInputs">
-<label>Current VIP Level<select name="vipLevel"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option></select></label>
-<label>Current Stars<select name="vipCurrentStar"><option value="-1">Locked</option><option value="0">0 ★</option><option value="1">1 ★</option><option value="2">2 ★</option><option value="3">3 ★</option><option value="4">4 ★</option><option value="5">5 ★</option></select></label>
-<label>Progress to Next Star<select name="vipCurrentTier"><option value="0">0 / 5</option><option value="1">1 / 5</option><option value="2">2 / 5</option><option value="3">3 / 5</option><option value="4">4 / 5</option></select></label>
-<label>Target Stars<select name="vipTargetStar"><option value="0">Unlock (0 ★)</option><option value="1">1 ★</option><option value="2">2 ★</option><option value="3">3 ★</option><option value="4">4 ★</option><option value="5">5 ★</option></select></label>
-<label>Unspent Survivor Shards<input name="vipShards" type="number" min="0" max="585" step="1" value="0" required></label>
-</div>
-<p class="hint" id="vipShardTarget" role="status"></p>
-<fieldset class="spendingGoal vipOwnedPacks"><legend><img class="packMetaIcon" src="assets/gold.png" alt="" width="22" height="22"> Already Purchased</legend>
+<p class="hint">If you set both goals, the planner funds Taylor first.</p>
+<div class="vipSurvivorGrid">
+<fieldset class="vipSurvivorCard" data-vip-survivor="taylor"><legend>Adventurer Taylor</legend>
+<div class="vipSurvivorIntro"><img class="vipPortrait" src="assets/adventurerTaylor.webp" alt="" width="76" height="76"><div><label>Target Stars<select name="vipTarget_taylor"><option value="">No goal</option><option value="0">Unlock (0 ★)</option><option value="1">1 ★</option><option value="2">2 ★</option><option value="3">3 ★</option><option value="4">4 ★</option><option value="5">5 ★</option></select></label>
+<p class="hint vipShardTarget" role="status"></p></div></div>
+<fieldset class="spendingGoal vipOwnedPacks"><legend><img class="packMetaIcon" src="assets/gold.png" alt="" width="22" height="22"> Purchased Packs</legend>
 <div class="grid vipPackList">
-<label class="check" data-vip-survivor="taylor" data-vip-level="1" hidden><input name="vipBought1" type="checkbox"><span><strong>VIP 1 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-survivor="taylor" data-vip-level="2" hidden><input name="vipBought2" type="checkbox"><span><strong>VIP 2 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-survivor="taylor" data-vip-level="3" hidden><input name="vipBought3" type="checkbox"><span><strong>VIP 3 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-survivor="taylor" data-vip-level="4" hidden><input name="vipBought4" type="checkbox"><span><strong>VIP 4 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-survivor="taylor" data-vip-level="5" hidden><input name="vipBought5" type="checkbox"><span><strong>VIP 5 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-survivor="taylor" data-vip-level="6" hidden><input name="vipBought6" type="checkbox"><span><strong>VIP 6 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-survivor="taylor" data-vip-level="7" hidden><input name="vipBought7" type="checkbox"><span><strong>VIP 7 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-survivor="shirley" data-vip-level="8" hidden><input name="vipBought8" type="checkbox"><span><strong>VIP 8 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-survivor="shirley" data-vip-level="9" hidden><input name="vipBought9" type="checkbox"><span><strong>VIP 9 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-survivor="shirley" data-vip-level="10" hidden><input name="vipBought10" type="checkbox"><span><strong>VIP 10 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-survivor="shirley" data-vip-level="11" hidden><input name="vipBought11" type="checkbox"><span><strong>VIP 11 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-survivor="shirley" data-vip-level="12" hidden><input name="vipBought12" type="checkbox"><span><strong>VIP 12 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-survivor="shirley" data-vip-level="13" hidden><input name="vipBought13" type="checkbox"><span><strong>VIP 13 Exclusive Pack</strong><small></small></span></label>
-<label class="check" data-vip-survivor="shirley" data-vip-level="14" hidden><input name="vipBought14" type="checkbox"><span><strong>VIP 14 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="1"><input name="vipBought1" type="checkbox"><span><strong>VIP 1 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="2"><input name="vipBought2" type="checkbox"><span><strong>VIP 2 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="3"><input name="vipBought3" type="checkbox"><span><strong>VIP 3 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="4"><input name="vipBought4" type="checkbox"><span><strong>VIP 4 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="5"><input name="vipBought5" type="checkbox"><span><strong>VIP 5 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="6"><input name="vipBought6" type="checkbox"><span><strong>VIP 6 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="7"><input name="vipBought7" type="checkbox"><span><strong>VIP 7 Exclusive Pack</strong><small></small></span></label>
 </div></fieldset>
-<p class="hint">Star upgrades also require Survivor Tokens. The pack plan tracks survivor shards.</p>
+</fieldset>
+<fieldset class="vipSurvivorCard" data-vip-survivor="shirley"><legend>Agent Shirley</legend>
+<div class="vipSurvivorIntro"><img class="vipPortrait" src="assets/agentShirley.webp" alt="" width="76" height="76"><div><label>Target Stars<select name="vipTarget_shirley"><option value="">No goal</option><option value="0">Unlock (0 ★)</option><option value="1">1 ★</option><option value="2">2 ★</option><option value="3">3 ★</option><option value="4">4 ★</option><option value="5">5 ★</option></select></label>
+<p class="hint vipShardTarget" role="status"></p></div></div>
+<fieldset class="spendingGoal vipOwnedPacks"><legend><img class="packMetaIcon" src="assets/gold.png" alt="" width="22" height="22"> Purchased Packs</legend>
+<div class="grid vipPackList">
+<label class="check" data-vip-level="8"><input name="vipBought8" type="checkbox"><span><strong>VIP 8 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="9"><input name="vipBought9" type="checkbox"><span><strong>VIP 9 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="10"><input name="vipBought10" type="checkbox"><span><strong>VIP 10 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="11"><input name="vipBought11" type="checkbox"><span><strong>VIP 11 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="12"><input name="vipBought12" type="checkbox"><span><strong>VIP 12 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="13"><input name="vipBought13" type="checkbox"><span><strong>VIP 13 Exclusive Pack</strong><small></small></span></label>
+<label class="check" data-vip-level="14"><input name="vipBought14" type="checkbox"><span><strong>VIP 14 Exclusive Pack</strong><small></small></span></label>
+</div></fieldset>
+</fieldset>
 </div>
 </section>
 <div class="plannerPageActions"><button type="button" class="secondary" data-next-panel="planner-priorities-panel">Next: Priorities</button></div>

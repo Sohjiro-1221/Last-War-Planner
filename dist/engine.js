@@ -486,19 +486,24 @@ function passOptions(s,p,cfg,early=false){
  if(early)out.push(s);else{const t=copy(s);t.miss++;if(p.kind!=='bountyGold')t.passMiss++;recordPriority(t,cfg,p.priorityKey||'pass_'+p.id,false);log(t,{date:iso(t.day),type:p.kind==='bountyGold'?'event':'pass',event:p.kind==='bountyGold'?'Bounty Hunter':undefined,title:'Unfunded — '+p.name,detail:resourceTier>1&&(s.resourceProgress?.[resourceKey]||0)<resourceTier-1?'Earlier tiers must be purchased first.':p.expired?'The daily purchase opportunity has passed.':'Needs '+p.gold.toLocaleString('en-US')+' Gold'+(meta?' or '+voucherCount+' '+meta.label:'')+'. Whole cash purchases and bonus Gold packs must fit the selected budgets.',status:'Shortfall',passId:p.id});out.push(t);}return out;
 }
 
-const survivorStarShards=[0,10,35,85,185,335,585];
-function vipShardGap(cfg){
- const current=cfg.vipCurrentStar+1,target=cfg.vipTargetStar+1;
- const applied=survivorStarShards[current];
- const tierShards=current>0&&current<6?(survivorStarShards[current+1]-applied)*cfg.vipCurrentTier/5:0;
- return Math.max(0,survivorStarShards[target]-applied-tierShards-cfg.vipShards);
+const survivorStarShards=[10,35,85,185,335,585];
+function vipProgress(cfg,key){
+ const survivor=shopData.vipSurvivors[key];
+ const purchased=cfg.vipBought||[];
+ const shards=survivor.packs.reduce((sum,[level,,count])=>sum+(purchased.includes(level)?count:0),0);
+ const target=cfg.vipTargets?.[key];
+ return {
+  shards,
+  stars:survivorStarShards.findLastIndex(required=>shards>=required),
+  needed:Math.max(0,(survivorStarShards[target]||0)-shards),
+ };
 }
 
-function planVipGoal(best,cfg){
- const survivor=shopData.vipSurvivors[cfg.vipSurvivor];
- const need=survivor?vipShardGap(cfg):0;
+function planVipGoal(best,cfg,key){
+ const survivor=shopData.vipSurvivors[key];
+ const need=vipProgress(cfg,key).needed;
  if(!need)return best;
- const available=survivor.packs.filter(([level])=>level<=cfg.vipLevel&&!cfg.vipBought?.includes(level));
+ const available=survivor.packs.filter(([level])=>!cfg.vipBought?.includes(level));
  const choices=[{packs:[],gold:0,shards:0}];
  for(const pack of available){
   const [,gold,shards]=pack;
@@ -518,15 +523,15 @@ function planVipGoal(best,cfg){
    const stamp=iso(state.day);
    const paidWithGold=state.paymentPlan[0].method==='gold';
    log(state,{date:stamp,type:'vip_pack',title:'Buy '+name,status:'Met',gold:paidWithGold?gold:0,
-    paymentPlan:state.paymentPlan,availableFrom:cfg.asOf,vipLevel:level,vipShards:shards,detail:'Adds '+shards+' '+survivor.name+' Shards.'});
+    paymentPlan:state.paymentPlan,availableFrom:cfg.asOf,vipSurvivor:key,vipLevel:level,vipShards:shards,detail:'Adds '+shards+' '+survivor.name+' Shards.'});
   }
   if(!state)continue;
   const remaining=Math.max(0,need-choice.shards);
-  const target=cfg.vipTargetStar===0?'Unlock':cfg.vipTargetStar+'★';
+  const stars=cfg.vipTargets[key],target=stars===0?'Unlock':stars+'★';
   if(remaining)state.miss++;
   else state.goals++;
-  log(state,{date:iso(state.day),type:'vip_goal',title:survivor.name+' · '+target+(remaining?' shard shortfall':' Shards ready'),
-   status:remaining?'Shortfall':'Met',detail:remaining?remaining+' more Shards needed. Check your unpurchased VIP tiers and available Gold.':'The scheduled packs cover the shard requirement. Complete the upgrades with Survivor Tokens.'});
+  log(state,{date:iso(state.day),type:'vip_goal',vipSurvivor:key,title:survivor.name+' · '+target+(remaining?' shard shortfall':' Shards ready'),
+   status:remaining?'Shortfall':'Met',detail:remaining?remaining+' more Shards needed. The forecast could not fund all needed packs.':'The scheduled packs provide enough shards for the target.'});
   return state;
  }
  return best;
@@ -870,20 +875,19 @@ function plan(cfg,onProgress){
  states.sort(compare);let best=states[0];const rows=[];for(let p=best.log;p;p=p.prev)rows.push(p.row);rows.reverse();
  if(cfg.shopTargets&&!cfg.allowExtraGold)repairUnusedResources(rows,best,cfg,events,passes);
  const existingLog=best.log;
- best=planVipGoal(best,cfg);
+ if(cfg.vipTargets)for(const key of Object.keys(shopData.vipSurvivors))best=planVipGoal(best,cfg,key);
  const vipRows=[];
  for(let p=best.log;p&&p!==existingLog;p=p.prev)vipRows.push(p.row);
  rows.push(...vipRows.reverse());
  if(cfg.goldMode==='gold'){const spread=spreadGoldPurchases(rows,cfg);rows.splice(0,rows.length,...spread);}
  if(cfg.earlyPurchases){const advanced=advancePurchases(rows,cfg);rows.splice(0,rows.length,...advanced);}
- const ready=rows.find(r=>r.type==='vip_goal'&&r.status==='Met');
- const lastVipPack=ready&&rows.findLastIndex(r=>r.type==='vip_pack');
- if(ready&&lastVipPack>=0){
-  const last=rows[lastVipPack];
+ for(const ready of rows.filter(r=>r.type==='vip_goal'&&r.status==='Met')){
+  const last=rows.findLast(r=>r.type==='vip_pack'&&r.vipSurvivor===ready.vipSurvivor);
+  if(!last)continue;
   rows.splice(rows.indexOf(ready),1);
-  rows.splice(lastVipPack+1,0,{...ready,date:last.date,balance:{...last.balance}});
+  rows.splice(rows.indexOf(last)+1,0,{...ready,date:last.date,balance:{...last.balance}});
  }
  return {rows,priorityMiss:best.priorityMiss,priorityMissDates:best.priorityMissDates,priorityOrder:cfg.priorityOrder,passMisses:best.passMiss,passPurchases:best.passMet,passGold:best.passGold,passScheduleNotes:passes.notes,extraGold:best.extraGold,paidGold:best.paidGold,bonusGold:best.bonusGold,cashPurchases:best.cashLedger,goldAcquisitions:rows.filter(r=>r.type==='acquire_gold').length,optionalGoldUsed:best.optionalGoldUsed,end:balance(best),misses:best.miss+rows.filter(r=>r.type==='warning').length,eventMisses:best.miss-best.passMiss,monthlyPurchasesMissed:best.monthMiss,goals:best.goals,mr:best.mr+best.mobilizationMR,events,stock:best.stock};
 }
-root.CrystalEngine={defaultPriorityOrder,plan,date,iso,names,schedule,weekDate,mobilizationBundle,mobilizationRewards,incomeUnits,incomeBetween,passSchedule,priorityGoals,overlordAvailable,vipShardGap};
+root.CrystalEngine={defaultPriorityOrder,plan,date,iso,names,schedule,weekDate,mobilizationBundle,mobilizationRewards,incomeUnits,incomeBetween,passSchedule,priorityGoals,overlordAvailable,vipProgress};
 })(typeof self!=='undefined'?self:globalThis);
