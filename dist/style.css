@@ -73,7 +73,7 @@ input[type=radio]{width:18px;height:18px;min-height:18px;flex:0 0 18px;padding:0
 
 .eventBattlePasses .goal{background:#101520;border:1px solid #2b3345;border-top:2px solid var(--accent)}.eventBattlePasses .goal legend{color:var(--accent)}
 
-.inventoryIcon{width:32px;height:32px;object-fit:contain;flex:0 0 32px;filter:drop-shadow(0 2px 3px #0006)}.inventoryColumns label>span{display:flex;align-items:center;gap:8px}.inventoryColumns label>span>.resourceMark{min-width:0}.goalIcon{width:32px;height:32px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 2px 3px #0006)}.resourceIcon{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:4px}.resourceMark.coupons,.swatch.coupons{background:#655027;color:#fff0b8}.planTable .resourceMark{line-height:1.5}
+.inventoryIcon{width:32px;height:32px;object-fit:contain;flex:0 0 32px;filter:drop-shadow(0 2px 3px #0006)}.inventoryColumns label>span{display:flex;align-items:center;gap:8px}.inventoryColumns label>span>.resourceMark{min-width:0}.goalIcon{width:32px;height:32px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 2px 3px #0006)}.resourceIcon{width:20px;height:20px;object-fit:contain;vertical-align:middle;margin-right:4px}.resourceMark.coupons{background:#655027;color:#fff0b8}.planTable .resourceMark{line-height:1.5}
 
 .weeklyPassRow{display:grid;grid-template-columns:minmax(0,1fr) 90px;gap:16px;align-items:center;margin-bottom:12px}.weeklyPassRow .passChoice{margin:0}.weeklyDays{font-size:.75rem;gap:4px}.weeklyDays input{width:100%;padding:8px}.weeklyPassRow:has(.passChoice input:disabled){opacity:.5}
 
@@ -174,10 +174,9 @@ footer strong{display:inline-block;margin-top:6px;color:#cbb5ff}
 
 .seasonStore .heroPassSection>#weaponChoices>legend{color:var(--season-text)}.seasonStore .resourceMark.season{background:color-mix(in srgb,var(--season-accent) 35%,#20202a);color:var(--season-text)}.currentBudgetLeft{margin-top:14px}.planningSteps{padding-left:24px;display:grid;gap:16px}.planningSteps li::marker{color:#bba0de;font-weight:700}.planningSteps p{margin:5px 0 0;max-width:95ch}
 
-.budgetSection{min-width:0;margin:0 0 16px;padding:10px;border:1px solid #41435b;border-radius:8px}.budgetSection>legend{font-weight:600;padding:0 6px}.budgetSection .currentBudgetLeft{margin-top:0}.fundingCard .fundingCardChoice{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:start}.fundingCardChoice>input{grid-column:1;grid-row:1;margin-top:4px}.fundingCardChoice>span{grid-column:2;grid-row:1;min-width:0}.fundingCardChoice strong{margin:0;line-height:24px}:is(.swatch.week,.planTable tr[data-season-week]){--week-fill:color-mix(in srgb,var(--week-accent,#bba0de) var(--week-shade,24%),#171822)}
+.budgetSection{min-width:0;margin:0 0 16px;padding:10px;border:1px solid #41435b;border-radius:8px}.budgetSection>legend{font-weight:600;padding:0 6px}.budgetSection .currentBudgetLeft{margin-top:0}.fundingCard .fundingCardChoice{display:grid;grid-template-columns:16px minmax(0,1fr);align-items:start}.fundingCardChoice>input{grid-column:1;grid-row:1;margin-top:4px}.fundingCardChoice>span{grid-column:2;grid-row:1;min-width:0}.fundingCardChoice strong{margin:0;line-height:24px}.planTable tr[data-season-week]{--week-fill:color-mix(in srgb,var(--week-accent,#bba0de) var(--week-shade,24%),#171822)}
 [data-season-week=post]{--week-shade:14%}
 [data-season-week=pre]{--week-shade:32%}
-.swatch.week{background:var(--week-fill)}
 .planTable tr[data-season-week]>*{background:var(--week-fill);color:color-mix(in srgb,var(--week-accent) 40%,white);border-color:color-mix(in srgb,var(--week-accent) 60%,#303344)}.planTable tr[data-season-week] .actionItems>strong>span[style]{color:color-mix(in srgb,var(--week-accent) 40%,white)!important}.planTable tr[data-season-week] .weekPasses{color:color-mix(in srgb,var(--week-accent) 30%,white)}
 
 .creatorBadge{margin-left:auto;display:flex;align-items:center;gap:16px;padding:7px 12px;border:1px solid #635077;border-radius:12px;background:linear-gradient(120deg,#30253e,#171d2c);box-shadow:0 3px 12px #0003}.creatorBadgeIdentity{display:flex;align-items:center;gap:9px;text-decoration:none;color:#f2eaff}.creatorBadgeIdentity img{border-radius:50%;border:2px solid #bba0de;object-fit:cover}.creatorBadgeIdentity>span,.creatorBadgeDonate{display:flex;flex-direction:column;gap:2px}.creatorBadgeIdentity small{color:#c2a8f4;font-size:.8rem}.creatorBadgeIdentity>span>span,.creatorBadgeDonate>span{font-size:.68rem;color:#b8bfd2}.creatorBadgeDonate{padding-left:14px;border-left:1px solid #635077;text-decoration:none;color:#e3c5ff;font-size:.78rem}.settingsTransfer{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:16px}.settingsTransfer h3{margin:0}.settingsTransfer p{margin:5px 0 0;font-size:.82rem;color:var(--muted)}.settingsTransferButtons{display:flex;gap:10px}@media(max-width:800px){.topbar{flex-wrap:wrap;gap:10px}.creatorBadge{margin-left:0}.topbar .save{margin-left:auto}}
@@ -305,16 +304,7 @@ footer .creatorBadge strong{color:inherit}
  gap:8px;
 }
 .plannerToolbarButtons button{min-height:44px;padding:10px 12px}
-.plannerToolbar #validation{
- margin:0;
- color:var(--muted);
- font-size:.8125rem;
- line-height:1.45;
- text-align:right;
- overflow-wrap:anywhere;
-}
-.plannerToolbar #validation:empty{display:none}
-
+.visuallyHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .plannerTabs{
  position:sticky;
  top:0;
@@ -405,8 +395,13 @@ footer .creatorBadge strong{color:inherit}
 }
 .plannerPageActions button:hover:enabled{filter:brightness(1.1)}
 .plannerPageActions button:disabled{opacity:.6;cursor:wait}
-#prioritiesBuildStatus{grid-column:1/-1;margin:0;color:var(--muted);font-size:.8125rem}
-#prioritiesBuildStatus:empty{display:none}
+.plannerPageActions .pageBuild{
+ --page-button-fill:#bba3f9;
+ --page-button-edge:#d6c4ff;
+ --page-button-text:#261643;
+ --page-button-shadow:#60449a;
+ grid-column:1/-1;
+}
 .tabHeading{
  scroll-margin-block-start:90px;
 }
@@ -441,7 +436,6 @@ footer .creatorBadge strong{color:inherit}
   gap:16px;
  }
  .plannerToolbarButtons{justify-content:flex-start}
- .plannerToolbar #validation{text-align:left}
 }
 @media(max-width:720px){
  .plannerTabs{
