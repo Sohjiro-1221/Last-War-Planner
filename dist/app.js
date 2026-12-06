@@ -360,11 +360,11 @@ function updateVipControls(){
   const {shards,stars,needed}=CrystalEngine.vipProgress(cfg,key);
   const level=stars<0?'Locked':'Enough for '+stars+'★';
   const target=Object.hasOwn(cfg.vipTargets,key)?needed?' · '+fmt(needed)+' more needed':' · Target covered':'';
-  card.querySelector('.vipShardTarget').innerHTML=vipMark(fmt(shards)+' Shards',key)+' · '+esc(level+target);
   const goldIcon='<img class="packMetaIcon" src="assets/gold.png" alt="Gold" width="18" height="18">';
-  const shardIcon='<img class="packMetaIcon" src="'+survivor.shardIcon+'" alt="" width="18" height="18">';
+  const shardIcon='<img class="packMetaIcon" src="'+survivor.shardIcon+'" width="18" height="18"';
+  card.querySelector('.vipShardTarget').innerHTML=shardIcon+' alt=""> '+fmt(shards)+' Shards · '+esc(level+target);
   for(const [tier,gold,count] of survivor.packs){
-   card.querySelector('[data-vip-level="'+tier+'"] small').innerHTML=goldIcon+' '+fmt(gold)+' · '+shardIcon+' '+fmt(count)+' Shards';
+   card.querySelector('[data-vip-level="'+tier+'"] small').innerHTML=goldIcon+' '+fmt(gold)+' · '+shardIcon+' alt="Shards"> '+fmt(count);
   }
  }
 }
