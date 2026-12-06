@@ -446,7 +446,7 @@ footer .creatorBadge strong{color:inherit}
  background:linear-gradient(180deg,color-mix(in srgb,var(--currency-shade) 32%,#101520),#101520 110px);
 }
 .hotDealTitle{max-width:100%;padding:0;color:var(--accent)}
-.packTargetHeading{display:flex;align-items:center;gap:6px;margin:0;color:var(--accent);font-size:.95rem}
+
 .estimatedAmmo>.check{margin:0}
 .eventPanel .eventBattlePasses{grid-template-columns:repeat(3,minmax(0,1fr))}
 
@@ -471,7 +471,12 @@ footer .creatorBadge strong{color:inherit}
   align-items:start;
   gap:12px 18px;
  }
- .hotDealGoal .packTargetHeading,.hotDealGoal .glitterGoldFallback,.hotDealGoal .goldCoinPacks{grid-column:1/-1}
+ .hotDealGoal .packTargets,.hotDealGoal .glitterGoldFallback,.hotDealGoal .goldCoinPacks{grid-column:1/-1}
+ .hotDealGoal .packTargetGrid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px 18px;
+ }
  .hotDealGoal>.goal .eventPack,.hotDealGoal>.goal>.spendingGoal{margin-block:0}
  .hotDealGoal .goldCoinPacks{
   display:grid;
@@ -480,8 +485,10 @@ footer .creatorBadge strong{color:inherit}
  }
  .hotDealGoal>.glitter>.glitterSpending{grid-row:span 2}
  .hotDealGoal>.glitter>.glitterFallback{grid-column:1/-1}
- .hotDealGoal>.bull>.estimatedAmmo{grid-column:2;grid-row:2 / span 2}
- .hotDealGoal>.total>.tmChoice{
+ .hotDealGoal>.bull>.packTargets{grid-column:1}
+ .hotDealGoal>.bull>.packTargets .packTargetGrid{grid-template-columns:minmax(0,1fr)}
+ .hotDealGoal>.bull>.estimatedAmmo{grid-column:2;grid-row:1}
+ .hotDealGoal>.total .packTargetGrid>.tmChoice{
   margin:0;
   padding:12px;
   border:1px solid #305443;
