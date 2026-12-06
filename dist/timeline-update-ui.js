@@ -9,8 +9,8 @@ let draft,resetTimer;
 
 function syncButton(){
  const start=form.elements.asOf.value,today=update.gameDate();
- open.disabled=button.disabled||!forecast||start>=today;
- open.title=!forecast?'Build a timeline first':start===today?'The timeline already starts today':
+ open.disabled=button.disabled||!forecast||start>today;
+ open.title=!forecast?'Build a timeline first':
   start>today?'The timeline starts after the current game date':'Review completed actions and update your inventory';
 }
 
@@ -26,6 +26,7 @@ function showStep(confirming){
  reviewForm.hidden=!confirming;
  byId('todayChecklistFooter').hidden=confirming;
  byId('todayConfirmationFooter').hidden=!confirming;
+ byId('backToTodayChecklist').hidden=!draft.hasChecklist;
  heading.textContent=confirming?'Confirm Today’s Inventory':'Update to Today';
  dialog.querySelector('.aboutDialogContent').scrollTop=0;
  heading.focus({preventScroll:true});
@@ -35,7 +36,7 @@ const selectedActions=()=>new Set([...list.querySelectorAll('input:checked')].ma
 
 function renderChecklist(settings,today,selected=new Set()){
  const rows=update.reviewRows(settings,forecast.rows,compactRows(true),today);
- draft={settings,today,rows};
+ draft={settings,today,rows,hasChecklist:settings.asOf<today||rows.some(row=>row.actionable)};
  list.innerHTML=rows.map(({row,actionable,automatic},index)=>{
   if(automatic)return '';
   const cost=(row.spent||0)+(row.exchanges||0)*5000;
@@ -52,7 +53,7 @@ function renderChecklist(settings,today,selected=new Set()){
 function refreshDraftDate(){
  const today=update.gameDate();
  if(today===draft.today)return false;
- if(today<=draft.settings.asOf){dialog.close();return true;}
+ if(today<draft.settings.asOf){dialog.close();return true;}
  renderChecklist(draft.settings,today,selectedActions());
  showStep(false);
  byId('todayCheckCount').textContent='The game date changed. Review the updated checklist before continuing.';
@@ -64,7 +65,8 @@ open.addEventListener('click',()=>{
  if(open.disabled)return;
  renderChecklist(config(),update.gameDate());
  dialog.showModal();
- showStep(false);
+ if(draft.hasChecklist)showStep(false);
+ else reviewInventory();
 });
 byId('closeToday').addEventListener('click',()=>dialog.close());
 dialog.addEventListener('close',()=>{draft=null;});
@@ -91,7 +93,7 @@ function numberField(field,labelMarkup,value){
   '"'+max+placeholder+required+'></label>';
 }
 
-byId('reviewTodayInventory').addEventListener('click',()=>{
+function reviewInventory(){
  if(refreshDraftDate())return;
  const selected=selectedActions();
  let summary;
@@ -101,6 +103,7 @@ byId('reviewTodayInventory').addEventListener('click',()=>{
    throw Error('Season '+summary.position.passSeason+' is outside the planner’s season list. Review the current season in Time & Income.');
   }
  }catch(error){
+  showStep(false);
   byId('todayCheckCount').textContent=error.message;
   return;
  }
@@ -129,7 +132,8 @@ byId('reviewTodayInventory').addEventListener('click',()=>{
  reviewNote.textContent=messages.join(' ');
  reviewNote.hidden=!messages.length;
  showStep(true);
-});
+}
+byId('reviewTodayInventory').addEventListener('click',reviewInventory);
 
 reviewForm.addEventListener('submit',event=>{
  event.preventDefault();
