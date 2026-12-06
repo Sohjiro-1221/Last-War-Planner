@@ -1,0 +1,11 @@
+{
+  "name": "Last War Crystal Planner",
+  "short_name": "Crystal Planner",
+  "icons": [
+    {
+      "src": "assets/crystal-app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
