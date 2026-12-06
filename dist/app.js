@@ -310,8 +310,8 @@ function actionText(r,cost){
  if(r.vipShards){
   const survivor=ShopData.vipSurvivors[r.vipSurvivor];
   let upgrade='';
-  if(r.vipUpgradeStars===0)upgrade=' · '+vipMark('Unlock '+survivor.name);
-  else if(r.vipUpgradeStars>0)upgrade=' · '+vipMark('Upgrade to '+r.vipUpgradeStars+(r.vipUpgradeStars===1?' star':' stars'));
+  if(r.vipUpgradeStars===0)upgrade=' · Unlock '+vipMark(survivor.name);
+  else if(r.vipUpgradeStars>0)upgrade=' · Upgrade to '+r.vipUpgradeStars+(r.vipUpgradeStars===1?' star':' stars');
   lines.push('Receive '+vipMark(fmt(r.vipShards)+' '+survivor.name+' Shards',r.vipSurvivor)+upgrade);
  }
  if(r.coinSaveGoal)lines.push(r.balance.coins>=r.coinSaveGoal?'Saving goal reached · '+resourceText(fmt(r.balance.coins)+' Coins')+' in inventory':'Saving goal · '+resourceText(fmt(r.balance.coins)+' Coins')+' saved / '+resourceText(fmt(r.coinSaveGoal)+' Coins')+' target');
