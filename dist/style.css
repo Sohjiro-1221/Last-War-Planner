@@ -123,7 +123,7 @@ fieldset.eventPack{min-width:0;padding:10px 12px;margin:12px 0}fieldset.eventPac
 
 .brandCrystal{width:28px;height:28px;object-fit:contain;vertical-align:middle}.titleCrystal{width:clamp(38px,5vw,60px);height:auto;object-fit:contain;vertical-align:middle;margin-right:12px;filter:drop-shadow(0 3px 10px #b56be355)}
 
-.estimatedAmmo{max-width:200px}.estimatedAmmo legend{white-space:nowrap}.estimatedAmmo input{width:100%}.glitterFallback.inactive{opacity:.45}.goals .glitterFallback .glitterFillers{padding-left:0}.glitterFallback .hint{margin:4px 0 8px}
+.estimatedAmmo{max-width:200px}.estimatedAmmo legend{white-space:nowrap}.estimatedAmmo input[type=number]{width:100%}.glitterFallback.inactive{opacity:.45}.goals .glitterFallback .glitterFillers{padding-left:0}.glitterFallback .hint{margin:4px 0 8px}
 
 .goals .estimatedAmmo{max-width:none;width:100%;box-sizing:border-box}.estimatedAmmo .hint{margin:8px 0 0}.goals .glitterFillers .check>span.fillerBundle{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1}.fillerBundleItems{display:flex;flex-direction:column;gap:5px}.fillerBundleTotal{display:inline-flex;align-items:center;white-space:nowrap;flex-shrink:0}
 
@@ -155,7 +155,7 @@ footer strong{display:inline-block;margin-top:6px;color:#cbb5ff}
 
 .seasonPackGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.seasonResourcePacks{border:1px solid #a891d7;border-radius:12px;padding:16px;margin-bottom:20px}.creatorIdentity{display:flex;align-items:center;gap:12px;text-decoration:none}.creatorIdentity img{border-radius:50%}.supportLinks,.plannerSupport{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.plannerSupport{justify-content:space-between;padding:16px 0;color:var(--muted)}.supportLinks a,.plannerSupport a{color:#c9adff}.seasonResourcePacks[disabled]{opacity:.5}@media(max-width:700px){.seasonPackGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.goldTierPacks[hidden],.freeGoldFallback[hidden]{display:none!important}.customCoinInput{display:flex;align-items:center;gap:6px;margin-top:7px}.customCoinInput input{min-width:0;width:100%;max-width:150px}.goals .glitterFillers .fillerChoice{width:100%}.goals .glitterFillers .fillerItemLine,.goal.glitter .fillerChoice .fillerItemLine:not(:has(.choiceCoinCost)){grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%}.glitterFillers .choiceCoinCost{justify-self:end;margin-left:auto}.glitterFillers .choiceCoinCost .resourceMark{display:inline-flex;align-items:center;white-space:nowrap}.freeGoldFallback small{display:block;margin-top:5px}
+.customCoinInput{display:flex;align-items:center;gap:6px;margin-top:7px}.customCoinInput input{min-width:0;width:100%;max-width:150px}.goals .glitterFillers .fillerChoice{width:100%}.goals .glitterFillers .fillerItemLine,.goal.glitter .fillerChoice .fillerItemLine:not(:has(.choiceCoinCost)){grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%}.glitterFillers .choiceCoinCost{justify-self:end;margin-left:auto}.glitterFillers .choiceCoinCost .resourceMark{display:inline-flex;align-items:center;white-space:nowrap}
 
 .glitterFillers .choiceCoinCost,.glitterFillers .choiceCoinCost .resourceMark{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:30px}.glitterFillers .choiceCoinCost img{margin:0}.glitterFillers .fillerItemLine{grid-template-columns:minmax(0,1fr) 32px!important}
 
@@ -437,10 +437,20 @@ footer .creatorBadge strong{color:inherit}
 
 /* An event page holds one event card, with its fields sharing the available width. */
 .goals.hotDealGoal{display:grid;grid-template-columns:minmax(0,1fr)}
-.hotDealGoal>.goal>.hint:empty{display:none}
+.hotDealGoal>.goal,.eventPassCard{min-width:0;margin:0}
+.eventPassCard{
+ padding:16px;
+ border:1px solid #333c4d;
+ border-top:2px solid var(--accent);
+ border-radius:9px;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--currency-shade) 32%,#101520),#101520 110px);
+}
+.hotDealTitle{max-width:100%;padding:0;color:var(--accent)}
+.packTargetHeading{display:flex;align-items:center;gap:6px;margin:0;color:var(--accent);font-size:.95rem}
+.estimatedAmmo>.check{margin:0}
 .eventPanel .eventBattlePasses{grid-template-columns:repeat(3,minmax(0,1fr))}
-#event-battle-passes-panel>h3{color:var(--accent)}
-.hotDealGoal>.goal>h3>.storeGuideLink,.eventBattlePasses .tierPair>legend{
+
+.hotDealTitle>.storeGuideLink,.eventBattlePasses .tierPair>legend{
  max-width:100%;
  padding:5px 9px;
  border:1px solid color-mix(in srgb,var(--currency-shade) 78%,#454658);
@@ -450,7 +460,7 @@ footer .creatorBadge strong{color:inherit}
  line-height:1.35;
  overflow-wrap:anywhere;
 }
-.hotDealGoal>.goal>h3 .goalIcon{width:24px;height:24px;flex:none}
+.hotDealTitle .goalIcon{width:24px;height:24px;flex:none}
 .eventBattlePasses .tierPair>legend .goalIcon{width:24px;height:24px;margin-right:3px}
 @media(max-width:900px){.eventPanel .eventBattlePasses{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){.eventPanel .eventBattlePasses{grid-template-columns:minmax(0,1fr)}}
@@ -461,15 +471,15 @@ footer .creatorBadge strong{color:inherit}
   align-items:start;
   gap:12px 18px;
  }
- .hotDealGoal>.goal>h3,.hotDealGoal>.goal>.hint,.hotDealGoal>.goal>.freeGoldFallback,.hotDealGoal>.goal>div.goldTierPacks{grid-column:1/-1}
- .hotDealGoal>.goal>h3,.hotDealGoal>.goal .eventPack,.hotDealGoal>.goal>.spendingGoal{margin-block:0}
- .hotDealGoal>.glitter>div.goldTierPacks{
+ .hotDealGoal .packTargetHeading,.hotDealGoal .glitterGoldFallback,.hotDealGoal .goldCoinPacks{grid-column:1/-1}
+ .hotDealGoal>.goal .eventPack,.hotDealGoal>.goal>.spendingGoal{margin-block:0}
+ .hotDealGoal .goldCoinPacks{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:10px;
  }
  .hotDealGoal>.glitter>.glitterSpending{grid-row:span 2}
- .hotDealGoal>.glitter:has(>.glitterBuying.goldTierPacks:not([hidden]))>.glitterFallback{grid-column:1/-1}
+ .hotDealGoal>.glitter>.glitterFallback{grid-column:1/-1}
  .hotDealGoal>.bull>.estimatedAmmo{grid-column:2;grid-row:2 / span 2}
  .hotDealGoal>.total>.tmChoice{
   margin:0;
