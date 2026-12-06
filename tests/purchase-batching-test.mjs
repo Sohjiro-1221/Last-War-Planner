@@ -47,11 +47,35 @@ const sameDayShop = [
  gold('2026-12-02', 1, 5000, 500),
  gold('2026-12-02', 1, 0, 1000),
 ];
-const compact = vm.runInNewContext(
+const compactRows = rows => vm.runInNewContext(
  app.slice(app.indexOf('function compactRows'), app.indexOf('function purchaseClass'))+';compactRows()',
- {forecast: {rows: sameDayShop}, fmt: number => number.toLocaleString('en-US')},
+ {forecast: {rows}, fmt: number => number.toLocaleString('en-US'), CrystalEngine: context.CrystalEngine,
+  config: () => ({vipBought: [1]})},
 );
+const compact = compactRows(sameDayShop);
 assert.equal(compact.length, 1);
 assert.deepEqual(Array.from(compact[0].items), ['1 Mobilization Pack vouchers', '1,000 Gold']);
 assert.equal(compact[0].spent, 15000);
+const sunday = compactRows([
+ {type: 'income', date: '2026-12-06', source: 'Weekly Alliance Celebration', income: 4000, balance: {crystals: 4000}},
+ {type: 'income', date: '2026-12-06', source: 'Factory Production', income: 100, balance: {crystals: 4100}},
+ {type: 'income', date: '2026-12-07', source: 'Weekly Boss Damage', income: 9000, balance: {crystals: 13100}},
+ {type: 'income', date: '2026-12-07', source: 'VS Chests + Daily Attack Chest + Factory Production', income: 9100, balance: {crystals: 22200}},
+]);
+assert.equal(sunday.length, 3);
+assert.equal(sunday[0].title, 'Collect 4,100 Crystals — Weekly Alliance Celebration + Factory Production');
+assert.equal(sunday[0].balance.crystals, 4100);
+assert.equal(sunday[1].source, 'Weekly Boss Damage');
+
+const vipPack = (date, vipSurvivor, vipShards) => ({type: 'vip_pack', date, vipSurvivor, vipShards});
+const upgrades = compactRows([
+ vipPack('2026-12-02', 'taylor', 25),
+ vipPack('2026-12-02', 'shirley', 10),
+ vipPack('2026-12-03', 'taylor', 50),
+ vipPack('2026-12-04', 'taylor', 50),
+ {type: 'vip_goal', date: '2026-12-04', vipSurvivor: 'taylor', status: 'Met'},
+ {type: 'vip_goal', date: '2026-12-07', vipSurvivor: 'shirley', status: 'Shortfall'},
+]);
+assert.deepEqual(Array.from(upgrades.slice(0, 4), row => row.vipUpgradeStars), [1, 0, 2, undefined]);
+assert.deepEqual(Array.from(upgrades.filter(row => row.type === 'vip_goal'), row => row.status), ['Shortfall']);
 console.log('Gold exchange batching respects demand, Crystal balances and monthly stock resets.');

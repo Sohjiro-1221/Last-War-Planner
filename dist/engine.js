@@ -496,6 +496,7 @@ function passOptions(s,p,cfg,early=false){
 }
 
 const survivorStarShards=[10,35,85,185,335,585];
+const vipStars=shards=>survivorStarShards.findLastIndex(required=>shards>=required);
 function vipProgress(cfg,key){
  const survivor=shopData.vipSurvivors[key];
  const purchased=cfg.vipBought||[];
@@ -503,7 +504,7 @@ function vipProgress(cfg,key){
  const target=cfg.vipTargets?.[key];
  return {
   shards,
-  stars:survivorStarShards.findLastIndex(required=>shards>=required),
+  stars:vipStars(shards),
   needed:Math.max(0,(survivorStarShards[target]||0)-shards),
  };
 }
@@ -975,5 +976,5 @@ function plan(cfg,onProgress){
  }
  return {rows,vipProgress:best.vipProgress,priorityMiss:best.priorityMiss,priorityMissDates:best.priorityMissDates,priorityOrder:cfg.priorityOrder,passMisses:best.passMiss,passPurchases:best.passMet,passGold:best.passGold,passScheduleNotes:passes.notes,extraGold:best.extraGold,paidGold:best.paidGold,bonusGold:best.bonusGold,cashPurchases:best.cashLedger,goldAcquisitions:rows.filter(r=>r.type==='acquire_gold').length,optionalGoldUsed:best.optionalGoldUsed,end:balance(best),misses:best.miss+rows.filter(r=>r.type==='warning').length,eventMisses:best.miss-best.passMiss,monthlyPurchasesMissed:best.monthMiss,goals:best.goals,mr:best.mr+best.mobilizationMR,events,stock:best.stock};
 }
-root.CrystalEngine={defaultPriorityOrder,plan,date,iso,names,schedule,weekDate,mobilizationBundle,mobilizationRewards,incomeUnits,incomeBetween,passSchedule,priorityGoals,overlordAvailable,vipProgress};
+root.CrystalEngine={defaultPriorityOrder,plan,date,iso,names,schedule,weekDate,mobilizationBundle,mobilizationRewards,incomeUnits,incomeBetween,passSchedule,priorityGoals,overlordAvailable,vipProgress,vipStars};
 })(typeof self!=='undefined'?self:globalThis);

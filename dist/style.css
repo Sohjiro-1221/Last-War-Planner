@@ -535,6 +535,8 @@ footer .creatorBadge strong{color:inherit}
 :root{--vip-accent:#b6d86c;--vip-text:#e5f5bd;--vip-chip:#424d28;--vip-border:#5e7240}
 .resourceMark.vip{background:var(--vip-chip);color:var(--vip-text)}
 .swatch.vip{background:var(--vip-accent)}
+.swatch.blueprints{background:#df8792}
+.swatch.week{background:linear-gradient(135deg,#c084fc 25%,#60a5fa 25% 50%,#fbbf24 50% 75%,#4ade80 75%)}
 .resourceMark.vip .resourceIcon,.vipSurvivorCard>legend .resourceIcon{border-radius:3px}
 .vipStore{border-top:3px solid var(--vip-accent);background:linear-gradient(145deg,#222b19,#161b26 48%)}
 .vipStore h2,.vipOwnedPacks>legend{color:var(--vip-accent)}

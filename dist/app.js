@@ -215,7 +215,7 @@ function render(){document.getElementById('timelineEmpty').hidden=true;results.h
  document.getElementById('planSummary').innerHTML='<h3>End-of-plan summary</h3><div class="grid four metrics">'+[['Paid Gold Equivalent',fmt(forecast.paidGold||0),'Whole cash purchases and Gold packs; bonus excluded'],['Bonus Gold',fmt(forecast.bonusGold||0),'Added to inventory from Gold packs'],['Acquisition dates',fmt(acquisitions.length),acquisitions.length?'First: '+short(acquisitions[0].date):'No extra Gold needed'],['Gold spent',fmt(goldSpent),'Events and selected passes'],['Ending Gold',fmt(forecast.end.gold),'After all planned actions'],['Passes funded',fmt(forecast.passPurchases||0),'Gold or matching vouchers'],['Pass shortfalls',fmt(forecast.passMisses||0),'Selected passes not funded'],['Gold spent on passes',fmt(forecast.passGold||0),'Excludes voucher redemptions'],['Pass vouchers remaining',fmt((forecast.end.weeklyTakeAll||0)+(forecast.end.advancedPass||0)+(forecast.end.premiumPass||0)+(forecast.end.monthlyPass||0)),'Take All '+fmt(forecast.end.weeklyTakeAll||0)+' · Advanced '+fmt(forecast.end.advancedPass||0)+' · Premium '+fmt(forecast.end.premiumPass||0)+' · Monthly '+fmt(forecast.end.monthlyPass||0)]].map(([label,value,note])=>'<div class="metric"><span>'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></div>').join('')+'</div>';
 }
 function compactRows(){
- const out=[];
+ const out=[],survivorShards=new Map();
  const shopLabels={diamonds:[100,'Diamonds'],gold:[500,'Gold'],silver:[5000,'Silver'],voucher:[1,'Mobilization Pack vouchers'],weeklyTakeAll:[1,'Weekly Take All vouchers'],advancedPass:[1,'Advanced Battle Pass vouchers'],premiumPass:[1,'Premium Battle Pass vouchers']};
  function shopItems(totals){
   return Object.entries(totals).map(([item,quantity])=>{
@@ -229,6 +229,23 @@ function compactRows(){
   const r={...original,items:[],purchaseKinds:original.item?[original.item]:[]};if(r.extraGold)r.items.push('Acquire '+fmt(r.extraGold)+' Gold');
   if(r.item){r.shopTotals={[r.item]:r.quantity};r.items.push(...shopItems(r.shopTotals));}
   const prev=out.at(-1);
+  if(r.type==='income'&&prev?.type==='income'&&r.date===prev.date&&prev.source==='Weekly Alliance Celebration'&&r.source==='Factory Production'){
+   prev.income+=r.income;
+   prev.source+=' + '+r.source;
+   prev.title='Collect '+fmt(prev.income)+' Crystals — '+prev.source;
+   prev.detail=prev.source+' collection.';
+   prev.balance=r.balance;
+   continue;
+  }
+  if(r.type==='vip_pack'&&r.vipShards){
+   const key=r.vipSurvivor;
+   const before=survivorShards.get(key)??CrystalEngine.vipProgress(config(),key).shards;
+   const after=before+r.vipShards;
+   survivorShards.set(key,after);
+   const stars=CrystalEngine.vipStars(after);
+   if(stars>CrystalEngine.vipStars(before))r.vipUpgradeStars=stars;
+  }
+  if(r.type==='vip_goal'&&r.status==='Met'&&survivorShards.has(r.vipSurvivor))continue;
   if(r.type==='shop'&&prev?.type==='shop'&&r.date===prev.date){
    prev.shopTotals??={};
    for(const [item,quantity] of Object.entries(r.shopTotals||{}))prev.shopTotals[item]=(prev.shopTotals[item]||0)+quantity;
@@ -292,7 +309,10 @@ function actionText(r,cost){
 
  if(r.vipShards){
   const survivor=ShopData.vipSurvivors[r.vipSurvivor];
-  lines.push('Receive '+vipMark(fmt(r.vipShards)+' '+survivor.name+' Shards',r.vipSurvivor));
+  let upgrade='';
+  if(r.vipUpgradeStars===0)upgrade=' · '+vipMark('Unlock '+survivor.name);
+  else if(r.vipUpgradeStars>0)upgrade=' · '+vipMark('Upgrade to '+r.vipUpgradeStars+(r.vipUpgradeStars===1?' star':' stars'));
+  lines.push('Receive '+vipMark(fmt(r.vipShards)+' '+survivor.name+' Shards',r.vipSurvivor)+upgrade);
  }
  if(r.coinSaveGoal)lines.push(r.balance.coins>=r.coinSaveGoal?'Saving goal reached · '+resourceText(fmt(r.balance.coins)+' Coins')+' in inventory':'Saving goal · '+resourceText(fmt(r.balance.coins)+' Coins')+' saved / '+resourceText(fmt(r.coinSaveGoal)+' Coins')+' target');
  if(r.coinBuyGoal)lines.push(resourceText(fmt(r.coinsAcquired||0)+' Coins acquired')+' · Target '+fmt(r.coinBuyGoal)+' · saved for later spending');if(r.customCoinGoal&&r.coinsSpent>Math.max((r.mr||0)*300+(r.fillerCoins||0),0))lines.push(resourceText('Spend '+fmt(r.coinsSpent-(r.mr||0)*300-(r.fillerCoins||0))+' Coins on other Market items')+' · Custom spending goal');if(r.customCoinGoal)lines.push(resourceText(fmt(r.coinsSpent||0)+' / '+fmt(r.customCoinGoal)+' Coins spent'));if(r.fillerItem)lines.push(resourceText('Buy '+r.fillerItem+' using '+fmt(r.fillerCoins)+' Coins'));if(r.reward1000Goal&&r.coinsSpent>=1000&&r.mr===3)lines.push(resourceText('1,000-Coin spending goal met — '+fmt(r.coinsSpent)+' Coins spent'));
