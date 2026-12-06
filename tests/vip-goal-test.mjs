@@ -56,6 +56,14 @@ const shirleyFirst=engine.plan({...sameBudget,priorityOrder:['vip_shirley','vip_
 assert.equal(shirleyFirst.rows.find(row=>row.type==='vip_goal'&&row.vipSurvivor==='shirley').status,'Met');
 assert.equal(shirleyFirst.rows.find(row=>row.type==='vip_goal'&&row.vipSurvivor==='taylor').status,'Shortfall');
 
+const coveredTaylor={...sameBudget,vipBought:[1,2],priorityOrder:['vip_taylor','vip_shirley']};
+assert.deepEqual(Array.from(engine.priorityGoals(coveredTaylor).filter(goal=>goal.id.startsWith('vip_')),goal=>goal.id),
+ ['vip_shirley']);
+const coveredPlan=engine.plan(coveredTaylor);
+assert(!coveredPlan.priorityOrder.includes('vip_taylor'));
+assert(!coveredPlan.rows.some(row=>row.vipSurvivor==='taylor'));
+assert(engine.priorityGoals({...coveredTaylor,vipTargets:{taylor:2}}).some(goal=>goal.id==='vip_taylor'));
+
 const withPass={...base,gold:500,weeks:16,pass_coin:true,vipTargets:{taylor:0}};
 const vipFirst=engine.plan({...withPass,priorityOrder:['vip_taylor','pass_coin']});
 assert.equal(vipGoal(vipFirst).status,'Met');

@@ -64,7 +64,7 @@ function priorityGoals(cfg){
  const resourceSeason=Number(cfg.weaponSeason??cfg.passSeason??5),resource=shopData.seasons[resourceSeason];if(resource&&[1,2,3,4].some(t=>cfg['seasonPack'+t]))result.push({id:'seasonPacks',label:resource.pack+' — Tiers 1–'+Math.max(...[1,2,3,4].filter(t=>cfg['seasonPack'+t]))});
  for(const [key,survivor] of Object.entries(shopData.vipSurvivors)){
   const stars=cfg.vipTargets?.[key];
-  if(stars!=null)result.push({id:"vip_"+key,label:survivor.name+" — "+(stars===0?"Unlock":stars+" ★")});
+  if(stars!=null&&vipProgress(cfg,key).needed>0)result.push({id:"vip_"+key,label:survivor.name+" — "+(stars===0?"Unlock":stars+" ★")});
  }
  for(const goal of result){if(/^(bountyII|bountyIII|bountyGold|glitterSix|glitterIII|glitterPack_)/.test(goal.id))goal.label=goal.label.replace(/ — (\d+)(?: per event)?$/, ' - $1 Packs');}
  return result.sort((a,b)=>{const rank=id=>{const n=defaultPriorityOrder.indexOf(id);return n<0?defaultPriorityOrder.length:n;};return rank(a.id)-rank(b.id);});
