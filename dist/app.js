@@ -35,6 +35,9 @@ function connectTabs(id){
 }
 const selectPlannerTab=connectTabs('planner-tabs'),selectGoalTab=connectTabs('goal-tabs');
 document.getElementById('startPlannerSetup').addEventListener('click',()=>selectPlannerTab('planner-time-panel',true));
+const aboutDialog=document.getElementById('aboutDialog');
+document.getElementById('openAbout').addEventListener('click',()=>aboutDialog.showModal());
+document.getElementById('closeAbout').addEventListener('click',()=>aboutDialog.close());
 
 let forecast=null,worker=null,buildRevision=0;
 const timelineStorageKey='last-war-planner.timeline.v1';
@@ -112,6 +115,8 @@ function check(){
   const panel=invalid.closest('.plannerPanel'),goal=invalid.closest('.goalPanel');
   if(panel)selectPlannerTab(panel.id);
   if(goal)selectGoalTab(goal.id);
+  validation.textContent='Check the highlighted setting before building the timeline.';
+  validation.classList.add('error');
   invalid.reportValidity();
   return false;
  }
@@ -136,7 +141,6 @@ function build(){if(!check())return;const revision=++buildRevision,settings=conf
   button.textContent='Build my timeline';
   validation.classList.add('error');
   validation.textContent='Could not build the plan: '+e;
-  selectPlannerTab('planner-build-panel');
  };
  if(location.protocol==='file:'){setTimeout(()=>{try{if(revision===buildRevision)finish(CrystalEngine.plan(settings));}catch(e){fail(e.message);}},30);return;}
  const buildWorker=new Worker('worker.js');
@@ -270,9 +274,7 @@ document.getElementById('timeline').addEventListener('click',e=>toggleRowNote(e.
 document.getElementById('timeline').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const row=e.target.closest('.actionRow');if(!row)return;e.preventDefault();toggleRowNote(row);});
 form.addEventListener('input',changed);form.addEventListener('change',changed);form.addEventListener('submit',e=>{
  e.preventDefault();
- if(button.disabled)return;
- selectPlannerTab('planner-build-panel');
- build();
+ if(!button.disabled)build();
 });
 
 document.getElementById('fullStock').addEventListener('click',()=>{form.elements.shopSilver.value=50;form.elements.shopGold.value=24;form.elements.shopVouchers.value=20;form.elements.shopWeeklyTakeAll.value=2;form.elements.shopAdvancedPass.value=4;form.elements.shopPremiumPass.value=2;form.elements.shopDiamonds.value=80;changed();});

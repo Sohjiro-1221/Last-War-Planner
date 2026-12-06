@@ -102,7 +102,7 @@ input[type=radio]{width:18px;height:18px;min-height:18px;flex:0 0 18px;padding:0
 
 .timelineIncomeSplit{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}.timelineIncomeSplit .incomePanel{width:auto;min-width:0;margin:0 0 24px;padding:24px;border:1px solid var(--line);border-radius:12px}.timelineIncomeSplit .timelineSelectors{grid-template-columns:repeat(2,minmax(0,1fr))}.timelineIncomeSplit .timelineSelectors #phaseWeekControl{grid-column:1}.timelineIncomeSplit .timelineSelectors #offseasonControls{grid-column:2}.factoryIcon{object-fit:contain;vertical-align:middle;margin-right:8px}.goalsSubheading{margin:18px 0 10px;color:#c7cfe0;font-size:1rem}.mallStore .weeklyPassRow{grid-template-columns:minmax(0,1fr) 112px}.mallStore .passChoice>span{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:8px;align-items:center}.mallStore .passRewardIcon{float:none;margin:0;grid-row:1 / span 2}.mallStore .passChoice>span>small{grid-column:2}.mallStore .weeklyDays input{min-width:0}.swatch.crystal{background:#b88be3}.swatch.bounty{background:#ffd1dc}.swatch.ammo{background:#c6fbff}.swatch.season{background:#e6d3ff}#chart{margin-bottom:16px}@media(max-width:900px){.timelineIncomeSplit{grid-template-columns:1fr}}@media(max-width:700px){.planTable tr.seasonStart>td,.planTable tr.seasonStart>th{border:0!important}.planTable tr.seasonStart{border-top:1px solid #9b81d6;border-bottom:1px solid #9b81d6}.mobileBalances .balanceLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.planTable .mobileBalances{gap:8px}.mobileBalances>div{display:flex;align-items:center;gap:5px}.mobileBalances dd{margin:0;font-size:.85rem}.timelineIncomeSplit .incomePanel{padding:16px}.mallWeeklyGrid{grid-template-columns:1fr}}
 
-.plannerPanel>header{display:block;width:100%}.plannerPanel>header h1{font-size:clamp(2.3rem,5vw,4.4rem);max-width:none}.heroTagline{font-size:1.25rem;color:#c1b3e6;margin:12px 0}.incomePanel{position:relative;overflow:hidden}.factoryAccent{position:absolute;right:12px;top:8px;width:140px;height:140px;object-fit:contain;opacity:.26;pointer-events:none}.incomePanel>.incomeHeading,.incomePanel>.incomeInputs,.incomePanel>.incomeBreakdown,.incomePanel>.incomeGrandTotal{position:relative}.timelineIncomeSplit .timelineSelectors #phaseWeekControl{grid-column:2}.goals .check:has(input:disabled){opacity:.45}.goals label small{display:block}.goals .resourceMark{line-height:1.4}.statusCheck{margin-top:18px}
+.heroTagline{font-size:1.25rem;color:#c1b3e6;margin:12px 0}.incomePanel{position:relative;overflow:hidden}.factoryAccent{position:absolute;right:12px;top:8px;width:140px;height:140px;object-fit:contain;opacity:.26;pointer-events:none}.incomePanel>.incomeHeading,.incomePanel>.incomeInputs,.incomePanel>.incomeBreakdown,.incomePanel>.incomeGrandTotal{position:relative}.timelineIncomeSplit .timelineSelectors #phaseWeekControl{grid-column:2}.goals .check:not(.customCoinChoice):has(input:disabled),.goals .customCoinChoice:has(input[type=radio]:disabled){opacity:.45}.goals label small{display:block}.goals .resourceMark{line-height:1.4}.statusCheck{margin-top:18px}
 
 .check input[type=radio]{width:16px;height:16px;min-width:16px;flex:0 0 16px;padding:0;margin:3px 0 0;accent-color:#90d3ad}
 
@@ -158,9 +158,12 @@ fieldset.eventPack{min-width:0;padding:10px 12px;margin:12px 0}fieldset.eventPac
 
 .glitterBuying .customCoinChoice{border:1px solid #405466;border-radius:8px;padding:12px;margin:6px 0;display:flex;align-items:center}.glitterBuying .customCoinChoice>span{flex:1}.glitterBuying .customCoinInput{margin:0}
 
-.glitterBuying .customCoinChoice{background:#162c3c;border-color:#325c75}.glitterBuying .customCoinChoice:has(input:checked){background:#21445a;border-color:#6eb8df}.priorityName{display:flex;align-items:center;gap:6px}.priorityIcon{flex:none;object-fit:contain}.topDonate{margin-left:auto;margin-right:18px;color:#d9c3ff;font-size:.85rem}.seasonResourcePacks{border:1px solid #534267;border-top:3px solid #bba0de;background:linear-gradient(180deg,#30253e,#171822 170px);padding:12px;border-radius:9px}.seasonResourcePacks>legend{color:#e6d3ff;background:#2a2235;border:1px solid #635077;border-radius:6px;padding:5px 10px}.seasonPackGrid>.check{border:1px solid #524264;border-top:2px solid #bba0de;border-radius:8px;background:linear-gradient(180deg,#34283f,#1e1b29 130px);padding:12px}.inventoryColumns .shopInventory{display:flex;flex-direction:column;gap:0}.shopColumnHeaders,.shopItemRow{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px;gap:12px;align-items:center}.shopColumnHeaders{font-size:.75rem;color:var(--muted);padding:0 0 8px;text-align:center}.shopColumnHeaders>span:first-child{text-align:left}.shopItemRow{padding:9px 0;border-top:1px solid var(--line)}.shopItemName>span{display:flex;gap:6px;align-items:center;line-height:1.3}.shopItemName small{display:block;font-size:.72rem;color:var(--muted);margin-top:4px}.shopItemRow input{width:100%;min-width:0}.shopItemName .inventoryIcon{flex:none}.shopItemName .resourceMark{font-size:.82rem}@media(max-width:420px){.shopColumnHeaders,.shopItemRow{grid-template-columns:minmax(0,1fr) 64px 64px;gap:6px}.topDonate{font-size:.72rem;margin-right:8px}}
+.priorityName{display:flex;align-items:center;gap:6px}.priorityIcon{flex:none;object-fit:contain}.topDonate{margin-left:auto;margin-right:18px;color:#d9c3ff;font-size:.85rem}.seasonResourcePacks{border:1px solid #534267;border-top:3px solid #bba0de;background:linear-gradient(180deg,#30253e,#171822 170px);padding:12px;border-radius:9px}.seasonResourcePacks>legend{color:#e6d3ff;background:#2a2235;border:1px solid #635077;border-radius:6px;padding:5px 10px}.seasonPackGrid>.check{border:1px solid #524264;border-top:2px solid #bba0de;border-radius:8px;background:linear-gradient(180deg,#34283f,#1e1b29 130px);padding:12px}.inventoryColumns .shopInventory{display:flex;flex-direction:column;gap:0}.shopColumnHeaders,.shopItemRow{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px;gap:12px;align-items:center}.shopColumnHeaders{font-size:.75rem;color:var(--muted);padding:0 0 8px;text-align:center}.shopColumnHeaders>span:first-child{text-align:left}.shopItemRow{padding:9px 0;border-top:1px solid var(--line)}.shopItemName>span{display:flex;gap:6px;align-items:center;line-height:1.3}.shopItemName small{display:block;font-size:.72rem;color:var(--muted);margin-top:4px}.shopItemRow input{width:100%;min-width:0}.shopItemName .inventoryIcon{flex:none}.shopItemName .resourceMark{font-size:.82rem}@media(max-width:420px){.shopColumnHeaders,.shopItemRow{grid-template-columns:minmax(0,1fr) 64px 64px;gap:6px}.topDonate{font-size:.72rem;margin-right:8px}}
 
-.goals .glitterBuying .customCoinChoice{background:#121c29;border-color:#36495a}.goals .glitterBuying .customCoinChoice:has(input:checked){background:#192c3c;border-color:#79b9d5}
+.goals .glitterBuying .customCoinChoice{background:#192634;border-color:#49677d;cursor:pointer}
+.goals .glitterBuying .customCoinChoice:hover{background:#213346;border-color:#6d9ab7}
+.goals .glitterBuying .customCoinChoice:has(input[type=radio]:checked){background:#21445a;border-color:#79b9d5}
+.glitterBuying .customCoinInput input:disabled{color:#bac7d9;opacity:1;pointer-events:none}
 
 .seasonStore{--season-accent:#bba0de;--season-text:color-mix(in srgb,var(--season-accent) 55%,white);border-top:3px solid var(--season-accent)}.seasonStore .sectionHead h2,.seasonStore legend,.seasonStore .heroPassSection .tierPair legend{color:var(--season-text)}.seasonStore .heroPassSection,.seasonStore .seasonResourcePacks{border-color:color-mix(in srgb,var(--season-accent) 55%,#303344);border-top-color:var(--season-accent);background:linear-gradient(180deg,color-mix(in srgb,var(--season-accent) 18%,#171822),#171822 170px)}.seasonStore .heroPassSection>legend,.seasonStore .seasonResourcePacks>legend{color:var(--season-text);border-color:color-mix(in srgb,var(--season-accent) 55%,#303344);background:color-mix(in srgb,var(--season-accent) 20%,#171822)}.seasonStore .heroPassSection .tierPair,.seasonStore .seasonPackGrid>.check,.seasonStore .heroPassSection>#weaponChoices{border-color:color-mix(in srgb,var(--season-accent) 50%,#303344);border-top-color:var(--season-accent);background:linear-gradient(180deg,color-mix(in srgb,var(--season-accent) 15%,#171822),#171822 130px)}.seasonStore .check small{color:color-mix(in srgb,var(--season-accent) 25%,#d0cfdb)}
 
@@ -247,58 +250,73 @@ footer .creatorBadge strong{color:inherit}
 .storeGuideLink{display:inline-flex;align-items:center;gap:6px;color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 .storeGuideLink:hover,.storeGuideLink:focus-visible{color:#f0e7ff}
 
-/* Keep the planner destinations visible while each step shows its own fields. */
+/* Keep the title and build controls available from every planner section. */
+.plannerHeader{
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(320px,478px);
+ align-items:center;
+ gap:24px 32px;
+ margin:0 0 24px;
+}
+.plannerIntro{min-width:0}
+.plannerIntro h1{font-size:clamp(2rem,4vw,3.5rem)}
+.plannerToolbar{display:grid;min-width:0;gap:8px}
+.plannerToolbarButtons{
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:flex-end;
+ gap:8px;
+}
+.plannerToolbarButtons button{min-height:44px;padding:10px 12px}
+.plannerToolbar :is(#validation,#settingsTransferStatus){
+ margin:0;
+ color:var(--muted);
+ font-size:.8125rem;
+ line-height:1.45;
+ text-align:right;
+ overflow-wrap:anywhere;
+}
+.plannerToolbar :is(#validation,#settingsTransferStatus):empty{display:none}
+
 .plannerTabs{
  position:sticky;
- top:8px;
+ top:0;
  z-index:5;
  margin-bottom:24px;
+ background:#0d1018;
 }
 .plannerTabList,.goalTabList{
- display:grid;
- gap:5px;
+ display:flex;
+ flex-wrap:wrap;
+ gap:0 clamp(4px,1.4vw,20px);
  min-width:0;
- padding:5px;
- border:1px solid var(--line);
- border-radius:12px;
- background:#121722;
+ border-bottom:1px solid var(--line);
 }
-.plannerTabList{
- grid-template-columns:repeat(5,minmax(0,1fr));
- box-shadow:0 5px 18px #0003;
-}
-.goalTabList{
- grid-template-columns:repeat(4,minmax(0,1fr));
- margin-bottom:16px;
-}
+.goalTabList{margin-bottom:16px}
 .plannerTabList button[role=tab],.goalTabList button[role=tab]{
  min-width:0;
  min-height:44px;
- padding:8px 6px;
- border:1px solid transparent;
- border-radius:8px;
+ margin-bottom:-1px;
+ padding:8px 12px;
+ border:0;
+ border-bottom:2px solid transparent;
+ border-radius:0;
  background:transparent;
- color:#bdc4d8;
+ color:#b6bed1;
  font-size:.875rem;
  font-weight:600;
  line-height:1.25;
  overflow-wrap:anywhere;
 }
 .plannerTabList button[role=tab]:hover,.goalTabList button[role=tab]:hover{
- background:#202638;
- color:#f3edff;
+ color:#f4efff;
+ background:#ffffff07;
 }
-.plannerTabList button[role=tab][aria-selected=true]{
- border-color:#76649e;
- background:#302646;
- color:#f3eaff;
- box-shadow:inset 0 -2px #b6a1ff;
+.plannerTabList button[role=tab][aria-selected=true],.goalTabList button[role=tab][aria-selected=true]{
+ color:#eee5ff;
+ border-bottom-color:var(--purple);
 }
-.goalTabList button[role=tab][aria-selected=true]{
- border-color:#5c5278;
- background:#282238;
- color:#f3eaff;
-}
+.plannerTabList button[role=tab]:focus-visible,.goalTabList button[role=tab]:focus-visible{outline-offset:-4px}
 .plannerPanel,.goalPanel{
  min-width:0;
 }
@@ -330,29 +348,70 @@ footer .creatorBadge strong{color:inherit}
 .timelineEmpty button{
  margin-top:16px;
 }
+@media(max-width:1000px){
+ .plannerHeader{
+  grid-template-columns:minmax(0,1fr);
+  gap:16px;
+ }
+ .plannerToolbarButtons{justify-content:flex-start}
+ .plannerToolbar :is(#validation,#settingsTransferStatus){text-align:left}
+}
 @media(max-width:720px){
  .plannerTabs{
   position:static;
   margin-bottom:20px;
  }
- .tabHeading{
-  scroll-margin-block-start:16px;
- }
+ .tabHeading{scroll-margin-block-start:16px}
 }
 @media(max-width:540px){
- .plannerTabList{
-  grid-template-columns:repeat(6,minmax(0,1fr));
+ .plannerToolbarButtons{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
  }
- .plannerTabList button[role=tab]{
-  grid-column:span 2;
- }
- .plannerTabList button[role=tab]:nth-child(n+4){
-  grid-column:span 3;
- }
- .goalTabList button[role=tab]{
+ .plannerToolbarButtons .primary{grid-column:1/-1}
+ .plannerToolbarButtons button{padding-inline:6px}
+ .plannerTabList,.goalTabList{display:grid;gap:4px 6px}
+ .plannerTabList{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .plannerTabList button[role=tab]{grid-column:span 2}
+ .plannerTabList button[role=tab]:nth-child(n+4){grid-column:span 3}
+ .goalTabList{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .plannerTabList button[role=tab],.goalTabList button[role=tab]{
+  padding-inline:4px;
   font-size:.8125rem;
  }
 }
+
+.aboutDialog{
+ width:min(760px,calc(100% - 32px));
+ max-width:none;
+ max-height:calc(100vh - 32px);
+ max-height:calc(100dvh - 32px);
+ padding:0;
+ border:1px solid #484052;
+ border-radius:14px;
+ background:#151a25;
+ color:#e9eaf4;
+ box-shadow:0 24px 70px #0008;
+}
+.aboutDialog[open]{display:flex;flex-direction:column}
+.aboutDialog::backdrop{background:#090b10b8}
+.aboutDialogHeading{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:16px clamp(14px,3vw,24px);
+ border-bottom:1px solid var(--line);
+}
+.aboutDialogHeading h2{margin:0}
+.aboutDialogContent{
+ overflow:auto;
+ overscroll-behavior:contain;
+ padding:clamp(14px,3vw,24px);
+}
+.aboutDialogContent .rules{margin:0 0 16px}
+.aboutDialogContent .aboutSupport{margin:0}
+#exportDebug:disabled{opacity:.45;cursor:not-allowed}
 
 .aboutSupport .creatorBadge{width:fit-content;max-width:100%;margin-left:0}
 @media(max-width:540px){.aboutSupport .creatorBadge{width:100%;gap:8px;padding-inline:8px}.aboutSupport .creatorBadgeDonate{padding-left:8px}}
