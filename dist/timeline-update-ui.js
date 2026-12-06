@@ -8,9 +8,10 @@ const heading=byId('todayDialogTitle'),reviewNote=byId('todayReviewNote');
 let draft,resetTimer;
 
 function syncButton(){
- const future=form.elements.asOf.value>update.gameDate();
- open.disabled=button.disabled||!forecast||future;
- open.title=future?'The timeline starts after the current 02:00 UTC game day':!forecast?'Build a timeline first':'Review completed actions and update your inventory';
+ const start=form.elements.asOf.value,today=update.gameDate();
+ open.disabled=button.disabled||!forecast||start>=today;
+ open.title=!forecast?'Build a timeline first':start===today?'The timeline already starts today':
+  start>today?'The timeline starts after the current game date':'Review completed actions and update your inventory';
 }
 
 function updateCheckCount(){
@@ -51,7 +52,7 @@ function renderChecklist(settings,today,selected=new Set()){
 function refreshDraftDate(){
  const today=update.gameDate();
  if(today===draft.today)return false;
- if(today<draft.settings.asOf){dialog.close();return true;}
+ if(today<=draft.settings.asOf){dialog.close();return true;}
  renderChecklist(draft.settings,today,selectedActions());
  showStep(false);
  byId('todayCheckCount').textContent='The game date changed. Review the updated checklist before continuing.';
