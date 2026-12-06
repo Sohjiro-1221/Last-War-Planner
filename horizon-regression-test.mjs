@@ -99,4 +99,65 @@ const firstPass = boundary.rows.find(row => row.passId === 'exp');
 assert.equal(firstPass?.date, '2027-01-31');
 assert.equal(firstBounty?.status, 'Shortfall', 'Exactly eight weeks later is still protected');
 assert.equal(firstPass.status, 'Met');
-console.log('Eight-week trade-offs follow priority order. Later deadlines cannot undo earlier spending.');
+// Two Mobilizations straddle a stock reset. Several cheaper, recurring
+// decisions must not crowd out the second event when it enters their window.
+const monthBoundary = planner.plan({
+  asOf: '2026-12-05',
+  phase: 'season',
+  seasonCurrentWeek: 1,
+  timelineSeason: 6,
+  passSeason: 6,
+  weeks: 9,
+  finished: 'no',
+  boundedForecast: true,
+  earlyPurchases: true,
+  sixDayIncome: true,
+  dailyAmmo: true,
+  flexiblePasses: true,
+  amethyst: 22000,
+  silver: 30000,
+  gold: 13000,
+  vouchers: 0,
+  ammo: 120,
+  coins: 40,
+  shopGold: 0,
+  shopSilver: 50,
+  shopVouchers: 20,
+  shopAdvancedPass: 4,
+  shopPremiumPass: 2,
+  shopTargets: { g: 24, v: 20 },
+  capGold: 24,
+  capSilver: 50,
+  capVoucher: 20,
+  factory: 8232,
+  weeklyBoss: 13000,
+  weekly: 75232,
+  goldMode: 'free',
+  glitterSaveGoal: 4000,
+  glitterII: 6,
+  bountyII: 6,
+  bullseyeValue: 135,
+  tmMode: 'gold',
+  tmPacks: 40,
+  pass_core: true,
+  weeklyDays_core: '',
+  pass_dronePremium: true,
+  priorityOrder: ['shopMonthly', 'tm', 'bull', 'glitterSix', 'bountyII', 'pass_core', 'pass_dronePremium', 'glitterSave'],
+});
+const mobilizations = monthBoundary.rows.filter(row => row.type === 'event' && row.event === 'Total Mobilization');
+assert.equal(mobilizations.length, 2);
+for (const row of mobilizations) {
+  assert.equal(row.status, 'Met', 'Fund Total Mobilization on ' + row.date);
+  assert.equal(row.vouchers, 20);
+  assert.equal(row.gold, 10000);
+}
+assert.equal(monthBoundary.monthlyPurchasesMissed, 0);
+assert.equal(monthBoundary.paidGold, 0);
+assert.equal(monthBoundary.optionalGoldUsed, 0, 'Save stored Gold for the higher priority');
+const drones = monthBoundary.rows.filter(row => row.passId === 'dronePremium');
+assert.equal(drones.length, 2);
+assert(drones.every(row => row.status === 'Met' && row.passVoucherCount === 1));
+assert(monthBoundary.rows.every(row =>
+  ['crystals', 'gold', 'silver', 'vouchers', 'coins', 'ammo'].every(key => row.balance[key] >= 0)
+));
+console.log('Eight-week priorities, month rollover and Gold reservations passed.');
