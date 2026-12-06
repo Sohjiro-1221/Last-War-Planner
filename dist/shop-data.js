@@ -487,3 +487,13 @@ ShopData.weaponHeroes={1:{Tank:"Kimberly",Air:"DVA",Missile:"Tesla"},2:{Tank:"Mu
 
 ShopData.seasons={1:{name:"Crimson Plague",pack:"Mutant Crystal Pack",icon:"mutantCrystals",color:"#c084fc"},2:{name:"Polar Storm",pack:"Coal Pack",icon:"coal",color:"#60a5fa"},3:{name:"Golden Kingdom",pack:"Mithril Pack",icon:"mithril",color:"#fbbf24"},4:{name:"Evernight Isle",pack:"Stone Pack",icon:"stone",color:"#818cf8"},5:{name:"Wild West",pack:"Coffee Beans Pack",icon:"coffeeBean",color:"#92400e"},6:{name:"Lost Rainforest",pack:"Rainforest Mushroom Pack",icon:"rainforestMushroom",color:"#4ade80"},7:{name:"Return to the Golden Realm",pack:"Mithril Pack",icon:"mithril",color:"#fbbf24"}};
 ShopData.paidGoldPacks=[500,1000,2000,2500,5000,10000,50000,100000].map(gold=>({gold,bonus:gold/20}));
+
+// HQ Survivor Pack Costs. Each VIP Exclusive Pack is a one-time purchase.
+ShopData.vipSurvivors={
+ taylor:{name:'Adventurer Taylor',packs:[
+  [1,500,10],[2,1000,25],[3,2000,50],[4,2000,50],[5,5000,110],[6,5000,110],[7,10000,230],
+ ]},
+ shirley:{name:'Agent Shirley',packs:[
+  [8,1000,10],[9,2000,25],[10,5000,60],[11,10000,120],[12,10000,120],[13,10000,120],[14,10000,130],
+ ]},
+};

@@ -531,3 +531,14 @@ footer .creatorBadge strong{color:inherit}
 
 .aboutSupport .creatorBadge{width:fit-content;max-width:100%;margin-left:0}
 @media(max-width:540px){.aboutSupport .creatorBadge{width:100%;gap:8px;padding-inline:8px}.aboutSupport .creatorBadgeDonate{padding-left:8px}}
+
+.vipStore{border-top:3px solid #e8a56b}
+.vipInputs,.vipPackList{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));margin-top:14px}
+.vipOwnedPacks .check{margin:0;padding:9px;border:1px solid #483b30;border-radius:7px;background:#211d1d}
+.vipOwnedPacks .check small{display:block;margin-top:3px;color:var(--muted)}
+
+@media(max-width:540px){
+ #goal-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #goal-tabs button[role=tab]{grid-column:span 2}
+ #goal-tabs button[role=tab]:nth-child(n+4){grid-column:span 3}
+}

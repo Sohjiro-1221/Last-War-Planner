@@ -486,6 +486,52 @@ function passOptions(s,p,cfg,early=false){
  if(early)out.push(s);else{const t=copy(s);t.miss++;if(p.kind!=='bountyGold')t.passMiss++;recordPriority(t,cfg,p.priorityKey||'pass_'+p.id,false);log(t,{date:iso(t.day),type:p.kind==='bountyGold'?'event':'pass',event:p.kind==='bountyGold'?'Bounty Hunter':undefined,title:'Unfunded — '+p.name,detail:resourceTier>1&&(s.resourceProgress?.[resourceKey]||0)<resourceTier-1?'Earlier tiers must be purchased first.':p.expired?'The daily purchase opportunity has passed.':'Needs '+p.gold.toLocaleString('en-US')+' Gold'+(meta?' or '+voucherCount+' '+meta.label:'')+'. Whole cash purchases and bonus Gold packs must fit the selected budgets.',status:'Shortfall',passId:p.id});out.push(t);}return out;
 }
 
+const survivorStarShards=[0,10,35,85,185,335,585];
+function vipShardGap(cfg){
+ const current=cfg.vipCurrentStar+1,target=cfg.vipTargetStar+1;
+ const applied=survivorStarShards[current];
+ const tierShards=current>0&&current<6?(survivorStarShards[current+1]-applied)*cfg.vipCurrentTier/5:0;
+ return Math.max(0,survivorStarShards[target]-applied-tierShards-cfg.vipShards);
+}
+
+function planVipGoal(best,cfg){
+ const survivor=shopData.vipSurvivors[cfg.vipSurvivor];
+ const need=survivor?vipShardGap(cfg):0;
+ if(!need)return best;
+ const available=survivor.packs.filter(([level])=>level<=cfg.vipLevel&&!cfg.vipBought?.includes(level));
+ const choices=[{packs:[],gold:0,shards:0}];
+ for(const pack of available){
+  const [,gold,shards]=pack;
+  choices.push(...choices.map(choice=>({packs:[...choice.packs,pack],gold:choice.gold+gold,shards:choice.shards+shards})));
+ }
+ choices.sort((a,b)=>Math.min(b.shards,need)-Math.min(a.shards,need)||a.gold-b.gold||a.shards-b.shards||a.packs.length-b.packs.length);
+ const funds=best.g+500*Math.min(best.stock.g,Math.floor(best.c/35000));
+ for(const choice of choices){
+  if(!cfg.allowExtraGold&&choice.gold>funds)continue;
+  let state=copy(best);
+  for(const [level,gold,shards] of choice.packs){
+   const name='VIP '+level+' Exclusive Pack for '+survivor.name;
+   const shopGold=Math.min(Math.max(0,Math.ceil((gold-state.g)/500)),state.stock.g,Math.floor(state.c/35000));
+   buy(state,'gold',shopGold,'Gold for '+name+'.');
+   state=fundGold(state,[{name,cost:gold}],cfg);
+   if(!state)break;
+   const stamp=iso(state.day);
+   const paidWithGold=state.paymentPlan[0].method==='gold';
+   log(state,{date:stamp,type:'vip_pack',title:'Buy '+name,status:'Met',gold:paidWithGold?gold:0,
+    paymentPlan:state.paymentPlan,availableFrom:cfg.asOf,vipLevel:level,vipShards:shards,detail:'Adds '+shards+' '+survivor.name+' Shards.'});
+  }
+  if(!state)continue;
+  const remaining=Math.max(0,need-choice.shards);
+  const target=cfg.vipTargetStar===0?'Unlock':cfg.vipTargetStar+'★';
+  if(remaining)state.miss++;
+  else state.goals++;
+  log(state,{date:iso(state.day),type:'vip_goal',title:survivor.name+' · '+target+(remaining?' shard shortfall':' Shards ready'),
+   status:remaining?'Shortfall':'Met',detail:remaining?remaining+' more Shards needed. Check your unpurchased VIP tiers and available Gold.':'The scheduled packs cover the shard requirement. Complete the upgrades with Survivor Tokens.'});
+  return state;
+ }
+ return best;
+}
+
 function repairUnusedResources(rows,best,cfg,events,passes){
  const resources={crystals:'c',silver:'s',gold:'g',vouchers:'v',ammo:'a',coins:'k',weeklyTakeAll:'pw',advancedPass:'pa',premiumPass:'pp',monthlyPass:'pm',diamonds:'diamonds'};
  const stockFields={s:'shopSilver',g:'shopGold',v:'shopVouchers',pw:'shopWeeklyTakeAll',pa:'shopAdvancedPass',pp:'shopPremiumPass',d:'shopDiamonds'};
@@ -596,7 +642,7 @@ function advancePurchases(input,cfg){
    if(!r.advanceMonthly)continue;
    const entry=Object.values(monthlyItems).find(m=>m.item===r.item);if(!entry)continue;
    const key={s:'silver',g:'gold',v:'vouchers',pw:'weeklyTakeAll',pa:'advancedPass',pp:'premiumPass',diamonds:'diamonds'}[entry.state];delta={crystals:-r.quantity*entry.cost,[key]:r.quantity*entry.amount};earliest=r.date.slice(0,7)+'-01';
-  }else if(r.type==='pass'&&r.status==='Met'){
+  }else if(['pass','vip_pack'].includes(r.type)&&r.status==='Met'){
    if(r.paymentPlan?.some(p=>p.method==='cash'))continue;delta={gold:-(r.gold||0)};
    if(r.passVoucher){const key=/Advanced/i.test(r.passVoucher)?'advancedPass':/Premium/i.test(r.passVoucher)?'premiumPass':/Monthly/i.test(r.passVoucher)?'monthlyPass':'weeklyTakeAll';delta[key]=-(r.passVoucherCount||1);}earliest=r.availableFrom||r.date;
   }else if(r.type==='event_purchase')earliest=r.start||r.date;
@@ -821,11 +867,23 @@ function plan(cfg,onProgress){
   }
   if(month(day+DAY)!==month(day))states=prune(states.flatMap(s=>monthClose(s,cfg)),day,{monthClosed:true});
  }
- states.sort(compare);const best=states[0],rows=[];for(let p=best.log;p;p=p.prev)rows.push(p.row);rows.reverse();
- if(cfg.goldMode==='gold'){const spread=spreadGoldPurchases(rows,cfg);rows.splice(0,rows.length,...spread);}
+ states.sort(compare);let best=states[0];const rows=[];for(let p=best.log;p;p=p.prev)rows.push(p.row);rows.reverse();
  if(cfg.shopTargets&&!cfg.allowExtraGold)repairUnusedResources(rows,best,cfg,events,passes);
+ const existingLog=best.log;
+ best=planVipGoal(best,cfg);
+ const vipRows=[];
+ for(let p=best.log;p&&p!==existingLog;p=p.prev)vipRows.push(p.row);
+ rows.push(...vipRows.reverse());
+ if(cfg.goldMode==='gold'){const spread=spreadGoldPurchases(rows,cfg);rows.splice(0,rows.length,...spread);}
  if(cfg.earlyPurchases){const advanced=advancePurchases(rows,cfg);rows.splice(0,rows.length,...advanced);}
+ const ready=rows.find(r=>r.type==='vip_goal'&&r.status==='Met');
+ const lastVipPack=ready&&rows.findLastIndex(r=>r.type==='vip_pack');
+ if(ready&&lastVipPack>=0){
+  const last=rows[lastVipPack];
+  rows.splice(rows.indexOf(ready),1);
+  rows.splice(lastVipPack+1,0,{...ready,date:last.date,balance:{...last.balance}});
+ }
  return {rows,priorityMiss:best.priorityMiss,priorityMissDates:best.priorityMissDates,priorityOrder:cfg.priorityOrder,passMisses:best.passMiss,passPurchases:best.passMet,passGold:best.passGold,passScheduleNotes:passes.notes,extraGold:best.extraGold,paidGold:best.paidGold,bonusGold:best.bonusGold,cashPurchases:best.cashLedger,goldAcquisitions:rows.filter(r=>r.type==='acquire_gold').length,optionalGoldUsed:best.optionalGoldUsed,end:balance(best),misses:best.miss+rows.filter(r=>r.type==='warning').length,eventMisses:best.miss-best.passMiss,monthlyPurchasesMissed:best.monthMiss,goals:best.goals,mr:best.mr+best.mobilizationMR,events,stock:best.stock};
 }
-root.CrystalEngine={defaultPriorityOrder,plan,date,iso,names,schedule,weekDate,mobilizationBundle,mobilizationRewards,incomeUnits,incomeBetween,passSchedule,priorityGoals,overlordAvailable};
+root.CrystalEngine={defaultPriorityOrder,plan,date,iso,names,schedule,weekDate,mobilizationBundle,mobilizationRewards,incomeUnits,incomeBetween,passSchedule,priorityGoals,overlordAvailable,vipShardGap};
 })(typeof self!=='undefined'?self:globalThis);
