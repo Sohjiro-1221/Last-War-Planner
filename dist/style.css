@@ -304,9 +304,9 @@ footer .creatorBadge strong{color:inherit}
  gap:8px;
 }
 .plannerToolbarButtons button{min-height:44px;padding:10px 12px}
-#updateToday:enabled{border-color:#70a1ff;background:#2563db;color:#fff}
-#updateToday:enabled:hover{background:#306bde}
-#updateToday:disabled{border-color:#2d3342;background:#151922;color:#81899d;cursor:not-allowed;box-shadow:none}
+#updateToday:enabled{border-color:#527bde;background:#1746a8;color:#fff}
+#updateToday:enabled:hover{background:#2155bd}
+#updateToday:disabled{border-color:#344a69;background:#1c2d47;color:#8b9fbd;cursor:not-allowed;box-shadow:none}
 .visuallyHidden{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .plannerTabs{
  position:sticky;
