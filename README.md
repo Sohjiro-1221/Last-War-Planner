@@ -23,7 +23,3 @@ With Node.js 22 or later, run `npm start`. In Windows PowerShell, use `npm.cmd s
 - `main` publishes the production site at [www.lastwarplanner.com](https://www.lastwarplanner.com/) through GitHub Pages.
 - `dev` publishes the development preview at [dev.lastwarplanner.com](https://dev.lastwarplanner.com/) through the [dev hosting repository](https://github.com/Sohjiro-1221/Last-War-Planner-Dev).
 - Use **Promote Dev to Main** in GitHub Actions to test and release the changes from `dev`.
-
-## Assets and game rules
-
-Game images were supplied by the user or copied locally from CPT Hedge; see `dist/assets/SOURCES.txt`. Game names and artwork belong to their respective owners. This is an unofficial planner.
