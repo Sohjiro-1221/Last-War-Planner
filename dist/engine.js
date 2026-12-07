@@ -835,6 +835,7 @@ function plan(cfg,onProgress){
  const vipGoals=vipRoutes.flatMap(route=>route.milestones.map(goal=>({...goal,route}))).sort((a,b)=>a.index-b.index);
  if(vipGoals.length)cfg.vipCashCapacity=vipCashCapacity(cfg,begin,monthEnd);
  const mobilizationId='tm',mobilizationPriority=cfg.priorityOrder?.indexOf(mobilizationId)??-1;
+ const visibleMobilizations=events.filter(event=>event.name==='Total Mobilization'&&!event.skip);
  // Keep one projected rotation available beyond the visible schedule without adding rows or spending to it.
  const nextMobilization=cfg.boundedForecast&&mobilizationPriority>=0&&events.length?
   schedule({...cfg,weeks:cfg.weeks+4}).events.find(event=>event.name==='Total Mobilization'&&event.deadline>monthEnd):null;
@@ -886,48 +887,64 @@ function plan(cfg,onProgress){
   state.c+=incomeBetween(cfg,from,to);
   state.day=to;
  }
- function projectMobilization(state,cutoff,monthClosed,pendingEvent){
-  if(!nextMobilization||nextMobilization.deadline>cutoff)return;
-  let t=copy(state),from=state.day;
-  t.projection=true;
-  const bankShop=shopPriority>=0&&shopPriority<mobilizationPriority;
-  const projectCfg={...cfg,priorityOrder:[mobilizationId]};
-  // Spend resources on any earlier Mobilization first instead of counting the same Gold and vouchers twice.
-  for(const event of events){
-   if(event.name!=='Total Mobilization'||event.skip||(event.deadline<=state.day&&event!==pendingEvent))continue;
-   projectShopIncome(t,from,event.deadline,bankShop,monthClosed?state.day:null);
-   t.priorityMiss=[0];t.priorityMissDates=[[]];
-   t=options(t,event,projectCfg).sort(compare)[0];
-   from=event.deadline;
-  }
-  const day=nextMobilization.deadline;
-  projectShopIncome(t,from,day,bankShop,monthClosed?state.day:null);
-  const exchanges=Math.floor(t.c/35000);
-  let gap;
+ function mobilizationGap(state,day){
+  const exchanges=Math.floor(state.c/35000);
   if(cfg.tmMode==='save'){
    const at=new Date(day),monthIndex=at.getUTCFullYear()*12+at.getUTCMonth();
-   if(t.tmLastMonth!=null&&monthIndex-t.tmLastMonth<2)gap=0;
-   else gap=Math.max(0,40-t.v-Math.min(exchanges,t.stock.v))*500;
-  }else{
-   const vouchers=Math.min(20,cfg.tmPacks,t.v);
-   const availableVouchers=Math.min(20-vouchers,cfg.tmPacks-vouchers,t.stock.v);
-   const maxExchanges=Math.min(exchanges,t.stock.g+availableVouchers);
-   gap=Math.max(0,cfg.tmPacks-vouchers-Math.floor(t.g/500)-maxExchanges)*500;
-   if(gap&&cfg.allowExtraGold){
-    t.priorityMiss=[0];t.priorityMissDates=[[]];
-    // A hidden purchase may use future cash budgets, but cannot schedule unshown top-ups before the cutoff.
-    const funded=options(t,nextMobilization,{...projectCfg,cashEarliest:monthEnd+DAY}).sort(compare)[0];
-    // A missed goal always ranks below paying up to the full pack price.
-    gap=funded.priorityMiss[0]?cfg.tmPacks*500+gap:funded.paidGold-t.paidGold;
-   }
+   if(state.tmLastMonth!=null&&monthIndex-state.tmLastMonth<2)return 0;
+   return Math.max(0,40-state.v-Math.min(exchanges,state.stock.v))*500;
   }
-  return {index:mobilizationPriority,day,gap};
+  const vouchers=Math.min(20,cfg.tmPacks,state.v);
+  const availableVouchers=Math.min(20-vouchers,cfg.tmPacks-vouchers,state.stock.v);
+  const maxExchanges=Math.min(exchanges,state.stock.g+availableVouchers);
+  return Math.max(0,cfg.tmPacks-vouchers-Math.floor(state.g/500)-maxExchanges)*500;
+ }
+ function projectMobilization(state,cutoff,monthClosed,pendingEvent,checkVisible=false){
+  const hidden=nextMobilization&&nextMobilization.deadline<=cutoff?nextMobilization:null;
+  if(!hidden&&!checkVisible)return;
+  const visible=[],bankShop=shopPriority>=0&&shopPriority<mobilizationPriority;
+  const projectCfg={...cfg,priorityOrder:[mobilizationId]};
+  let t=copy(state),from=state.day;
+  t.projection=true;
+  // Spend resources on earlier events first so the same Gold, vouchers and budgets are never counted twice.
+  for(const event of visibleMobilizations){
+   if(event.deadline>cutoff)break;
+   if(event.deadline<=state.day&&event!==pendingEvent)continue;
+   projectShopIncome(t,from,event.deadline,bankShop,monthClosed?state.day:null);
+   t.priorityMiss=[0];t.priorityMissDates=[[]];
+   const funded=options(t,event,projectCfg).sort(compare)[0];
+   if(checkVisible){
+    const missed=funded.priorityMiss[0]>0;
+    const gap=missed||cfg.tmMode==='save'?mobilizationGap(t,event.deadline):0;
+    visible.push(missed?Math.max(500,gap):gap);
+   }
+   t=funded;
+   from=event.deadline;
+  }
+  if(!hidden)return {visible};
+  const day=hidden.deadline;
+  projectShopIncome(t,from,day,bankShop,monthClosed?state.day:null);
+  let gap=mobilizationGap(t,day);
+  if(gap&&cfg.allowExtraGold&&cfg.tmMode!=='save'){
+   t.priorityMiss=[0];t.priorityMissDates=[[]];
+   // A hidden purchase may use future cash budgets, but cannot schedule unshown top-ups before the cutoff.
+   const funded=options(t,hidden,{...projectCfg,cashEarliest:monthEnd+DAY}).sort(compare)[0];
+   gap=funded.priorityMiss[0]?cfg.tmPacks*500+gap:funded.paidGold-t.paidGold;
+  }
+  return {index:mobilizationPriority,day,gap,visible};
  }
 
  function keepsMobilizationReserve(before,after,rank,decisionDay,monthClosed){
-  if(!nextMobilization||rank<=mobilizationPriority||nextMobilization.deadline>decisionDay+PRIORITY_WINDOW)return true;
+  if(mobilizationPriority<0||rank<=mobilizationPriority)return true;
   const cutoff=decisionDay+PRIORITY_WINDOW;
-  return projectMobilization(after,cutoff,monthClosed).gap<=projectMobilization(before,cutoff,monthClosed).gap;
+  const visible=visibleMobilizations.some(event=>event.deadline>before.day&&event.deadline<=cutoff);
+  if(!visible&&(!nextMobilization||nextMobilization.deadline>cutoff))return true;
+  const saved=projectMobilization(before,cutoff,monthClosed,null,visible);
+  const spent=projectMobilization(after,cutoff,monthClosed,null,visible);
+  for(let i=0;i<saved.visible.length;i++){
+   if(spent.visible[i]!==saved.visible[i])return spent.visible[i]<saved.visible[i];
+  }
+  return (spent.gap??0)<=(saved.gap??0);
  }
 
  function priorityOutlook(s,day,limit,pending){

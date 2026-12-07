@@ -170,4 +170,33 @@ const surplus=engine.plan({...beforeMobilization,gold:5000});
 assert.deepEqual(boughtLevels(surplus),[10],'Spend surplus Gold that the next Mobilization does not need');
 const survivorFirst=engine.plan({...beforeMobilization,priorityOrder:['vip_shirley_2','tm']});
 assert.deepEqual(boughtLevels(survivorFirst),[10],'Respect a higher priority for Shirley');
+// The visible March event must be funded before Shirley can spend its Crystal Shop Gold.
+const marchMobilization={
+ ...base,asOf:'2027-03-22',timelineSeason:6,passSeason:6,event:'Total Mobilization',weeks:6,
+ gold:1500,amethyst:85000,vouchers:20,ammo:1000,coins:10000,
+ goldMode:'gold',goldWeeklyBudget:1000,goldMonthlyBudget:2000,
+ vipBought:[8,9,10],vipTargets:{shirley:3},priorityOrder:['tm','vip_shirley_3'],
+};
+const marchEvent=plan=>plan.rows.find(row=>row.type==='event'&&row.event==='Total Mobilization'&&row.end==='2027-03-28');
+const savedMarch=engine.plan(marchMobilization);
+assert.equal(marchEvent(savedMarch)?.status,'Met');
+assert(!purchases(savedMarch).some(row=>row.date<marchEvent(savedMarch).date));
+const vipBeforeMarch=engine.plan({...marchMobilization,priorityOrder:['vip_shirley_3','tm']});
+assert.equal(vipGoal(vipBeforeMarch,'shirley',3)?.status,'Met');
+assert.equal(marchEvent(vipBeforeMarch)?.status,'Shortfall');
+const marchSurplus=engine.plan({...marchMobilization,gold:65000});
+assert.equal(marchEvent(marchSurplus)?.status,'Met');
+assert.equal(vipGoal(marchSurplus,'shirley',3)?.status,'Met');
+
+// A later rotation can appear better funded when the earlier one is skipped.
+// The nearest visible checkpoint still comes first, including voucher-only mode.
+const voucherMarch={
+ ...marchMobilization,weeks:14,goldMode:'free',gold:0,amethyst:100000,tmMode:'save',
+ vipBought:[8,9],vipTargets:{shirley:2},priorityOrder:['tm','vip_shirley_2'],
+};
+const preservedMarch=engine.plan(voucherMarch);
+assert.equal(marchEvent(preservedMarch)?.status,'Met');
+assert.equal(marchEvent(preservedMarch)?.vouchers,40);
+assert.deepEqual(boughtLevels(preservedMarch),[]);
+
 console.log('VIP priorities are star-specific, staged purchases follow each survivor’s efficient route, and future Mobilization keeps its reserve.');
