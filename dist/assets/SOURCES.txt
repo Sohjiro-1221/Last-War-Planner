@@ -4,11 +4,12 @@ weeklyTakeAll.png — https://cpt-hedge.com/images/items/weekly-pass-take-all-vo
 advancedPass.png — https://cpt-hedge.com/images/items/advanced-battle-pass-voucher-i.png
 premiumPass.png — https://cpt-hedge.com/images/items/premium-battle-pass-voucher-i.png
 silver.png — https://cpt-hedge.com/images/items/silver-bricks.png
-voucher.png — https://cpt-hedge.com/images/items/total-mobilization-pack-voucher.png
-bounty.png — https://cpt-hedge.com/images/currencies/bounty-bullet.png
-coins.png — https://cpt-hedge.com/images/currencies/glittering-coins.png
-mr.png — https://cpt-hedge.com/images/items/gear-blueprint-mr-.png
-coupons.png — https://cpt-hedge.com/images/items/mobilization-coupons.png
+mobilizationVoucher.png — https://cpt-hedge.com/images/items/total-mobilization-pack-voucher.png
+bountyBullet.png — https://cpt-hedge.com/images/currencies/bounty-bullet.png
+bountyVoucher.png — Provided by the planner author.
+glitterCoin.png — https://cpt-hedge.com/images/currencies/glittering-coins.png
+mythicBlueprint.png — https://cpt-hedge.com/images/items/gear-blueprint-mr-.png
+mobilizationCoupon.png — https://cpt-hedge.com/images/items/mobilization-coupons.png
 crystal.png — https://cpt-hedge.com/images/currencies/amethyst-crystal.png
 diamonds.png — https://cpt-hedge.com/images/currencies/diamonds.png
 droneParts.png — https://cpt-hedge.com/images/items/drone-parts.png
@@ -16,12 +17,12 @@ heroExp.png — https://cpt-hedge.com/images/items/hero-exp-chest-ur-.png
 coinChest.png — https://cpt-hedge.com/images/items/coin-chest-ur-.png
 foodChest.png — https://cpt-hedge.com/images/items/food-chest-ur-.png
 ironChest.png — https://cpt-hedge.com/images/items/iron-chest-ur-.png
-droneComponents.png — https://cpt-hedge.com/images/items/lv-4-drone-component-chest.png
+droneComponent4.png — https://cpt-hedge.com/images/items/lv-4-drone-component-chest.png
 armamentCore.png — https://cpt-hedge.com/images/items/armament-core.png
 Additional reusable item images (user supplied):
 decorationChestUR.png — https://cpt-hedge.com/images/items/decoration-chest-ur-.png
-droneComponentChoiceChest5.png — https://cpt-hedge.com/images/items/lv-5-drone-component-choice-chest.png
-droneComponentChest5.png — https://cpt-hedge.com/images/items/lv-5-drone-component-chest.png
+droneComponentChoice5.png — https://cpt-hedge.com/images/items/lv-5-drone-component-choice-chest.png
+droneComponent5.png — https://cpt-hedge.com/images/items/lv-5-drone-component-chest.png
 
 mutantCrystals.png — https://cpt-hedge.com/images/resources/mutant-crystals.png
 coal.png — https://cpt-hedge.com/images/resources/coal.png

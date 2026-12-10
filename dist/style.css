@@ -638,3 +638,50 @@ footer .creatorBadge strong{color:inherit}
  #goal-tabs button[role=tab]{grid-column:span 2}
  #goal-tabs button[role=tab]:nth-child(n+4){grid-column:span 3}
 }
+
+.setupGuideIntro p,.setupGuide li p,.setupGuide dd,.setupGuideFooter p{color:#a8b5cc}
+.setupGuide{counter-reset:setup-step;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0;padding:0;list-style:none}
+.setupGuide>li{counter-increment:setup-step;position:relative;min-width:0;padding:14px 14px 14px 52px;border:1px solid #394158;border-radius:9px;background:#141b29}
+.setupGuide>li::before{content:counter(setup-step);position:absolute;top:14px;left:14px;display:grid;width:25px;height:25px;place-items:center;border-radius:6px;background:#403065;color:#f2e8ff;font-weight:700}
+.setupGuide h3{margin:0 0 4px;font-size:1rem;color:#eff3ff}
+.setupGuide li p,.setupGuide dd,.setupGuideFooter p{margin:0;font-size:.86rem;line-height:1.5}
+.setupGoals{grid-column:1/-1}
+.setupGoalAreas{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 14px;margin:8px 0 0}
+.setupGoalAreas dt{color:#d9c6ff;font-size:.85rem;font-weight:650}
+.setupGuideFooter{display:grid;gap:7px;padding-top:12px;border-top:1px solid #384257}
+.setupGuideFooter strong{color:#e0d0ff}
+@media(max-width:1050px){
+ .setupGoalAreas{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ .setupGoalAreas{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:540px){
+ .setupGuide{grid-template-columns:minmax(0,1fr)}
+ .setupGuide>li{padding-left:46px}
+}
+@media(max-width:410px){
+ .setupGoalAreas{grid-template-columns:minmax(0,1fr)}
+}
+
+.goals .goal.bounty .bountySpendChoice{padding:9px;margin:7px 0;border:1px solid #603c57;border-radius:7px;background:#241925;align-items:center;gap:8px}
+.goals .goal.bounty .bountySpendChoice:has(input:checked){border-color:var(--bounty-pink);background:#392033}
+.bountySpendChoice input,.bountyGoldFallback input{accent-color:var(--bounty-pink)}
+.bountyShotTarget{display:inline-flex;align-items:center;gap:4px;font-weight:650;color:var(--bounty-pink)}
+.bountyRewardTotals{display:flex;flex-wrap:wrap;column-gap:12px;row-gap:3px;margin-top:2px;color:#e1c9dc}
+.bountyRewardTotals span{display:inline-flex;align-items:center;gap:3px}
+.bountyRewardTotals .packMetaIcon{width:18px;height:18px}
+.bountyMerchant .eventPack{margin-bottom:0}
+.passFundingCost{line-height:1.45}
+.passCost{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.passFundingToggle{margin-bottom:4px}
+@media(min-width:721px){
+ .heroPassSection>.check:has(input[name=weaponPassUseGold]){grid-column:2}
+ .heroPassSection>.check:has(input:is([name=seasonPassesBought],[name=weaponPassesBought])){grid-row:3}
+}
+@media(min-width:681px){
+ .hotDealGoal .bountyGoldFallback{grid-column:1/-1;margin:0}
+}
+@media(min-width:900px){
+ .goals .glitterFillers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-inline:0}
+}

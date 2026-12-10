@@ -1,4 +1,4 @@
-/* Update to Today dialog. Settings change only after inventory confirmation. */
+/* Calendar and inventory sync. Settings change only after inventory confirmation. */
 (function(){
 'use strict';
 const update=TimelineUpdate,byId=id=>document.getElementById(id);
@@ -11,7 +11,7 @@ function syncButton(){
  const start=form.elements.asOf.value,today=update.gameDate();
  open.disabled=button.disabled||!forecast||start>today;
  open.title=!forecast?'Build a timeline first':
-  start>today?'The timeline starts after the current game date':'Review completed actions and update your inventory';
+  start>today?'The timeline starts after the current game date':'Review completed actions and sync your calendar and inventory';
 }
 
 function updateCheckCount(){
@@ -27,7 +27,7 @@ function showStep(confirming){
  byId('todayChecklistFooter').hidden=confirming;
  byId('todayConfirmationFooter').hidden=!confirming;
  byId('backToTodayChecklist').hidden=!draft.hasChecklist;
- heading.textContent=confirming?'Confirm Today’s Inventory':'Update to Today';
+ heading.textContent=confirming?'Confirm Today’s Inventory':'Sync Calendar & Inventory';
  dialog.querySelector('.aboutDialogContent').scrollTop=0;
  heading.focus({preventScroll:true});
 }
@@ -44,7 +44,7 @@ function renderChecklist(settings,today,selected=new Set()){
   const details='<span class="todayRowDetails">'+actionText(row,cost)+'</span>';
   if(!actionable)return '<div class="todayReviewRow todayContextRow">'+date+details+'</div>';
   return '<label class="todayReviewRow check"><input type="checkbox" value="'+index+'"'+(selected.has(index)?' checked':'')+'>'+date+details+'</label>';
- }).join('')||'<p class="hint">You can continue to review your inventory and update the date.</p>';
+ }).join('')||'<p class="hint">Continue to review your inventory and calendar.</p>';
  const last=forecast.rows.at(-1)?.date;
  byId('todayReviewDates').textContent=short(settings.asOf)+' through '+short(today)+(last&&last<today?' · Timeline ends '+short(last):'');
  updateCheckCount();
@@ -100,7 +100,7 @@ function reviewInventory(){
  try{
   summary=update.collectReview(draft.settings,draft.rows,selected,draft.today);
   if(![...form.elements.passSeason.options].some(option=>Number(option.value)===summary.position.passSeason)){
-   throw Error('Season '+summary.position.passSeason+' is outside the planner’s season list. Review the current season in Time & Income.');
+   throw Error('Season '+summary.position.passSeason+' is outside the planner’s season list. Review the current season in Calendar & Income.');
   }
  }catch(error){
   showStep(false);

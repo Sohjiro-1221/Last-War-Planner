@@ -127,9 +127,18 @@
       "bullets": 20,
       "limit": 4,
       "cost": null,
-      "note": "Diamond purchases excluded from planning.",
+      "note": "Included in bullet collection. Diamond costs are excluded.",
       "includedInBudget": false
     },
+    "blitz": {"bullets": 80, "silver": 5000},
+    "voucherPack": {"name": "Bounty Voucher Pack V", "vouchers": 60, "cost": 5000, "dailyLimit": 3},
+    "milestones": [
+      {"bullets": 300, "decoration": 0, "luxury": 1},
+      {"bullets": 1000, "decoration": 2, "luxury": 1},
+      {"bullets": 1400, "decoration": 2, "luxury": 4},
+      {"bullets": 2000, "decoration": 6, "luxury": 4},
+      {"bullets": 3000, "decoration": 6, "luxury": 9}
+    ],
     "silverPacks": [
       {
         "bullets": 80,
@@ -490,10 +499,10 @@ ShopData.paidGoldPacks=[500,1000,2000,2500,5000,10000,50000,100000].map(gold=>({
 
 // HQ Survivor Pack Costs. Each VIP Exclusive Pack is a one-time purchase.
 ShopData.vipSurvivors={
- taylor:{name:'Adventurer Taylor',shardIcon:'assets/taylor-shard.png',packs:[
+ taylor:{name:'Adventurer Taylor',shardIcon:'assets/taylorShard.png',packs:[
   [1,500,10],[2,1000,25],[3,2000,50],[4,2000,50],[5,5000,110],[6,5000,110],[7,10000,230],
  ]},
- shirley:{name:'Agent Shirley',shardIcon:'assets/shirley-shard.png',packs:[
+ shirley:{name:'Agent Shirley',shardIcon:'assets/shirleyShard.png',packs:[
   [8,1000,10],[9,2000,25],[10,5000,60],[11,10000,120],[12,10000,120],[13,10000,120],[14,10000,130],
  ]},
 };

@@ -6,7 +6,7 @@
   "description": "Browser-only Last War resource planner",
   "scripts": {
     "start": "node scripts/preview.mjs",
-    "test": "node scripts/check-static.mjs && node tests/gold-events-test.mjs && node tests/glitter-controls-test.mjs && node tests/monthly-targets-test.mjs && node tests/event-calendar-test.mjs && node tests/season-budget-test.mjs && node tests/paid-purchases-test.mjs && node tests/priority-glitter-test.mjs && node tests/priority-timing-test.mjs && node tests/horizon-regression-test.mjs && node tests/purchase-batching-test.mjs && node tests/timeline-storage-test.mjs && node tests/vip-goal-test.mjs && node tests/timeline-update-test.mjs",
+    "test": "node scripts/check-static.mjs && node tests/gold-events-test.mjs && node tests/bounty-hunter-test.mjs && node tests/glitter-controls-test.mjs && node tests/monthly-targets-test.mjs && node tests/event-calendar-test.mjs && node tests/season-budget-test.mjs && node tests/paid-purchases-test.mjs && node tests/priority-glitter-test.mjs && node tests/priority-timing-test.mjs && node tests/horizon-regression-test.mjs && node tests/purchase-batching-test.mjs && node tests/timeline-storage-test.mjs && node tests/vip-goal-test.mjs && node tests/timeline-update-test.mjs",
     "test:saved-resources": "node tests/saved-resources-test.mjs"
   },
   "engines": {

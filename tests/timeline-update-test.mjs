@@ -61,6 +61,54 @@ const collected=update.collectReview(base,collectionsReview,new Set(),today);
 assert.equal(collected.values.coins,60);
 assert.equal(collected.values.ammo,22);
 
+const bountyStart='2026-12-29',bountyEnd='2027-01-03';
+const bountyBase={...base,silver:10000,gold:6000,bountyBullets:400,completedActions:{progress:{
+ start:bountyStart,bountyShots:300,bountyVoucherPacks:1,bountyPacksDate:base.asOf,bountyPacksToday:{voucherV:1},
+}}};
+const bountyBalance={crystals:10000,gold:6000,silver:10000,bountyBullets:400};
+const bountyWindow={event:'Bounty Hunter',start:bountyStart,end:bountyEnd};
+const bountyRows=[
+ {type:'bounty_income',date:'2026-12-31',...bountyWindow,bountyFreeBullets:100,bountyBlitzBullets:80,bountyBlitzSilver:5000,
+  balance:{...bountyBalance,silver:15000,bountyBullets:580}},
+ {type:'event',date:'2026-12-31',...bountyWindow,status:'Met',bountyVoucherPacks:2,bountyVoucherCount:120,
+  balance:{...bountyBalance,silver:5000,bountyBullets:580}},
+ {type:'bounty_income',date:today,...bountyWindow,bountyFreeBullets:100,bountyBlitzBullets:80,bountyBlitzSilver:5000,
+  balance:{...bountyBalance,bountyBullets:760}},
+ {type:'event',date:today,...bountyWindow,status:'Met',bountyPacks:{goldPremium:1},
+  balance:{...bountyBalance,gold:4000,bountyBullets:960}},
+ {type:'event',date:today,...bountyWindow,status:'Met',bountyVoucherPacks:1,bountyVoucherCount:60,
+  balance:{...bountyBalance,gold:4000,silver:5000,bountyBullets:960}},
+ {type:'event',date:today,...bountyWindow,status:'Met',bountyPacks:{valueII:1},
+  balance:{...bountyBalance,gold:4000,silver:0,bountyBullets:1040}},
+ {type:'event',date:today,...bountyWindow,status:'Met',bountyBulletsShot:700,bountyBulletTotal:1000,bountyGoal:1000,
+  balance:{...bountyBalance,gold:4000,silver:0,bountyBullets:340}},
+];
+const bountyReview=update.reviewRows(bountyBase,bountyRows,bountyRows.map(row=>({...row,reviewRows:[row]})),today);
+assert.deepEqual(Array.from(bountyReview,group=>group.automatic),[true,false,true,false,false,false,false]);
+const bountyCollected=update.collectReview(bountyBase,bountyReview,new Set(),today);
+assert.equal(bountyCollected.values.bountyBullets,760);
+assert.equal(bountyCollected.values.silver,20000);
+assert.equal(bountyCollected.carry.progress.bountyShots,300);
+const bountyBought=update.collectReview(bountyBase,bountyReview,new Set([1,3,4,5]),today);
+assert.equal(bountyBought.values.bountyBullets,1040);
+assert.equal(bountyBought.values.silver,0);
+assert.equal(bountyBought.isFinished,false,'Bounty purchases do not complete the event');
+const bountyFinished=update.collectReview(bountyBase,bountyReview,new Set([1,3,4,5,6]),today);
+const bountyProgress=bountyFinished.carry.progress;
+assert.equal(bountyFinished.values.bountyBullets,340);
+assert.equal(bountyFinished.isFinished,true);
+assert.equal(bountyProgress.bountyShots,1000);
+assert.equal(bountyProgress.bountyValueII,1);
+assert.equal(bountyProgress.bountyGoldPremium,1);
+assert.equal(bountyProgress.bountyVoucherPacks,4);
+assert.equal(bountyProgress.bountyPacksToday.goldPremium,1);
+assert.equal(bountyProgress.bountyPacksToday.voucherV,1);
+assert.equal(bountyProgress.bountyPacksDate,today);
+const rolledBounty=update.collectReview({...bountyBase,asOf:today,completedActions:bountyFinished.carry},[],new Set(),bountyEnd);
+assert.equal(rolledBounty.carry.progress.bountyPacksDate,undefined);
+assert.equal(rolledBounty.carry.progress.bountyPacksToday,undefined);
+assert.equal(rolledBounty.carry.progress.bountyVoucherPacks,4);
+
 const pre=update.collectReview(base,[],new Set(),'2027-01-13').position;
 assert.equal(pre.seasonTiming,'pre2');
 assert.equal(pre.passSeason,6);
