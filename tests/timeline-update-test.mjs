@@ -92,11 +92,11 @@ assert.equal(bountyCollected.carry.progress.bountyShots,300);
 const bountyBought=update.collectReview(bountyBase,bountyReview,new Set([1,3,4,5]),today);
 assert.equal(bountyBought.values.bountyBullets,1040);
 assert.equal(bountyBought.values.silver,0);
-assert.equal(bountyBought.isFinished,false,'Bounty purchases do not complete the event');
+assert.equal(bountyBought.currentEventStatus,'partial','Bounty purchases do not complete the event');
 const bountyFinished=update.collectReview(bountyBase,bountyReview,new Set([1,3,4,5,6]),today);
 const bountyProgress=bountyFinished.carry.progress;
 assert.equal(bountyFinished.values.bountyBullets,340);
-assert.equal(bountyFinished.isFinished,true);
+assert.equal(bountyFinished.currentEventStatus,'complete');
 assert.equal(bountyProgress.bountyShots,1000);
 assert.equal(bountyProgress.bountyValueII,1);
 assert.equal(bountyProgress.bountyGoldPremium,1);
@@ -108,6 +108,43 @@ const rolledBounty=update.collectReview({...bountyBase,asOf:today,completedActio
 assert.equal(rolledBounty.carry.progress.bountyPacksDate,undefined);
 assert.equal(rolledBounty.carry.progress.bountyPacksToday,undefined);
 assert.equal(rolledBounty.carry.progress.bountyVoucherPacks,4);
+
+const legacyBull=update.readActivity(JSON.stringify({progress:{start:bountyStart,ammoUsed:35}})).progress;
+assert.equal(legacyBull.ammoUsed,35);
+assert.equal(legacyBull.roundsFinished,undefined,'Legacy Ammo usage is not overridden by round zero');
+const zeroRounds=update.readActivity(JSON.stringify({progress:{start:bountyStart,roundsFinished:0}})).progress;
+assert.equal(zeroRounds.roundsFinished,0);
+
+const bullSettings={...base,event:'Bullseye',currentEventStatus:'partial',bullCurrentRounds:7,silver:5000,ammo:40};
+const bullWindow={event:'Bullseye',start:bountyStart,end:today};
+const bullRows=[
+ {type:'event_purchase',date:today,...bullWindow,status:'Met',silver:5000,balance:{crystals:10000,gold:1000,ammo:50}},
+ {type:'event',date:today,...bullWindow,status:'Met',ammoUsed:40,roundsFinished:20,balance:{crystals:10000,gold:1000,ammo:10}},
+];
+const bullReview=update.reviewRows(bullSettings,bullRows,bullRows.map(row=>({...row,reviewRows:[row]})),today);
+const bullPacks=update.collectReview(bullSettings,bullReview,new Set([0]),today);
+assert.equal(bullPacks.currentEventStatus,'partial');
+assert.deepEqual(Array.from(bullPacks.eventProgress,item=>[item.field,item.value]),[['bullCurrentRounds',7]]);
+assert.equal(bullPacks.carry.progress.ammoPacks,1);
+const bullComplete=update.collectReview(bullSettings,bullReview,new Set([0,1]),today);
+assert.equal(bullComplete.currentEventStatus,'complete');
+assert.equal(bullComplete.carry.progress.ammoUsed,40);
+assert.equal(bullComplete.carry.progress.roundsFinished,20);
+const nextHunt=update.collectReview(bullSettings,[],new Set(),'2027-01-13');
+assert.equal(nextHunt.currentEventStatus,'none');
+
+const mobSettings={...base,event:'Total Mobilization',gold:10000,currentEventStatus:'partial',mobCurrentCouponsBought:200,
+ completedActions:{progress:{start:bountyStart, couponsSpent:40,couponsOnHand:160,mobilizationPacks:[0,0,0,0,1]}}};
+const mobRow={type:'event',event:'Total Mobilization',date:today,start:bountyStart,end:bountyEnd,status:'Met',
+ couponsPurchased:200,couponsSpent:520,couponsUsedFromInventory:160,mobilizationPacks:[0,0,0,0,1],balance:{crystals:10000}};
+const mobReview=update.reviewRows(mobSettings,[mobRow],[{...mobRow,reviewRows:[mobRow]}],today);
+const mobComplete=update.collectReview(mobSettings,mobReview,new Set([0]),today);
+assert.equal(mobComplete.currentEventStatus,'complete');
+assert.equal(mobComplete.eventProgress[0].field,'mobCurrentCouponsBought');
+assert.equal(mobComplete.eventProgress[0].value,400);
+assert.equal(mobComplete.carry.progress.couponsSpent,560);
+assert.equal(mobComplete.carry.progress.couponsOnHand,0);
+assert.equal(mobComplete.carry.progress.mobilizationPacks[4],2);
 
 const pre=update.collectReview(base,[],new Set(),'2027-01-13').position;
 assert.equal(pre.seasonTiming,'pre2');

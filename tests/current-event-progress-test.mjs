@@ -52,6 +52,27 @@ assert.deepEqual([raised.status,raised.gold,raised.couponsSpent,raised.couponsTo
 const savedCoupons=result(engine.plan({...mob,gold:0,mobCurrentCoupons:100}),mob.event);
 assert.deepEqual([savedCoupons.status,savedCoupons.gold,savedCoupons.couponsUsedFromInventory,savedCoupons.couponsTotal,savedCoupons.mr],['Met',0,100,400,5]);
 
+// These use the values entered in the three-state form.
+const partialRounds={...base,event:'Bullseye',ammo:50,currentEventStatus:'partial',bullCurrentRounds:10};
+const rounds=result(engine.plan(partialRounds),'Bullseye');
+assert.deepEqual([rounds.ammoUsed,rounds.roundsFinished,rounds.mr],[68,20,2]);
+const round20=result(engine.plan({...partialRounds,bullCurrentRounds:20}),'Bullseye');
+assert.deepEqual([round20.ammoUsed,round20.mr],[0,0]);
+
+const firstSuper={...base,event:'Total Mobilization',gold:10000,vouchers:20,currentEventStatus:'partial',mobCurrentCouponsBought:200,
+ completedActions:{progress:{start:'2027-03-02',mobilizationPacks:[0,0,0,0,1],mobilizationVouchersUsed:20}}};
+const lastSuper=result(engine.plan(firstSuper),'Total Mobilization');
+assert.deepEqual([lastSuper.status,lastSuper.couponsPurchased,lastSuper.couponsUsedFromInventory,lastSuper.vouchers,lastSuper.gold],
+ ['Met',200,200,0,10000]);
+assert.equal(lastSuper.couponsTotal,560);
+const boughtEnough=result(engine.plan({...firstSuper,gold:0,mobCurrentCouponsBought:400}),'Total Mobilization');
+assert.deepEqual([boughtEnough.status,boughtEnough.couponsPurchased,boughtEnough.mr],['Met',0,5]);
+
+const noProgress={...bounty,bountyCurrentProgress:900,currentEventStatus:'none',completedActions:{progress:{start:'2027-03-02',bountyShots:800}}};
+assert.equal(engine.schedule(noProgress).events[0].progress,undefined);
+assert.equal(engine.schedule({...noProgress,currentEventStatus:'complete'}).events[0].skip,true);
+assert.equal(engine.schedule({...noProgress,asOf:'2027-03-01',currentEventStatus:'complete'}).events[0].skip,false);
+
 const staged=engine.schedule({...mob,weeks:5,bountyCurrentProgress:900});
 assert.equal(staged.events[0].progress.couponsSpent,300);
 assert.equal(staged.events[0].progress.bountyShots,undefined);
@@ -66,12 +87,14 @@ assert.deepEqual(Array.from(activity.progress.mobilizationPacks),[1,0,0,1,0]);
 
 const reviewRow={type:'event',date:'2027-03-07',start:'2027-03-02',end:'2027-03-07',event:'Glittering Market',
  status:'Met',coinsSpent:600,mr:2};
-const reviewed=update.collectReview(glitter,[{actionable:true,entries:[{row:reviewRow,delta:{coins:-600}}]}],new Set([0]),'2027-03-07');
+const marketReview={...glitter,currentEventStatus:'partial',completedActions:{progress:{start:'2027-03-02',mythics:2}}};
+const reviewed=update.collectReview(marketReview,[{actionable:true,entries:[{row:reviewRow,delta:{coins:-600}}]}],new Set([0]),'2027-03-07');
 assert.deepEqual(Array.from(reviewed.eventProgress,item=>[item.field,item.value]),[
- ['glitterCurrentProgress',1200],['glitterCurrentMythics',4],
+ ['glitterCurrentProgress',1200],
 ]);
 assert.equal(reviewed.carry.progress.coinsSpent,1200);
+assert.equal(reviewed.carry.progress.mythics,4);
 const nextReview=update.collectReview(glitter,[],new Set(),'2027-03-31');
-assert.deepEqual(Array.from(nextReview.eventProgress,item=>item.value),['','']);
+assert.deepEqual(Array.from(nextReview.eventProgress,item=>item.value),['']);
 
 console.log('All four current-event progress inputs preserve completed rewards and leave later events untouched.');

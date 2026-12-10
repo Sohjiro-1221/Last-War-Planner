@@ -668,13 +668,13 @@ footer .creatorBadge strong{color:inherit}
 .goals .goal.bounty .bountySpendChoice:has(input:checked){border-color:var(--bounty-pink);background:#392033}
 .bountySpendChoice input,.bountyGoldFallback input{accent-color:var(--bounty-pink)}
 .bountyShotTarget{display:inline-flex;align-items:center;gap:4px;font-weight:650;color:var(--bounty-pink)}
-.bountyRewardTotals{display:grid;gap:3px;margin-top:4px;color:#e1c9dc}
+.check .bountyRewardTotals{display:grid;gap:3px;margin-top:4px;color:#e1c9dc}
 .bountyRewardTotals span{display:inline-flex;align-items:center;gap:3px}
 .bountyRewardTotals .packMetaIcon{width:18px;height:18px}
 .bountyMerchant .eventPack{margin-bottom:0}
-.passFundingCost{display:flex;flex-direction:column;align-items:flex-start;gap:3px;line-height:1.45}
-.passPayment{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px}
-.passCostOr,.passFrequency{color:var(--muted)}
+.check .passFundingCost{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;line-height:1.45}
+.passPayment{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.passCostOr,.passFrequency{color:var(--muted);white-space:nowrap}
 .passCost{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .passFundingToggle{margin-bottom:4px}
 @media(min-width:721px){
@@ -690,11 +690,13 @@ footer .creatorBadge strong{color:inherit}
 
 
 .planTable thead .balanceHeading{text-align:right}
-.clearBountyGoal{margin-top:4px;font-size:.8rem;padding:5px 8px}
-.currentEventControls{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
-.currentEventControls .statusCheck{flex:1 1 260px;margin:0}
-.currentEventProgress,.todayEventProgress{display:flex;align-items:flex-end;gap:10px 14px;flex-wrap:wrap}
-.currentEventProgress label,.todayEventProgress label{display:grid;gap:5px;font-size:.83rem}
-.currentEventProgress input,.todayEventProgress input{width:100%;min-width:8ch}
+.currentEventControls{display:block;min-width:0;margin:12px 0 0;padding:8px 12px 12px;border:1px solid var(--line);border-radius:8px}
+.currentEventControls legend{padding:0 6px;font-weight:600}
+.currentEventChoices{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+.currentEventChoices .check{min-height:32px;gap:7px}
+.currentEventChoices input[type=radio]{margin:0}
+.currentEventProgress{padding-top:8px}
+.currentEventProgress label{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:7px 10px;font-size:.83rem}
+.currentEventProgress input{max-width:108px;min-height:36px;padding:7px 8px}
+.currentEventProgress .resourceMark{display:inline-flex;align-items:center;gap:4px}
 .todayEventProgress:not(:empty){margin-block:10px}
-.currentEventControls[hidden],.currentEventProgress[hidden]{display:none}

@@ -19,6 +19,7 @@ function glitterGoldBundles(cfg,ownedGold,progress){
  return [...bundles.values()];
 }
 const DAY=86400000, names=['Bullseye','Total Mobilization','Bounty Hunter','Glittering Market'];
+const bullseyeGoalRounds=20;
 const dateCache=new Map(),isoCache=new Map();
 const date=s=>{if(dateCache.has(s))return dateCache.get(s);const d=new Date(s+'T00:00:00Z');if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==s)throw Error('Enter a valid calendar date.');if(dateCache.size>4096)dateCache.clear();dateCache.set(s,+d);return +d;};
 const iso=d=>{if(isoCache.has(d))return isoCache.get(d);const value=new Date(d).toISOString().slice(0,10);if(isoCache.size>4096)isoCache.clear();isoCache.set(d,value);return value;};
@@ -447,7 +448,10 @@ function options(s,event,cfg){
   }log(t,{date:iso(event.deadline),start:iso(event.start),end:iso(event.end),type:'event',event:event.name,reward1000Goal:event.name==='Glittering Market'&&!event.skip&&!!cfg.reward1000,title:eventPurchaseTitle(event.name,status,extra),detail,status,...extra,exchanges:undefined});if(!event.skip)log(t,{date:iso(event.end),type:'event_end',title:'Event ends — '+event.name,detail:'Last day for this event’s purchases and rewards. Saved inventory remains available for future events.'});out.push(t);};
  if(event.skip){push(copy(s),'Marked finished; inventory is already after this event.','Finished');return out;}
  if(event.name==='Bullseye'){
-  const previous=progress.ammoUsed||0,target=Math.max(0,cfg.bullseyeValue-previous);
+  const rounds=progress.roundsFinished;
+  // Scale the configured Round 20 Ammo estimate by the reported progress.
+  const previous=rounds==null?(progress.ammoUsed||0):Math.floor(cfg.bullseyeValue*rounds/bullseyeGoalRounds);
+  const target=Math.max(0,cfg.bullseyeValue-previous);
   const t=copy(s);
   t.a+=cfg.dailyAmmo?0:(event.current?cfg.remainingAmmo:110);
   const packs=Math.max(0,cfg.bullAutoBuy===false?0:Math.ceil((target-t.a)/10),(cfg.bullMinPacks||0)-(progress.ammoPacks||0));
@@ -460,16 +464,16 @@ function options(s,event,cfg){
     const mr=target>0?2:0;
     t.mr+=mr;
     const detail=target?packs+' × Loot Special Ammo Pack II; use '+target+' ammo. Earn 2 MR.':'The estimated Ammo target was already reached.';
-    push(t,detail,'Met',{silver:packs*5000,exchanges:buy,mr,ammoUsed:target,ammoTotal:previous+target});
+    push(t,detail,'Met',{silver:packs*5000,exchanges:buy,mr,ammoUsed:target,ammoTotal:previous+target,roundsFinished:bullseyeGoalRounds});
    }else{
     t.miss++;
-    push(t,'Bought the selected minimum packs. '+(target-t.a)+' more ammo needed; automatic top-up is off.','Shortfall',{silver:packs*5000,mr:0,ammoTotal:previous});
+    push(t,'Bought the selected minimum packs. '+(target-t.a)+' more ammo needed; automatic top-up is off.','Shortfall',{silver:packs*5000,mr:0,ammoTotal:previous,...(rounds==null?{}:{roundsFinished:rounds})});
    }
   }
   const skip=copy(s);
   skip.a+=cfg.dailyAmmo?0:(event.current?cfg.remainingAmmo:110);
   skip.miss++;
-  push(skip,'Save ammo for next time. This Bullseye target is not funded.','Shortfall',{ammoTotal:previous});
+  push(skip,'Save ammo for next time. This Bullseye target is not funded.','Shortfall',{ammoTotal:previous,...(rounds==null?{}:{roundsFinished:rounds})});
  }else if(mob&&mob.bundle?.units===0){
   const t=copy(s);
   if(cfg.tmMode==='save'){
@@ -479,7 +483,7 @@ function options(s,event,cfg){
  }else if(mob&&cfg.tmMode==='save'){
   const t=copy(s),at=new Date(t.day),monthIndex=at.getUTCFullYear()*12+at.getUTCMonth();
   const ready=t.tmLastMonth==null||monthIndex-t.tmLastMonth>=2;
-  const need=ready&&(mob.previous||mob.onHand)?(mob.bundle?.units??40):40;
+  const need=ready&&(mob.previous||mob.onHand||mob.bought)?(mob.bundle?.units??40):40;
   const vBuy=Math.min(Math.max(0,need-t.v),t.stock.v,Math.floor(t.c/35000));
   buy(t,'voucher',vBuy,'Save Mobilization vouchers for the reward.');
   if(mob.bundle&&t.v>=need&&need<=mob.voucherLimit&&ready){
@@ -637,17 +641,18 @@ function weekDate(value){
 const eventProgressInputs={
  'Bounty Hunter':{bountyCurrentProgress:'bountyShots'},
  'Glittering Market':{glitterCurrentProgress:'coinsSpent',glitterCurrentMythics:'mythics'},
- Bullseye:{bullCurrentProgress:'ammoUsed'},
- 'Total Mobilization':{mobCurrentProgress:'couponsSpent',mobCurrentCoupons:'couponsOnHand'},
+ Bullseye:{bullCurrentProgress:'ammoUsed',bullCurrentRounds:'roundsFinished'},
+ 'Total Mobilization':{mobCurrentProgress:'couponsSpent',mobCurrentCoupons:'couponsOnHand',mobCurrentCouponsBought:'couponsBought'},
 };
 function currentEventProgress(cfg,name,start,end,day){
- if(day<start||day>end)return;
+ if(day<start||day>end||cfg.currentEventStatus==='none')return;
  const dayStamp=iso(start),saved=cfg.completedActions?.progress;
  const progress=saved?.start===dayStamp?{...saved}:{start:dayStamp};
  for(const [field,key] of Object.entries(eventProgressInputs[name]||{})){
   const entry=cfg[field],value=Number(entry);
   if(entry==null||entry===''||!Number.isSafeInteger(value)||value<0)continue;
-  progress[key]=key==='mythics'?Math.min(5,value):value;
+  const limit=key==='mythics'?5:key==='roundsFinished'?bullseyeGoalRounds:999999;
+  progress[key]=Math.min(limit,value);
  }
  return Object.keys(progress).length>1?progress:undefined;
 }
@@ -684,7 +689,8 @@ function schedule(cfg){
   weeklyHeaders.push({position,passes:weekPasses,seasonNumber:upcomingPre?Number(cfg.timelineSeason??cfg.passSeason??1)+1:seasonNumber,isSeason,start,end:start+6*DAY,title:timing+' — '+(name||(isSeason&&weekInSeason===0?'Season Starts':'No Hot Deals Event'))+(isSeason&&weekInSeason===0?'':isSeason&&weekInSeason===7?' · Season ends':'') ,detail:'Week of '+iso(start)+' to '+iso(start+6*DAY)+'. '+(phaseNote||'')+(isSeason&&weekInSeason===7?' Season ends at the end of this week.':'')});
   if(!name){markers.push({start,title:cfg.timelineSeason===0&&start<next?'Before Season 1 — event schedule not modeled':'Season Starts',detail:'Season week 1 has none of the four planned Hot Deals events. Save resources; Bounty Hunter starts next week.'});continue;}
   const eventStart=start+DAY,duration=name==='Bullseye'?5:6,end=eventStart+(duration-1)*DAY;
-  events.push({name,start:eventStart,weekStart:start,end,progress:i===0?currentEventProgress(cfg,name,eventStart,end,begin):undefined,deadline:Math.max(begin,end),current:i===0,skip:i===0&&(cfg.finished==='yes'||begin>end),phaseNote});
+  const finished=cfg.currentEventStatus==null?cfg.finished==='yes':cfg.currentEventStatus==='complete'&&begin>=eventStart;
+  events.push({name,start:eventStart,weekStart:start,end,progress:i===0?currentEventProgress(cfg,name,eventStart,end,begin):undefined,deadline:Math.max(begin,end),current:i===0,skip:i===0&&(finished||begin>end),phaseNote});
  }
  return {events,markers,weeklyHeaders,lastDay:anchor+(cfg.weeks*7-1)*DAY};
 }
@@ -716,16 +722,18 @@ function mobilizationRewards(units,previous=0,onHand=0){
  return {purchased,bonus,spend:total-previous,mr};
 }
 function mobilizationPlan(cfg,event){
- const progress=event?.progress,previous=progress?.couponsSpent||0;
+ const progress=event?.progress,previous=progress?.couponsSpent||0,bought=progress?.couponsBought||0;
  const voucherLimit=Math.max(0,(cfg.tmMode==='save'?40:20)-(progress?.mobilizationVouchersUsed||0));
  const available=progress?.couponsOnHand||0;
- if(!previous&&!available)return {bundle:cfg.tmBundle,previous,voucherLimit,onHand:0};
+ if(!previous&&!available&&!bought)return {bundle:cfg.tmBundle,previous,voucherLimit,onHand:0};
  const target=cfg.tmMode==='all'?mobilizationRewards(cfg.tmPacks).spend:cfg.tmMode==='600'?600:400;
- const onHand=previous>=target?0:available;
- let needed=0;
+ // Purchased coupons and bonus coupons already earned can fund any spending still due.
+ const claimed=shopData.mobilization.milestones.filter(m=>m.reward==='coupons'&&m.spend<=previous).reduce((sum,m)=>sum+m.quantity,0);
+ const onHand=previous>=target?0:Math.max(available,bought?bought+claimed-previous:0);
+ let needed=bought?Math.max(0,Math.ceil((cfg.tmPacks*10-bought)/10)):0;
  while(previous+mobilizationRewards(needed,previous,onHand).spend<target)needed++;
  const bundle=needed===0?{units:0,counts:[]}:mobilizationBundle(needed,progress?.mobilizationPacks);
- return {bundle,previous,voucherLimit,target,onHand};
+ return {bundle,previous,bought,voucherLimit,target,onHand};
 }
 
 function passSchedule(cfg,scheduled){
