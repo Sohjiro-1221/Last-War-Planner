@@ -125,6 +125,9 @@ function reviewInventory(){
  byId('todayPositionSummary').textContent=short(draft.today)+' · '+timing+(position.eventStart?' · '+position.event:'');
  byId('todayEventCheck').hidden=!position.eventStart||draft.today<position.eventStart||draft.today>position.eventEnd;
  reviewForm.elements.isFinished.checked=isFinished;
+ byId('todayEventProgress').innerHTML=summary.eventProgress.map(item=>
+  numberField(item.field,'<span>'+esc(item.label)+'</span>',item.value)).join('');
+
  const messages=[];
  if(negative.length)messages.push('Some checked actions need resources from unchecked rows. Review '+negative.join(', ')+' before confirming.');
  const newPacks=vipBought.filter(level=>!draft.settings.vipBought.includes(level)).length;
@@ -147,6 +150,16 @@ reviewForm.addEventListener('submit',event=>{
  for(const [key,value] of Object.entries(flags))form.elements[key].checked=value;
  form.elements.isFinished.checked=reviewForm.elements.isFinished.checked;
  for(const level of vipBought)form.elements['vipBought'+level].checked=true;
+ for(const item of update.progressFields)form.elements[item.field].value='';
+ for(const item of draft.summary.eventProgress){
+  const value=reviewForm.elements[item.field].value;
+  form.elements[item.field].value=value;
+  if(value!==''){
+   carry.progress??={start:position.eventStart};
+   carry.progress[item.key]=Number(value);
+  }else if(carry.progress)delete carry.progress[item.key];
+ }
+ form.elements.eventProgressScope.value=draft.summary.eventProgress.length?update.progressScope(position):'';
  form.elements.completedActions.value=JSON.stringify(carry);
  scheduleControls();
  const next=form.elements.nextSeasonDate;

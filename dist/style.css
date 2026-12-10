@@ -668,11 +668,13 @@ footer .creatorBadge strong{color:inherit}
 .goals .goal.bounty .bountySpendChoice:has(input:checked){border-color:var(--bounty-pink);background:#392033}
 .bountySpendChoice input,.bountyGoldFallback input{accent-color:var(--bounty-pink)}
 .bountyShotTarget{display:inline-flex;align-items:center;gap:4px;font-weight:650;color:var(--bounty-pink)}
-.bountyRewardTotals{display:flex;flex-wrap:wrap;column-gap:12px;row-gap:3px;margin-top:2px;color:#e1c9dc}
+.bountyRewardTotals{display:grid;gap:3px;margin-top:4px;color:#e1c9dc}
 .bountyRewardTotals span{display:inline-flex;align-items:center;gap:3px}
 .bountyRewardTotals .packMetaIcon{width:18px;height:18px}
 .bountyMerchant .eventPack{margin-bottom:0}
-.passFundingCost{line-height:1.45}
+.passFundingCost{display:flex;flex-direction:column;align-items:flex-start;gap:3px;line-height:1.45}
+.passPayment{display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px}
+.passCostOr,.passFrequency{color:var(--muted)}
 .passCost{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .passFundingToggle{margin-bottom:4px}
 @media(min-width:721px){
@@ -685,3 +687,14 @@ footer .creatorBadge strong{color:inherit}
 @media(min-width:900px){
  .goals .glitterFillers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-inline:0}
 }
+
+
+.planTable thead .balanceHeading{text-align:right}
+.clearBountyGoal{margin-top:4px;font-size:.8rem;padding:5px 8px}
+.currentEventControls{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:8px}
+.currentEventControls .statusCheck{flex:1 1 260px;margin:0}
+.currentEventProgress,.todayEventProgress{display:flex;align-items:flex-end;gap:10px 14px;flex-wrap:wrap}
+.currentEventProgress label,.todayEventProgress label{display:grid;gap:5px;font-size:.83rem}
+.currentEventProgress input,.todayEventProgress input{width:100%;min-width:8ch}
+.todayEventProgress:not(:empty){margin-block:10px}
+.currentEventControls[hidden],.currentEventProgress[hidden]{display:none}
