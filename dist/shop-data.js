@@ -228,6 +228,11 @@
     "voucherCoupons": 10,
     "voucherGoldValue": 500
   },
+  "energyLootQuest": [
+    {"paid":20000,"hero":80,"skill":90,"legendary":5},
+    {"paid":30000,"hero":0,"skill":60,"legendary":10},
+    {"paid":40000,"hero":0,"skill":80,"legendary":10}
+  ],
   "weeklyPass": {
     "reset": "weekly",
     "takeAll": {

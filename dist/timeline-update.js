@@ -70,8 +70,11 @@ function readActivity(value){
    event.mobilizationVouchersUsed=within(progress.mobilizationVouchersUsed,40);
   }
   const tmLastMonth=Number.isInteger(saved.tmLastMonth)?saved.tmLastMonth:null;
-  return {passes,progress:event,tmLastMonth};
- }catch{return {passes:{},progress:null,tmLastMonth:null};}
+  const tmLastEvent=typeof saved.tmLastEvent==='string'&&datePattern.test(saved.tmLastEvent)?saved.tmLastEvent:null;
+  const energyPaid=Object.fromEntries(Object.entries(saved.energyPaid||{}).filter(([key])=>datePattern.test(key))
+   .map(([key,paid])=>[key,within(paid,10000000)]).filter(([,paid])=>paid>0));
+  return {passes,progress:event,tmLastMonth,tmLastEvent,energyPaid};
+ }catch{return {passes:{},progress:null,tmLastMonth:null,tmLastEvent:null,energyPaid:{}};}
 }
 
 function reviewRows(settings,rows,display,today){
@@ -135,6 +138,13 @@ function collectReview(settings,review,selected,today){
  const expires=Object.fromEntries(passIds.map(id=>[id,expiryFromCount(settings.asOf,settings[daysField(id)])]));
  const carry=readActivity(JSON.stringify(settings.completedActions||{}));
  carry.passes=Object.fromEntries(Object.entries(carry.passes).filter(([,end])=>end>=today));
+ const energyWindow=position.event==='Total Mobilization'&&position.eventStart<=today&&today<=position.eventEnd?position.eventStart:null;
+ const previousPaid=energyWindow?carry.energyPaid[energyWindow]||0:0;
+ carry.energyPaid=previousPaid?{[energyWindow]:previousPaid}:{};
+ if(settings.tmMode==='save'&&settings.finished==='yes'){
+  const event=engine.schedule(settings).events.find(item=>item.current&&item.name==='Total Mobilization'&&item.start<=start&&start<=item.end);
+  if(event)carry.tmLastEvent=engine.iso(event.start);
+ }
  const activeProgress=position.eventStart&&today>=position.eventStart&&today<=position.eventEnd?eventProgressFields[position.event]:null;
  if(!activeProgress||carry.progress?.start!==position.eventStart||settings.currentEventStatus==='none')carry.progress=null;
  if(carry.progress?.bountyPacksDate&&carry.progress.bountyPacksDate!==today){
@@ -175,6 +185,8 @@ function collectReview(settings,review,selected,today){
   if(row.type==='shop'&&month(row.date)===month(today)&&shopFields[row.item])remaining[shopFields[row.item]]-=row.quantity||0;
   if(row.type==='vip_pack'&&row.vipLevel)vipBought.add(row.vipLevel);
   if(row.paidGold){
+   const paidOn=row.purchaseDate||row.date;
+   if(energyWindow&&energyWindow<=paidOn&&paidOn<=today)carry.energyPaid[energyWindow]=(carry.energyPaid[energyWindow]||0)+row.paidGold;
    if(row.date===today)paid.Daily+=row.paidGold;
    if(monday(engine.date(row.date))===monday(day))paid.Weekly+=row.paidGold;
    if(month(row.date)===month(today))paid.Monthly+=row.paidGold;
@@ -194,6 +206,7 @@ function collectReview(settings,review,selected,today){
   if(row.event==='Total Mobilization'&&row.status==='Met'&&settings.tmMode==='save'){
    const when=new Date(engine.date(row.date));
    carry.tmLastMonth=when.getUTCFullYear()*12+when.getUTCMonth();
+   if(row.start)carry.tmLastEvent=row.start;
   }
   if(row.type==='coin_income'&&carry.progress&&position.eventStart<=row.date&&row.date<=position.eventEnd){
    carry.progress.freeCoins=(carry.progress.freeCoins||0)+(delta.coins||0);

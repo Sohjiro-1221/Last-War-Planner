@@ -167,11 +167,14 @@ function syncCurrentEventControls(selectedPanel){
   remembered.value=scope;
  }
  const selected=selectedPanel||document.querySelector('#event-tabs [aria-selected="true"]')?.getAttribute('aria-controls');
- document.getElementById('currentEventControls').hidden=!active||selected!==eventPanels[active];
+ const selectedEvent=Object.keys(eventPanels).find(name=>eventPanels[name]===selected);
+ const controls=document.getElementById('currentEventControls'),editable=!!active&&active===selectedEvent;
+ controls.hidden=!selectedEvent;
+ controls.disabled=!editable;
  for(const wrapper of form.querySelectorAll('[data-current-progress]')){
-  const matching=wrapper.dataset.currentProgress===active&&form.elements.currentEventStatus.value==='partial';
+  const matching=wrapper.dataset.currentProgress===selectedEvent;
   wrapper.hidden=!matching;
-  for(const input of wrapper.querySelectorAll('input'))input.disabled=!matching;
+  for(const input of wrapper.querySelectorAll('input'))input.disabled=!matching||!editable||form.elements.currentEventStatus.value!=='partial';
  }
 }
 function scheduleControls(){
@@ -272,8 +275,13 @@ function render(){document.getElementById('timelineEmpty').hidden=true;results.h
   ['Decoration Chests',fmt(bountyTotals.decoration||0),'Bounty Hunter milestones'],
   ['Luxury Choice Chests',fmt(bountyTotals.luxury||0),'Bounty Hunter milestones']
  ]:[];
- document.getElementById('planSummary').innerHTML='<h3>End-of-plan summary</h3><div class="grid four metrics">'+[['Paid Gold Equivalent',fmt(forecast.paidGold||0),'Whole cash purchases and Gold packs; bonus excluded'],['Bonus Gold',fmt(forecast.bonusGold||0),'Added to inventory from Gold packs'],['Acquisition dates',fmt(acquisitions.length),acquisitions.length?'First: '+short(acquisitions[0].date):'No extra Gold needed'],['Gold spent',fmt(goldSpent),'Events, passes and VIP packs'],['Ending Gold',fmt(forecast.end.gold),'After all planned actions'],['Passes funded',fmt(forecast.passPurchases||0),'Gold or matching vouchers'],['Pass shortfalls',fmt(forecast.passMisses||0),'Selected passes not funded'],['Gold spent on passes',fmt(forecast.passGold||0),'Excludes voucher redemptions'],['Pass vouchers remaining',fmt((forecast.end.weeklyTakeAll||0)+(forecast.end.advancedPass||0)+(forecast.end.premiumPass||0)+(forecast.end.monthlyPass||0)),'Take All '+fmt(forecast.end.weeklyTakeAll||0)+' · Advanced '+fmt(forecast.end.advancedPass||0)+' · Premium '+fmt(forecast.end.premiumPass||0)+' · Monthly '+fmt(forecast.end.monthlyPass||0)],...bountySummary].map(([label,value,note])=>'<div class="metric"><span>'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></div>').join('')+'</div>';
+ document.getElementById('planSummary').innerHTML='<h3>End-of-plan summary</h3><div class="grid four metrics">'+[['Paid Gold Equivalent',fmt(forecast.paidGold||0),'Whole cash purchases and Gold packs; bonus excluded'],['Bonus Gold',fmt(forecast.bonusGold||0),'Added to inventory from Gold packs'],['Acquisition dates',fmt(acquisitions.length),acquisitions.length?'First: '+short(acquisitions[0].date):'No extra Gold needed'],['Gold spent',fmt(goldSpent),'Events, passes and VIP packs'],['Ending Gold',fmt(forecast.end.gold),'After all planned actions'],['Passes funded',fmt(forecast.passPurchases||0),'Gold or matching vouchers'],['Pass shortfalls',fmt(forecast.passMisses||0),'Selected passes not funded'],['Gold spent on passes',fmt(forecast.passGold||0),'Excludes voucher redemptions'],['Pass vouchers remaining',fmt((forecast.end.weeklyTakeAll||0)+(forecast.end.advancedPass||0)+(forecast.end.premiumPass||0)+(forecast.end.monthlyPass||0)),'Take All '+fmt(forecast.end.weeklyTakeAll||0)+' · Advanced '+fmt(forecast.end.advancedPass||0)+' · Premium '+fmt(forecast.end.premiumPass||0)+' · Monthly '+fmt(forecast.end.monthlyPass||0)],...bountySummary,...energyRewardItems(forecast.energyLootRewards).map(([label,value])=>[label,fmt(value),'Energy Loot Quest'])].map(([label,value,note])=>'<div class="metric"><span>'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></div>').join('')+'</div>';
 }
+function energyRewardItems(rewards){
+ return [['Hero Choice Chests',rewards?.hero,'heroChoice'],['Skill Choice Chests',rewards?.skill],['Legendary Blueprints',rewards?.legendary,'legendaryBlueprint']]
+  .filter(([,amount])=>amount>0);
+}
+
 function bountyRewards(rewards){
  const {decoration=0,luxury=0}=rewards||{};
  return [[decoration,'Decoration Chest'],[luxury,'Luxury Choice Chest']]
@@ -390,6 +398,13 @@ function bountyActionSteps(row){
  return lines;
 }
 function actionText(r,cost){
+ if(r.type==='energy_loot'){
+  const rewards=energyRewardItems(r.energyReward);
+  return '<span class="actionEvent">Total Mobilization · Energy Loot Quest</span><span class="actionStep">Claim rewards at '+
+   resourceText(fmt(r.energyMilestone)+' Gold')+' equivalent paid</span>'+rewards.map(([name,amount,icon])=>
+    '<span class="actionStep"><span class="resourceMark luxuryChest">'+(icon?'<img class="resourceIcon" src="assets/'+icon+'.png" alt="" width="20" height="20">':'')+
+    fmt(amount)+' '+name+'</span></span>').join('');
+ }
  if(r.type==='bounty_income')return '<span class="actionEvent">Hot Deals · Bounty Hunter</span>'+r.items.map(item=>'<span class="actionStep">'+resourceText(item)+'</span>').join('');
  if(r.type==='goal_shortfall'){const parts=[];if(r.missingSpend)parts.push('Spend '+fmt(r.missingSpend)+' more Coins to reach 1,000');if(r.missingCoins)parts.push('Need '+fmt(r.missingCoins)+' more coins');if(r.missingCoins>0&&r.glitterPacks){let remaining=r.missingCoins;const ii=Math.min(Math.max(0,6-(r.glitterPacks.valueII||0)),Math.ceil(remaining/80));remaining=Math.max(0,remaining-ii*80);const iii=Math.min(Math.max(0,15-(r.glitterPacks.valueIII||0)),Math.ceil(remaining/100));if(ii)parts.push('Unfunded: '+ii+' Glitter Coin Value Pack II using '+fmt(ii*5000)+' Silver');if(iii)parts.push('Unfunded: '+iii+' Glitter Coin Value Pack III using '+fmt(iii*10000)+' Silver');if(remaining>iii*100)parts.push('Silver coin-pack limits cannot cover the remaining '+fmt(remaining-iii*100)+' Coins');}else if(r.extraSilver!=null&&r.extraSilver>0)parts.push(fmt(r.extraSilver)+' additional Silver for coin packs');return '<span class="actionEvent">Hot Deals · Glittering Market</span><span class="actionStep"><strong>'+resourceText(r.title.replace(/\bMR\b/g,'Mythic Blueprints'))+'</strong></span>'+parts.map(text=>'<span class="actionStep">'+resourceText(text)+'</span>').join('');}
 
@@ -663,7 +678,7 @@ document.getElementById('settingsFile').addEventListener('change',async event=>{
    throw Error('Choose a file from Export Settings or Export Timeline.');
   }
   migrateEventSettings(values);
-  const newDefaults={bountyBullets:'0',bountyUseSavedGold:false,bountyVoucherPacks:'0',hotDealsUseGold:false,seasonPassUseGold:true,weaponPassUseGold:true,eventProgressScope:'',...Object.fromEntries(currentProgressInputs().map(input=>[input.name,'']))};
+  const newDefaults={bountyBullets:'0',bountyUseSavedGold:false,bountyVoucherPacks:'0',hotDealsUseGold:false,seasonPassUseGold:true,weaponPassUseGold:true,vipTimeWithMobilization:true,eventProgressScope:'',...Object.fromEntries(currentProgressInputs().map(input=>[input.name,'']))};
   for(const [name,value] of Object.entries(newDefaults))if(!Object.hasOwn(values,name))values[name]=value;
   for(const el of fields){
    if(el.name==='completedActions'&&!Object.hasOwn(values,el.name))values[el.name]='';

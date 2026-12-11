@@ -101,6 +101,7 @@ function reviewEventProgress(summary){
  const layout=byId('currentEventControls').cloneNode(true);
  layout.removeAttribute('id');
  layout.hidden=false;
+ layout.disabled=false;
  const wrappers=[...layout.querySelectorAll('[data-current-progress]')];
  const active=wrappers.find(wrapper=>wrapper.dataset.currentProgress===summary.position.event);
  for(const wrapper of wrappers)if(wrapper!==active)wrapper.remove();
@@ -110,7 +111,7 @@ function reviewEventProgress(summary){
  for(const radio of radios)radio.checked=radio.value===summary.currentEventStatus;
  function syncSelection(){
   const partial=radios.some(radio=>radio.checked&&radio.value==='partial');
-  active.hidden=!partial;
+  active.hidden=false;
   input.disabled=!partial;
  }
  layout.addEventListener('change',syncSelection);
@@ -172,6 +173,7 @@ reviewForm.addEventListener('submit',event=>{
  for(const [key,value] of Object.entries(flags))form.elements[key].checked=value;
  const currentEventStatus=reviewForm.elements.currentEventStatus?.value||'none';
  form.elements.currentEventStatus.value=currentEventStatus;
+ if(currentEventStatus==='complete'&&position.event==='Total Mobilization'&&draft.settings.tmMode==='save')carry.tmLastEvent=position.eventStart;
  for(const level of vipBought)form.elements['vipBought'+level].checked=true;
  for(const item of update.progressFields)form.elements[item.field].value='';
  for(const item of eventProgress){
