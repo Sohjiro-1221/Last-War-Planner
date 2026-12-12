@@ -596,9 +596,8 @@ footer .creatorBadge strong{color:inherit}
 .todayCountGrid .resourceMark{min-width:0;overflow-wrap:anywhere}
 .todayCountGrid :is(.inventoryIcon,.passRewardIcon){flex:none;width:28px;height:28px;object-fit:contain}
 .todayCountGrid input{min-width:0;width:100%;margin:0}
-.todayPassDays{margin-top:12px}
-.todayPassDays summary{padding:10px 0}
-.todayPassDays .todayCountGrid{margin:6px 0 12px}
+.today-goal-progress{margin-top:16px}
+.today-goal-progress h3{margin:0 0 12px}
 #todayEventCheck{margin:10px 0 0}
 #todayEventCheck[hidden]{display:none}
 @media(max-width:620px){
@@ -704,7 +703,7 @@ footer .creatorBadge strong{color:inherit}
 .current-goal-progress .sectionHead{margin-bottom:16px}
 .current-goal-progress .currentEventControls{margin:0}
 .current-progress-groups{display:grid;gap:14px}
-#currentPassProgress{display:contents}
+.current-pass-progress{display:contents}
 .current-progress-group{min-width:0;margin:0;padding:10px 12px 12px;border:1px solid var(--line);border-radius:8px;background:#131822}
 .current-progress-group>legend{padding:0 6px;font-weight:600}
 .current-progress-group>.hint{margin:0 0 8px}
@@ -721,15 +720,22 @@ footer .creatorBadge strong{color:inherit}
 .current-progress-pass input{flex:none}
 .current-progress-pass:has(input:checked){border-color:#716591;background:#1f1d2e}
 @media(max-width:450px){.current-progress-group{padding-inline:8px}.current-progress-count{padding-inline:6px}}
-.todayEventProgress:not(:empty){margin-block:10px}
 
 
 .currentEventControls:disabled{opacity:.65}
 .currentEventProgress input:disabled{opacity:.6;cursor:not-allowed}
 .aboutSetupGuide{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
-.tmLootRewards{display:grid;gap:5px;border-top:1px solid #305443;padding-top:6px;font-size:.78rem;line-height:1.4}
-.tmLootHeading{font-weight:600;color:#a8bdaf}
-.tmLootList{display:grid;gap:4px}
-.tmLootItem{display:flex;align-items:flex-start;gap:5px}
+.tmLootList{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ grid-template-rows:repeat(3,auto);
+ grid-auto-flow:column;
+ gap:4px 12px;
+ border-top:1px solid #305443;
+ padding-top:6px;
+ font-size:.78rem;
+ line-height:1.4;
+}
+.tmLootItem{display:flex;align-items:flex-start;gap:5px;min-width:0;overflow-wrap:anywhere}
 .tmLootItem img{flex:none;object-fit:contain}
 .vipEnergyChoice{margin-top:14px}

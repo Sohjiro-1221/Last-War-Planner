@@ -85,11 +85,12 @@ function inventoryLabel(field){
  return label.outerHTML;
 }
 
-function numberField(field,labelMarkup,value){
+function numberField(field,labelMarkup,value,labelClass=''){
  const source=form.elements[field],required=source.required?' required':'';
  const max=source.max?' max="'+esc(source.max)+'"':'';
  const placeholder=source.placeholder?' placeholder="'+esc(source.placeholder)+'"':'';
- return '<label>'+labelMarkup+'<input type="number" name="'+esc(field)+'" min="0" step="1" value="'+esc(value)+
+ const styling=labelClass?' class="'+esc(labelClass)+'"':'';
+ return '<label'+styling+'>'+labelMarkup+'<input type="number" name="'+esc(field)+'" min="0" step="1" value="'+esc(value)+
   '"'+max+placeholder+required+'></label>';
 }
 
@@ -97,14 +98,15 @@ function reviewEventProgress(summary){
  const container=byId('todayEventProgress');
  container.replaceChildren();
  const [item]=summary.eventProgress;
- if(!item||summary.position.event==='Total Mobilization')return;
+ container.hidden=!item||summary.position.event==='Total Mobilization';
+ if(container.hidden)return false;
  const layout=byId('currentEventControls').cloneNode(true);
  layout.removeAttribute('id');
  layout.hidden=false;
  layout.disabled=false;
  const legend=layout.querySelector('legend');
  legend.removeAttribute('id');
- legend.textContent=summary.position.event;
+ legend.textContent=summary.position.event+' Rewards';
  const wrappers=[...layout.querySelectorAll('[data-current-progress]')];
  const active=wrappers.find(wrapper=>wrapper.dataset.currentProgress===summary.position.event);
  for(const wrapper of wrappers)if(wrapper!==active)wrapper.remove();
@@ -120,6 +122,26 @@ function reviewEventProgress(summary){
  layout.addEventListener('change',syncSelection);
  syncSelection();
  container.append(layout);
+ return true;
+}
+
+function reviewGoalProgress(summary){
+ const {settings,today}=draft,{position,days,carry}=summary;
+ const day=CrystalEngine.date(today);
+ const active=position.eventStart&&position.eventStart<=today&&today<=position.eventEnd;
+ const event=active?{name:position.event,start:CrystalEngine.date(position.eventStart)}:null;
+ const scheduled=update.scheduleThrough(settings,today);
+ const hasRewards=reviewEventProgress(summary);
+ const hasPacks=renderEventPackProgress(settings,event,day,carry,byId('todayEventPackProgress'));
+ const hasPasses=renderCurrentPassProgress(settings,scheduled,day,carry,byId('todayCurrentPassProgress'));
+ const selectedPasses=update.passIds.filter(id=>update.mallPassSelected(settings,id));
+ byId('todayMallProgress').hidden=!selectedPasses.length;
+ byId('todayPassFields').innerHTML=selectedPasses.map(id=>{
+  const field=update.daysField(id),{label,icon}=mallPassDisplay(id,position.passSeason);
+  const markup='<span class="current-progress-item"><img class="packMetaIcon" src="'+esc(icon)+'" alt="" width="20" height="20">'+esc(label)+'</span>';
+  return numberField(field,markup,days[field],'current-progress-count');
+ }).join('');
+ byId('todayProgressEmpty').hidden=!!(hasRewards||hasPacks||hasPasses||selectedPasses.length);
 }
 
 function reviewInventory(){
@@ -137,24 +159,17 @@ function reviewInventory(){
   return;
  }
  draft.summary=summary;
- const {position,values,remaining,days,negative,vipBought}=summary;
+ const {position,values,remaining,negative,vipBought}=summary;
  const cards=[
   ['Your Inventory',Object.keys(update.inventory).map(field=>numberField(field,inventoryLabel(field),Math.max(0,values[field]))).join('')],
   ['Crystal Shop Inventory',Object.entries(update.shop).map(([field,[,cap]])=>numberField(field,inventoryLabel(field),Math.max(0,Math.min(cap,remaining[field])))).join('')],
  ];
  byId('todayInventoryFields').innerHTML=cards.map(([title,body])=>'<fieldset><legend>'+title+'</legend><div class="todayCountGrid">'+body+'</div></fieldset>').join('');
- const selectedPasses=update.passIds.filter(id=>update.mallPassSelected(draft.settings,id));
- byId('todayPassFields').closest('details').hidden=!selectedPasses.length;
- byId('todayPassFields').innerHTML=selectedPasses.map(id=>{
-  const field=update.daysField(id),{label,icon}=mallPassDisplay(id,position.passSeason);
-  const markup='<span><img class="passRewardIcon" src="'+esc(icon)+'" alt="" width="32" height="32"><span class="resourceMark pass">'+esc(label)+'</span></span>';
-  return numberField(field,markup,days[field]);
- }).join('');
  const timing=position.seasonTiming.startsWith('week')?'Season '+position.passSeason+' · Week '+position.seasonTiming.slice(4):
   position.seasonTiming.startsWith('pre')?'Pre-Season S'+(position.passSeason+1)+' · Week '+position.seasonTiming.slice(3):
   position.seasonTiming==='post'?'Post-Season S'+position.passSeason+' · Week '+position.phaseWeek:'Season 0';
  byId('todayPositionSummary').textContent=short(draft.today)+' · '+timing+(position.eventStart?' · '+position.event:'');
- reviewEventProgress(summary);
+ reviewGoalProgress(summary);
 
  const messages=[];
  if(negative.length)messages.push('Some checked actions need resources from unchecked rows. Review '+negative.join(', ')+' before confirming.');
@@ -165,6 +180,19 @@ function reviewInventory(){
  showStep(true);
 }
 byId('reviewTodayInventory').addEventListener('click',reviewInventory);
+
+function updateDraftPurchase(input){
+ if(!draft?.summary||!input.validity?.valid)return;
+ const {carry,position}=draft.summary;
+ updateGoalPurchase(input,carry,position.eventStart,draft.today);
+}
+
+reviewForm.addEventListener('input',event=>{
+ if(event.target.dataset.eventPackId!=null)updateDraftPurchase(event.target);
+});
+reviewForm.addEventListener('change',event=>{
+ if(event.target.dataset.currentPassKey||event.target.dataset.eventPackId!=null)updateDraftPurchase(event.target);
+});
 
 reviewForm.addEventListener('submit',event=>{
  event.preventDefault();

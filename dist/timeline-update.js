@@ -28,6 +28,8 @@ const progressFields=Object.values(eventProgressFields);
 const progressScope=position=>position.eventStart?position.event+'@'+position.eventStart:'';
 const bountyPackCounters={valueII:'bountyValueII',valueIII:'bountyValueIII',goldPremium:'bountyGoldPremium',goldLuxury:'bountyGoldLuxury',voucherV:'bountyVoucherPacks'};
 const bountyDailyLimits={goldPremium:1,goldLuxury:1,voucherV:3};
+const dailyGoldKeys={bountyGoldPremium:'goldPremium',bountyGoldLuxury:'goldLuxury'};
+const eventPacks=new Map(Object.values(engine.eventProgressPacks).flat().map(pack=>[String(pack.id),pack]));
 const datePattern=/^\d{4}-\d\d-\d\d$/;
 const within=(value,limit)=>Math.max(0,Math.min(limit,Math.floor(Number(value)||0)));
 const progressValue=(item,value)=>within(Number(value)-(item.offset||0),item.max??eventProgressLimit);
@@ -38,9 +40,73 @@ const month=value=>value.slice(0,7);
 const gameDate=(now=Date.now())=>new Date(now-RESET_UTC).toISOString().slice(0,10);
 const nextGameReset=(now=Date.now())=>engine.date(gameDate(now))+DAY+RESET_UTC;
 
+const eventPackLimit=pack=>Object.hasOwn(dailyGoldKeys,pack.id)?1:pack.limit;
+function bountyDayIndex(progress,day){
+ if(!datePattern.test(day)||!datePattern.test(progress?.start))return -1;
+ const index=(Date.parse(day+'T00:00:00Z')-Date.parse(progress.start+'T00:00:00Z'))/DAY;
+ return index>=0&&index<6?index:-1;
+}
+function bountyGoldHistory(progress){
+ const history=Object.fromEntries(Object.entries(progress.bountyDailyPacks||{})
+  .filter(([day])=>bountyDayIndex(progress,day)>=0)
+  .map(([day,counts])=>[day,Object.fromEntries(Object.values(dailyGoldKeys)
+   .filter(key=>counts?.[key]!=null).map(key=>[key,within(counts[key],1)]))]));
+ const legacy=progress.bountyPacksDate;
+ for(const key of Object.values(dailyGoldKeys)){
+  if(bountyDayIndex(progress,legacy)<0||!progress.bountyPacksToday?.[key]||history[legacy]?.[key]!=null)continue;
+  (history[legacy]??={})[key]=1;
+ }
+ return history;
+}
+function eventPackValue(progress,id,day){
+ const pack=eventPacks.get(String(id));
+ if(!pack||!progress)return 0;
+ const key=dailyGoldKeys[id];
+ if(!key)return within(typeof pack.id==='number'?progress.mobilizationPacks?.[id]:progress[id],pack.limit);
+ const elapsed=bountyDayIndex(progress,day);
+ if(elapsed<0)return 0;
+ const history=bountyGoldHistory(progress);
+ if(history[day]?.[key]!=null)return history[day][key];
+ const recorded=Object.entries(history).filter(([,counts])=>Object.hasOwn(counts,key));
+ const unknownBought=(progress[id]||0)-recorded.reduce((count,[,counts])=>count+counts[key],0);
+ const unknownEarlier=elapsed-recorded.filter(([date])=>date<day).length;
+ // An undated purchase can only be assigned to today when it cannot fit in earlier days.
+ return within(unknownBought-unknownEarlier,1);
+}
+function projectBountyDay(progress,day){
+ if(bountyDayIndex(progress,day)<0||!progress.bountyDailyPacks?.[day])return;
+ const counts=Object.fromEntries(Object.entries(dailyGoldKeys).map(([id,key])=>[key,eventPackValue(progress,id,day)]));
+ counts.voucherV=progress.bountyPacksDate===day?(progress.bountyPacksToday?.voucherV||0):0;
+ progress.bountyPacksDate=day;
+ progress.bountyPacksToday=counts;
+}
+function setEventPackValue(progress,id,day,value){
+ const pack=eventPacks.get(String(id));
+ if(!pack)return;
+ const count=within(value,eventPackLimit(pack)),key=dailyGoldKeys[id];
+ if(key){
+  if(bountyDayIndex(progress,day)<0)return;
+  const prior=eventPackValue(progress,id,day);
+  const history=bountyGoldHistory(progress);
+  (history[day]??={})[key]=count;
+  progress.bountyDailyPacks=history;
+  progress[id]=within((progress[id]||0)+count-prior,pack.limit);
+  if(!progress.bountyPacksDate||day>=progress.bountyPacksDate)projectBountyDay(progress,day);
+ }else if(typeof pack.id==='number'){
+  (progress.mobilizationPacks??=[0,0,0,0,0])[id]=count;
+ }else{
+  progress[id]=count;
+  if(id==='bountyVoucherPacks'&&progress.bountyPacksToday)progress.bountyPacksToday.voucherV=Math.min(count,progress.bountyPacksToday.voucherV||0);
+ }
+}
+
+function scheduleThrough(settings,today){
+ const week=monday(engine.date(today)),start=monday(engine.date(settings.asOf));
+ return engine.schedule({...settings,weeks:Math.max(settings.weeks,Math.round((week-start)/(7*DAY))+1)});
+}
 function positionAt(settings,today){
- const day=engine.date(today),week=monday(day),start=monday(engine.date(settings.asOf));
- const schedule=engine.schedule({...settings,weeks:Math.max(settings.weeks,Math.round((week-start)/(7*DAY))+1)});
+ const week=monday(engine.date(today));
+ const schedule=scheduleThrough(settings,today);
  const slot=schedule.weeklyHeaders?.find(header=>header.start===week)?.position;
  const event=schedule.events.find(item=>item.weekStart===week);
  const position=slot||{passSeason:0,seasonTiming:'none',phaseWeek:1,event:null,nextSeasonDate:'unknown'};
@@ -51,7 +117,7 @@ function positionAt(settings,today){
  };
 }
 
-function readActivity(value){
+function readActivity(value,day){
  try{
   const saved=JSON.parse(value);
   const passes=Object.fromEntries(Object.entries(saved.passes||{}).filter(([key,end])=>
@@ -68,6 +134,9 @@ function readActivity(value){
    event.bountyPacksToday=Object.fromEntries(Object.entries(bountyDailyLimits).map(([key,limit])=>[key,within(progress.bountyPacksToday?.[key],limit)]));
   }
   if(event){
+   const history=bountyGoldHistory(progress);
+   if(Object.keys(history).length)event.bountyDailyPacks=history;
+   projectBountyDay(event,day);
    if(progress.freeCoins==null)delete event.freeCoins;
    if(progress.roundsFinished==null)delete event.roundsFinished;
    if(Array.isArray(progress.mobilizationPacks))event.mobilizationPacks=[1,1,1,2,2].map((limit,index)=>within(progress.mobilizationPacks[index],limit));
@@ -122,6 +191,10 @@ function collectBountyProgress(progress,row,today){
  for(const [key,field] of Object.entries(bountyPackCounters)){
   const count=purchases[key]||0;
   if(!count)continue;
+  if(Object.hasOwn(dailyGoldKeys,field)){
+   setEventPackValue(progress,field,row.date,1);
+   continue;
+  }
   progress[field]=(progress[field]||0)+count;
   if(row.date!==today||!Object.hasOwn(bountyDailyLimits,key))continue;
   if(progress.bountyPacksDate!==today){
@@ -241,6 +314,11 @@ function collectReview(settings,review,selected,today){
   }
   if(row[activeProgress.rowKey])progress[activeProgress.key]=within((progress[activeProgress.key]||0)+row[activeProgress.rowKey],eventProgressLimit);
  }
+ if(carry.progress?.bountyPacksDate&&carry.progress.bountyPacksDate!==today){
+  delete carry.progress.bountyPacksDate;
+  delete carry.progress.bountyPacksToday;
+ }
+ if(carry.progress)projectBountyDay(carry.progress,today);
  const negative=[...Object.entries(values).filter(([,n])=>n<0).map(([key])=>inventory[key][1]),
   ...Object.entries(remaining).filter(([,n])=>n<0).map(([key])=>shop[key][2]+' shop stock')];
  const budgets={};
@@ -256,5 +334,5 @@ function collectReview(settings,review,selected,today){
  return {position,values,remaining,days,budgets,carry,eventProgress,currentEventStatus,vipBought:[...vipBought],isFinished:currentEventStatus==='complete',negative};
 }
 
-root.TimelineUpdate={inventory,shop,passIds,weeklyPassIds,daysField,mallPassSelected,gameDate,nextGameReset,readActivity,reviewRows,collectReview,progressFields,progressScope,progressValue};
+root.TimelineUpdate={inventory,shop,passIds,weeklyPassIds,daysField,mallPassSelected,gameDate,nextGameReset,readActivity,reviewRows,collectReview,progressFields,progressScope,progressValue,eventPackLimit,eventPackValue,setEventPackValue,scheduleThrough};
 })(globalThis);
