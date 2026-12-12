@@ -741,6 +741,10 @@ function currentEventProgress(cfg,name,start,end,day){
   const limit=key==='mythics'?5:key==='roundsFinished'?bullseyeGoalRounds:999999;
   progress[key]=Math.min(limit,value);
  }
+ if(name==='Bullseye'){
+  const round=Number(cfg.bullCurrentRound);
+  if(Number.isInteger(round)&&round>=1&&round<=bullseyeGoalRounds)progress.roundsFinished=round-1;
+ }
  return Object.keys(progress).length>1?progress:undefined;
 }
 

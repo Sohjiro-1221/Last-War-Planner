@@ -97,7 +97,7 @@ function reviewEventProgress(summary){
  const container=byId('todayEventProgress');
  container.replaceChildren();
  const [item]=summary.eventProgress;
- if(!item)return;
+ if(!item||summary.position.event==='Total Mobilization')return;
  const layout=byId('currentEventControls').cloneNode(true);
  layout.removeAttribute('id');
  layout.hidden=false;
@@ -175,17 +175,22 @@ reviewForm.addEventListener('submit',event=>{
  }
  for(const [key,value] of Object.entries(budgets))form.elements[key].value=value;
  for(const field of ['asOf','passSeason','seasonTiming','phaseWeek','event'])form.elements[field].value=position[field];
- const currentEventStatus=reviewForm.elements.currentEventStatus?.value||'none';
+ const currentEventStatus=reviewForm.elements.currentEventStatus?.value??draft.summary.currentEventStatus;
  form.elements.currentEventStatus.value=currentEventStatus;
  if(currentEventStatus==='complete'&&position.event==='Total Mobilization'&&draft.settings.tmMode==='save')carry.tmLastEvent=position.eventStart;
  for(const level of vipBought)form.elements['vipBought'+level].checked=true;
- for(const item of update.progressFields)form.elements[item.field].value='';
+ for(const item of update.progressFields){
+  const input=form.elements[item.field];
+  if(input)input.value='';
+ }
  for(const item of eventProgress){
-  const value=currentEventStatus==='partial'?reviewForm.elements[item.field].value:'';
+  const reviewed=reviewForm.elements[item.field];
+  if(!reviewed)continue;
+  const value=currentEventStatus==='partial'?reviewed.value:'';
   form.elements[item.field].value=value;
   if(value!==''){
    carry.progress??={start:position.eventStart};
-   carry.progress[item.key]=Number(value);
+   carry.progress[item.key]=update.progressValue(item,value);
   }else if(carry.progress&&currentEventStatus!=='complete')delete carry.progress[item.key];
  }
  form.elements.eventProgressScope.value=eventProgress.length?update.progressScope(position):'';

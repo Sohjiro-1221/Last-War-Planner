@@ -126,7 +126,7 @@ assert.equal(legacyBull.roundsFinished,undefined,'Legacy Ammo usage is not overr
 const zeroRounds=update.readActivity(JSON.stringify({progress:{start:bountyStart,roundsFinished:0}})).progress;
 assert.equal(zeroRounds.roundsFinished,0);
 
-const bullSettings={...base,event:'Bullseye',currentEventStatus:'partial',bullCurrentRounds:7,silver:5000,ammo:40};
+const bullSettings={...base,event:'Bullseye',currentEventStatus:'partial',bullCurrentRound:8,silver:5000,ammo:40};
 const bullWindow={event:'Bullseye',start:bountyStart,end:today};
 const bullRows=[
  {type:'event_purchase',date:today,...bullWindow,status:'Met',silver:5000,balance:{crystals:10000,gold:1000,ammo:50}},
@@ -135,7 +135,8 @@ const bullRows=[
 const bullReview=update.reviewRows(bullSettings,bullRows,bullRows.map(row=>({...row,reviewRows:[row]})),today);
 const bullPacks=update.collectReview(bullSettings,bullReview,new Set([0]),today);
 assert.equal(bullPacks.currentEventStatus,'partial');
-assert.deepEqual(Array.from(bullPacks.eventProgress,item=>[item.field,item.value]),[['bullCurrentRounds',7]]);
+assert.deepEqual(Array.from(bullPacks.eventProgress,item=>[item.field,item.value]),[['bullCurrentRound',8]]);
+assert.equal(bullPacks.carry.progress.roundsFinished,7);
 assert.equal(bullPacks.carry.progress.ammoPacks,1);
 const bullComplete=update.collectReview(bullSettings,bullReview,new Set([0,1]),today);
 assert.equal(bullComplete.currentEventStatus,'complete');

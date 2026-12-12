@@ -674,7 +674,7 @@ footer .creatorBadge strong{color:inherit}
 .bountyMerchant .eventPack{margin-bottom:0}
 .check .passFundingCost{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;line-height:1.45}
 .passPayment{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
-.passCostOr,.passFrequency{color:var(--muted);white-space:nowrap}
+.passCostOr{color:var(--muted);white-space:nowrap}
 .passCost{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .passFundingToggle{margin-bottom:4px}
 @media(min-width:721px){
@@ -698,7 +698,6 @@ footer .creatorBadge strong{color:inherit}
 .currentEventProgress{padding-top:8px}
 .currentEventProgress label{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;gap:7px 10px;font-size:.83rem}
 .currentEventProgress input{max-width:108px;min-height:36px;padding:7px 8px}
-.currentEventProgress .resourceMark{display:inline-flex;align-items:center;gap:4px}
 .current-goal-progress .sectionHead{margin-bottom:16px}
 .current-goal-progress .currentEventControls{margin:0}
 .current-progress-groups{display:grid;gap:14px}
@@ -722,17 +721,14 @@ footer .creatorBadge strong{color:inherit}
 .todayEventProgress:not(:empty){margin-block:10px}
 
 
-.passFrequency::before{content:"·";margin-right:6px}
 .currentEventControls:disabled{opacity:.65}
 .currentEventProgress input:disabled{opacity:.6;cursor:not-allowed}
 .aboutSetupGuide{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
-.energyLootQuest{grid-column:1/-1}
-.energyLootQuest>p{font-size:.86rem;color:var(--muted);margin:4px 0 10px}
-.energyLootTiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.energyLootTiers article{padding:10px 12px;background:#192130;border:1px solid var(--line);border-radius:7px}
-.energyLootTiers h3{display:flex;align-items:center;gap:5px;margin:0 0 6px;font-size:1rem}
-.energyLootTiers ul{padding:0;margin:0;list-style:none;display:grid;gap:4px}
-.energyLootTiers li{display:flex;align-items:center;gap:4px;font-size:.84rem}
-.tmMonthlyAverage{display:block;color:var(--muted);font-size:.75rem;margin-top:3px}
+.tmLootRewards{display:grid;gap:5px;border-top:1px solid #305443;padding-top:6px;font-size:.78rem;line-height:1.4}
+.tmLootHeading{font-weight:600;color:#a8bdaf}
+.tmChoice .tmLootHeading small{display:inline;margin:0 0 0 4px;font-size:.7rem;font-weight:400;color:var(--muted)}
+.tmLootList{display:grid;gap:4px}
+.tmLootItem{display:flex;align-items:flex-start;gap:5px}
+.tmLootItem img{flex:none;object-fit:contain}
+.tmChoice .tmRewardAverage{display:block;color:var(--muted);font-size:.75rem;margin:1px 0 0}
 .vipEnergyChoice{margin-top:14px}
-@media(max-width:650px){.energyLootTiers{grid-template-columns:minmax(0,1fr)}}

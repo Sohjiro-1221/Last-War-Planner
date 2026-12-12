@@ -19,7 +19,7 @@ const collectionTypes=new Set(['income','coin_income','ammo_income','bounty_inco
 const eventProgressFields={
  'Bounty Hunter':{field:'bountyCurrentProgress',key:'bountyShots',rowKey:'bountyBulletsShot',label:'Bounty Bullets Used'},
  'Glittering Market':{field:'glitterCurrentProgress',key:'coinsSpent',rowKey:'coinsSpent',label:'Coins Spent'},
- 'Bullseye':{field:'bullCurrentRounds',key:'roundsFinished',label:'Rounds Finished',max:20},
+ 'Bullseye':{field:'bullCurrentRound',key:'roundsFinished',label:'Current Round',max:20,offset:1},
  'Total Mobilization':{field:'mobCurrentCouponsBought',key:'couponsBought',rowKey:'couponsPurchased',label:'Coupons Bought'},
 };
 const eventProgressLimit=999999;
@@ -29,6 +29,7 @@ const bountyPackCounters={valueII:'bountyValueII',valueIII:'bountyValueIII',gold
 const bountyDailyLimits={goldPremium:1,goldLuxury:1,voucherV:3};
 const datePattern=/^\d{4}-\d\d-\d\d$/;
 const within=(value,limit)=>Math.max(0,Math.min(limit,Math.floor(Number(value)||0)));
+const progressValue=(item,value)=>within(Number(value)-(item.offset||0),item.max??eventProgressLimit);
 const daysField=id=>id==='monthly'?'monthlyDaysLeft':'weeklyDays_'+id;
 const mallPassSelected=(settings,id)=>!!settings['pass_'+id]&&(id==='monthly'||id==='takeAll'||!settings.pass_takeAll);
 const monday=day=>day-((new Date(day).getUTCDay()+6)%7)*DAY;
@@ -162,14 +163,17 @@ function collectReview(settings,review,selected,today){
   progress.freeCoins=days*60;
  }
  const startingInEvent=activeProgress&&settings.asOf>=position.eventStart&&settings.asOf<=position.eventEnd;
- const entered=startingInEvent?settings[activeProgress.field]:null;
+ let entered=startingInEvent?settings[activeProgress.field]:null;
+ if(startingInEvent&&position.event==='Bullseye'&&entered==null&&settings.bullCurrentRounds!=null&&settings.bullCurrentRounds!==''){
+  entered=Number(settings.bullCurrentRounds)+1;
+ }
  let currentEventStatus='none';
  if(startingInEvent){
   const hasProgress=entered!=null&&entered!==''||carry.progress?.[activeProgress.key]>0;
   currentEventStatus=settings.currentEventStatus??(settings.finished==='yes'?'complete':hasProgress?'partial':'none');
   if(currentEventStatus==='partial'&&entered!=null&&entered!==''){
    const progress=carry.progress??={start:position.eventStart};
-   progress[activeProgress.key]=within(entered,activeProgress.max??eventProgressLimit);
+   progress[activeProgress.key]=progressValue(activeProgress,entered);
   }
  }
  const vipBought=new Set(settings.vipBought||[]);
@@ -243,9 +247,10 @@ function collectReview(settings,review,selected,today){
   budgets['gold'+kind+'Left']=remainingBudget==null||remainingBudget===limit?'':remainingBudget;
  }
  const days=Object.fromEntries(Object.entries(expires).map(([id,end])=>[daysField(id),end>day?(end-day)/DAY-1:'']));
- const eventProgress=activeProgress?[{...activeProgress,value:carry.progress?.[activeProgress.key]??''}]:[];
+ const recorded=carry.progress?.[activeProgress?.key];
+ const eventProgress=activeProgress?[{...activeProgress,value:recorded==null?'':Math.min(activeProgress.max??eventProgressLimit,recorded+(activeProgress.offset||0))}]:[];
  return {position,values,remaining,days,budgets,carry,eventProgress,currentEventStatus,vipBought:[...vipBought],isFinished:currentEventStatus==='complete',negative};
 }
 
-root.TimelineUpdate={inventory,shop,passIds,daysField,mallPassSelected,gameDate,nextGameReset,readActivity,reviewRows,collectReview,progressFields,progressScope};
+root.TimelineUpdate={inventory,shop,passIds,daysField,mallPassSelected,gameDate,nextGameReset,readActivity,reviewRows,collectReview,progressFields,progressScope,progressValue};
 })(globalThis);

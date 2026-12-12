@@ -119,6 +119,11 @@ const today=new Date(),localDate=t=>t.getFullYear()+'-'+String(t.getMonth()+1).p
 form.elements.asOf.value=localDate(today);
 function migrateEventSettings(settings){
  if(settings.bountyGoal==null||settings.bountyGoal==='0')settings.bountyGoal='1000';
+ const finishedRounds=Number(settings.bullCurrentRounds);
+ if(settings.bullCurrentRound==null&&settings.bullCurrentRounds!=null&&settings.bullCurrentRounds!==''&&Number.isInteger(finishedRounds)&&finishedRounds>=0&&finishedRounds<=20){
+  settings.bullCurrentRound=String(Math.min(20,finishedRounds+1));
+  if(finishedRounds===20&&settings.currentEventStatus==='partial')settings.currentEventStatus='complete';
+ }
  if(settings.currentEventStatus!=null)return;
  const saved=TimelineUpdate.readActivity(settings.completedActions||'');
  const [event,start]=String(settings.eventProgressScope||'').split('@');
@@ -172,19 +177,25 @@ function syncCurrentGoalProgress(){
  }
 
  const controls=document.getElementById('currentEventControls');
- controls.hidden=controls.disabled=!event;
- document.getElementById('currentEventProgressTitle').textContent=event?active+' Rewards':'Current Event Rewards';
+ const hasRewards=!!event&&active!=='Total Mobilization';
+ controls.hidden=controls.disabled=!hasRewards;
+ document.getElementById('currentEventProgressTitle').textContent=hasRewards?active+' Rewards':'Current Event Rewards';
  for(const wrapper of form.querySelectorAll('[data-current-progress]')){
-  const matching=wrapper.dataset.currentProgress===active;
+  const matching=hasRewards&&wrapper.dataset.currentProgress===active;
   wrapper.hidden=!matching;
   for(const input of wrapper.querySelectorAll('input'))input.disabled=!matching||form.elements.currentEventStatus.value!=='partial';
  }
 
- const packs=CrystalEngine.eventProgressPacks[active]||[];
+ let packs=CrystalEngine.eventProgressPacks[active]||[];
+ if(active==='Total Mobilization'){
+  const bundle=CrystalEngine.mobilizationBundle(cfg.tmPacks);
+  packs=packs.filter(pack=>bundle?.counts[pack.id]);
+ }
  const packFields=document.getElementById('currentEventPackFields');
  document.getElementById('currentEventPackProgress').hidden=!packs.length;
- if(packFields.dataset.eventScope!==scope){
-  packFields.dataset.eventScope=scope;
+ const packScope=scope+'|'+packs.map(pack=>pack.id).join(',');
+ if(packFields.dataset.eventScope!==packScope){
+  packFields.dataset.eventScope=packScope;
   packFields.innerHTML=packs.map(({id,label,limit,icon})=>
    '<label class="current-progress-count"><span class="current-progress-item">'+progressIcon(icon)+esc(label)+'</span>'+
    '<span class="current-progress-quantity"><input type="number" min="0" max="'+limit+
@@ -200,7 +211,7 @@ function syncCurrentGoalProgress(){
 
  const hasPasses=syncCurrentPassProgress(cfg,scheduled,day,activity);
  const hasMall=syncCurrentMallProgress(cfg);
- document.getElementById('currentProgressEmpty').hidden=!!(event||hasPasses||hasMall);
+ document.getElementById('currentProgressEmpty').hidden=!!(hasRewards||packs.length||hasPasses||hasMall);
 }
 
 function progressIcon(icon){
@@ -393,7 +404,7 @@ function render(){document.getElementById('timelineEmpty').hidden=true;results.h
  document.getElementById('planSummary').innerHTML='<h3>End-of-plan summary</h3><div class="grid four metrics">'+[['Paid Gold Equivalent',fmt(forecast.paidGold||0),'Whole cash purchases and Gold packs; bonus excluded'],['Bonus Gold',fmt(forecast.bonusGold||0),'Added to inventory from Gold packs'],['Acquisition dates',fmt(acquisitions.length),acquisitions.length?'First: '+short(acquisitions[0].date):'No extra Gold needed'],['Gold spent',fmt(goldSpent),'Events, passes and VIP packs'],['Ending Gold',fmt(forecast.end.gold),'After all planned actions'],['Passes funded',fmt(forecast.passPurchases||0),'Gold or matching vouchers'],['Pass shortfalls',fmt(forecast.passMisses||0),'Selected passes not funded'],['Gold spent on passes',fmt(forecast.passGold||0),'Excludes voucher redemptions'],['Pass vouchers remaining',fmt((forecast.end.weeklyTakeAll||0)+(forecast.end.advancedPass||0)+(forecast.end.premiumPass||0)+(forecast.end.monthlyPass||0)),'Take All '+fmt(forecast.end.weeklyTakeAll||0)+' · Advanced '+fmt(forecast.end.advancedPass||0)+' · Premium '+fmt(forecast.end.premiumPass||0)+' · Monthly '+fmt(forecast.end.monthlyPass||0)],...bountySummary,...energyRewardItems(forecast.energyLootRewards).map(([label,value])=>[label,fmt(value),'Energy Loot Quest'])].map(([label,value,note])=>'<div class="metric"><span>'+label+'</span><strong>'+value+'</strong><small>'+note+'</small></div>').join('')+'</div>';
 }
 function energyRewardItems(rewards){
- return [['Hero Choice Chests',rewards?.hero,'heroChoice'],['Skill Choice Chests',rewards?.skill],['Legendary Blueprints',rewards?.legendary,'legendaryBlueprint']]
+ return [['Hero Choice Chests',rewards?.hero,'heroChoice'],['Skill Choice Chests',rewards?.skill,'skillChoice'],['Legendary Blueprints',rewards?.legendary,'legendaryBlueprint']]
   .filter(([,amount])=>amount>0);
 }
 

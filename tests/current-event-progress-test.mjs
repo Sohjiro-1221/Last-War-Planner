@@ -58,6 +58,8 @@ const rounds=result(engine.plan(partialRounds),'Bullseye');
 assert.deepEqual([rounds.ammoUsed,rounds.roundsFinished,rounds.mr],[68,20,2]);
 const round20=result(engine.plan({...partialRounds,bullCurrentRounds:20}),'Bullseye');
 assert.deepEqual([round20.ammoUsed,round20.mr],[0,0]);
+assert.equal(engine.schedule({...partialRounds,bullCurrentRound:1}).events[0].progress.roundsFinished,0);
+assert.equal(engine.schedule({...partialRounds,bullCurrentRound:20}).events[0].progress.roundsFinished,19);
 
 const firstSuper={...base,event:'Total Mobilization',gold:10000,vouchers:20,currentEventStatus:'partial',mobCurrentCouponsBought:200,
  completedActions:{progress:{start:'2027-03-02',mobilizationPacks:[0,0,0,0,1],mobilizationVouchersUsed:20}}};
