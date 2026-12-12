@@ -140,7 +140,7 @@ fieldset.eventPack{min-width:0;padding:10px 12px;margin:12px 0}fieldset.eventPac
 .goldPackOptions{border:1px solid #38536a;border-radius:7px;padding:9px;margin:10px 0}.goldPackOptions summary{cursor:pointer;color:#bceaff;font-weight:600}.goldPackOptions .eventPack{margin-top:10px}
 
 /* Plain item text and retained icons within pack costs and Glittering controls. */
-.goals .eventPack .packMeta .resourceMark,.goals .goal.glitter .resourceMark{background:transparent;color:inherit;padding:0;border-radius:0}.goals .goal.glitter .choiceCoinCost{background:transparent;color:inherit;padding:0;border-radius:0}.goals .tmChoice{padding:10px 0;gap:8px}.tmChoice .tmOption{display:flex;flex-direction:column;gap:7px;min-width:0;width:100%}.tmOptionTitle{display:block;font-size:.9rem;line-height:1.4}.tmPacks{font-size:.74rem;color:#adc6bb;line-height:1.45}.tmStat{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:start;gap:6px;font-size:.76rem;line-height:1.7}.tmStatLabel{color:#a8bdaf}.tmStat .resourceMark{margin:1px 0}.tmStat .packMetaIcon{vertical-align:middle}.tmTotal{border-top:1px solid #305443;padding-top:5px;font-weight:600}.tmMilestoneNote{font-size:.71rem;margin-bottom:0}
+.goals .eventPack .packMeta .resourceMark,.goals .goal.glitter .resourceMark{background:transparent;color:inherit;padding:0;border-radius:0}.goals .goal.glitter .choiceCoinCost{background:transparent;color:inherit;padding:0;border-radius:0}.goals .tmChoice{padding:10px 0;gap:8px}.tmChoice .tmOption{display:flex;flex-direction:column;gap:7px;min-width:0;width:100%}.tmOptionTitle{display:block;font-size:.9rem;line-height:1.4}.tmPacks{font-size:.74rem;color:#adc6bb;line-height:1.45}.tmStat{display:grid;grid-template-columns:72px minmax(0,1fr);align-items:start;gap:6px;font-size:.76rem;line-height:1.7}.tmStatLabel{color:#a8bdaf}.tmStat .resourceMark{margin:1px 0}.tmStat .packMetaIcon{vertical-align:middle}.tmMilestoneNote{font-size:.71rem;margin-bottom:0}
 
 /* Keep option cards simple and pack names emphasized. */
 .goal.total .resourceMark{background:transparent;color:inherit;padding:0}.tmOptionTitle{background:#246044;color:#d4ffe7;border-radius:4px;padding:3px 6px;align-self:flex-start}.goals .goal.glitter .eventPack legend .resourceMark{background:#214b65;color:#bceaff;padding:1px 4px;border-radius:4px}.packMeta .packDailyLimit{margin-left:auto;text-align:right;white-space:nowrap;font-size:.68rem;color:#aab8c9}.eventPack .packMeta:has(.packDailyLimit){display:flex;align-items:center;gap:5px;flex-wrap:wrap}.goal.glitter img{margin-left:3px;margin-right:4px}.goal.glitter .fillerChoice .fillerItemLine:not(:has(.choiceCoinCost)){grid-template-columns:1fr}
@@ -676,6 +676,9 @@ footer .creatorBadge strong{color:inherit}
 .passPayment{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .passCostOr{color:var(--muted);white-space:nowrap}
 .passCost{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.mallStore .passChoice .mallTakeAllPayment{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.mallPassDuration{white-space:nowrap}
+.mallWeekly .weeklyVoucherFallback{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}
 .passFundingToggle{margin-bottom:4px}
 @media(min-width:721px){
  .heroPassSection>.check:has(input[name=weaponPassUseGold]){grid-column:2}
@@ -726,9 +729,7 @@ footer .creatorBadge strong{color:inherit}
 .aboutSetupGuide{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
 .tmLootRewards{display:grid;gap:5px;border-top:1px solid #305443;padding-top:6px;font-size:.78rem;line-height:1.4}
 .tmLootHeading{font-weight:600;color:#a8bdaf}
-.tmChoice .tmLootHeading small{display:inline;margin:0 0 0 4px;font-size:.7rem;font-weight:400;color:var(--muted)}
 .tmLootList{display:grid;gap:4px}
 .tmLootItem{display:flex;align-items:flex-start;gap:5px}
 .tmLootItem img{flex:none;object-fit:contain}
-.tmChoice .tmRewardAverage{display:block;color:var(--muted);font-size:.75rem;margin:1px 0 0}
 .vipEnergyChoice{margin-top:14px}

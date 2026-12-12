@@ -841,6 +841,17 @@ function mobilizationPlan(cfg,event){
  return {bundle,previous,bought,voucherLimit,target,onHand};
 }
 
+const individualWeeklyPassIds=shopData.passes.filter(pass=>pass.frequency==='Weekly'&&pass.id!=='takeAll').map(pass=>pass.id);
+function weeklyPassExpiry(cfg,id,begin){
+ const left=cfg['weeklyDays_'+id];
+ if(left==null||left==='')return begin;
+ const days=Number(left);
+ if(!Number.isInteger(days)||days<0||days>9999)throw Error('Weekly pass Days Left must be a whole number from 0 to 9999.');
+ return begin+(days+1)*DAY;
+}
+function weeklyBundleCoverage(cfg,begin){
+ return Object.fromEntries(individualWeeklyPassIds.map(id=>[id,weeklyPassExpiry(cfg,id,begin)]));
+}
 function passSchedule(cfg,scheduled){
  const begin=date(cfg.asOf),last=scheduled.lastDay,monday=begin-((new Date(begin).getUTCDay()+6)%7)*DAY,items=[],notes=[];
  const currentStart=cfg.timelineSeason!==0&&cfg.phase==='season'?(cfg.seasonCurrentWeek?monday-(Number(cfg.seasonCurrentWeek)-1)*7*DAY:weekDate(cfg.seasonWeek)):null;
@@ -854,8 +865,17 @@ function passSchedule(cfg,scheduled){
  for(const p of shopData.passes||[]){if(cfg.singleEW&&p.id==='weaponAdvanced')continue;const tier=p.id.endsWith('Advanced')?'Advanced':'Premium';const typedWeapons=p.frequency==='Release'&&['Tank','Air','Missile'].some(type=>typeof cfg['weapon'+type+tier]==='boolean');if(p.frequency==='Release'&&typedWeapons){if(!['Tank','Air','Missile'].some(type=>cfg['weapon'+type+tier]))continue;}else if(!cfg['pass_'+p.id])continue;
   if(p.frequency==='30 days'){const left=Number(cfg.monthlyDaysLeft||0);if(!Number.isInteger(left)||left<0||left>9999)throw Error('Monthly Pass Days Left must be a whole number from 0 to 9,999.');for(let expiry=begin+(cfg.monthlyDaysLeft===''||cfg.monthlyDaysLeft==null?0:left+1)*DAY;expiry<=last;expiry+=30*DAY)add(p,expiry,{early:cfg.monthlyEarly?Math.max(begin,expiry-2*DAY):expiry,expiry,nextExpiry:expiry+30*DAY});}
   if(p.frequency==='Weekly'){
-   if(cfg.pass_takeAll&&p.id!=='takeAll')continue;
-   const daysKey='weeklyDays_'+p.id;if(Object.prototype.hasOwnProperty.call(cfg,daysKey)){const days=Number(cfg[daysKey]||0);if(!Number.isInteger(days)||days<0||days>9999)throw Error('Weekly pass Days Left must be a whole number from 0 to 9999.');for(let day=begin+(cfg[daysKey]===''||cfg[daysKey]==null?0:days+1)*DAY;day<=last;day+=7*DAY)add(p,day,{name:p.previous&&era(day)<p.fromSeason?p.previous:p.name,coverageUntil:iso(day+7*DAY)});}else {for(let day=monday;day<=last;day+=7*DAY){if(day<=begin&&cfg.weeklyPassesBought)continue;add(p,Math.max(begin,day),{name:p.previous&&era(day)<p.fromSeason?p.previous:p.name});}}
+   if(p.id==='takeAll'){
+    const firstExpiry=Math.min(...Object.values(weeklyBundleCoverage(cfg,begin)));
+    for(let day=firstExpiry;day<=last;day+=7*DAY)add(p,day,{coverageUntil:iso(day+7*DAY)});
+   }else if(!cfg.pass_takeAll){
+    if(Object.hasOwn(cfg,'weeklyDays_'+p.id)){
+     for(let day=weeklyPassExpiry(cfg,p.id,begin);day<=last;day+=7*DAY)add(p,day,{name:p.previous&&era(day)<p.fromSeason?p.previous:p.name,coverageUntil:iso(day+7*DAY)});
+    }else for(let day=monday;day<=last;day+=7*DAY){
+     if(day<=begin&&cfg.weeklyPassesBought)continue;
+     add(p,Math.max(begin,day),{name:p.previous&&era(day)<p.fromSeason?p.previous:p.name});
+    }
+   }
   }
   if(p.frequency==='Event')for(const ev of scheduled.events){
    const start=ev.weekStart??ev.start,end=start+6*DAY;
@@ -893,7 +913,16 @@ function passOptions(s,p,cfg,early=false){
   log(t,{date:iso(t.day),type:'pass',title:(p.frequency==='30 days'?'Renew ':'Buy ')+p.name,detail:(usedVoucher?'Use '+voucherCount+' '+meta.label+'.':'Fund '+p.gold.toLocaleString('en-US')+' Gold using inventory or the whole cash purchase shown above.')+(p.nextExpiry?' Adds 30 days; covered until '+iso(p.nextExpiry)+'.':''),status:'Met',gold:usedVoucher||t.paymentPlan?.[0]?.method==='cash'?0:p.gold,paymentPlan:usedVoucher?[]:t.paymentPlan,passVoucher:usedVoucher?meta.label:undefined,passVoucherCount:usedVoucher?voucherCount:0,passId:p.id,availableFrom:iso(p.start??p.day),availableUntil:p.end!=null?iso(p.end):undefined,coverageUntil:p.nextExpiry?iso(p.nextExpiry):p.coverageUntil});out.push(t);
  }
  if(!p.expired&&(!resourceTier||resourceTier===1||(s.resourceProgress?.[resourceKey]||0)>=resourceTier-1||cfg.completedActions?.passes?.['seasonPack'+(resourceTier-1)+'@'+resourceKey])){
-  if(meta){const needed=Math.max(0,voucherCount-(s[meta.state]||0));if(!needed){const t=copy(s);t[meta.state]-=voucherCount;finish(t,true);}else if(meta.stock&&needed<=s.stock[meta.stock]&&needed*meta.cost*7<=Math.max(0,s.c-balance(s).reserve*7)){const t=copy(s);t.c-=needed*meta.cost*7;t.stock[meta.stock]-=needed;t[meta.state]=(t[meta.state]||0)+needed-voucherCount;t.batches++;log(t,{date:iso(t.day),type:'shop',title:'Buy '+needed+' '+meta.label,detail:'Crystal Shop purchase for '+p.name+'.',spent:needed*meta.cost,quantity:needed,item:p.voucher});finish(t,true);}}
+  if(meta){
+   const needed=Math.max(0,voucherCount-(s[meta.state]||0));
+   const shopVoucherAllowed=p.id!=='takeAll'||(cfg.weeklyUseCrystalVoucher&&s.g<p.gold);
+   if(!needed){const t=copy(s);t[meta.state]-=voucherCount;finish(t,true);}
+   else if(shopVoucherAllowed&&meta.stock&&needed<=s.stock[meta.stock]&&needed*meta.cost*7<=Math.max(0,s.c-balance(s).reserve*7)){
+    const t=copy(s);t.c-=needed*meta.cost*7;t.stock[meta.stock]-=needed;t[meta.state]=(t[meta.state]||0)+needed-voucherCount;t.batches++;
+    log(t,{date:iso(t.day),type:'shop',title:'Buy '+needed+' '+meta.label,detail:'Crystal Shop purchase for '+p.name+'.',spent:needed*meta.cost,quantity:needed,item:p.voucher});
+    finish(t,true);
+   }
+  }
   if(goldAllowed&&(!meta||(s[meta.state]||0)<voucherCount)){const t=copy(s),needed=Math.max(0,Math.ceil((p.gold-t.g)/500)),shopGold=Math.min(needed,t.stock.g,Math.floor(t.c/35000));buy(t,'gold',shopGold,'Gold for '+p.name+'.');const funded=fundGold(t,[{name:p.name,cost:p.gold}],cfg);if(funded)finish(funded,false);}
  }
  if(early)out.push(s);else{const t=copy(s);t.miss++;if(p.kind!=='bountyGold')t.passMiss++;recordPriority(t,cfg,p.priorityKey||'pass_'+p.id,false);log(t,{date:iso(t.day),type:p.kind==='bountyGold'?'event':'pass',event:p.kind==='bountyGold'?'Bounty Hunter':undefined,title:'Unfunded — '+p.name,detail:resourceTier>1&&(s.resourceProgress?.[resourceKey]||0)<resourceTier-1?'Earlier tiers must be purchased first.':p.expired?'The daily purchase opportunity has passed.':!goldAllowed?'Needs '+voucherCount+' '+meta.label+'.': 'Needs '+p.gold.toLocaleString('en-US')+' Gold'+(meta?' or '+voucherCount+' '+meta.label:'')+'. Whole cash purchases and bonus Gold packs must fit the selected budgets.',status:'Shortfall',passId:p.id});out.push(t);}return out;
@@ -1541,6 +1570,16 @@ function plan(cfg,onProgress){
  if(cfg.shopTargets&&!cfg.allowExtraGold)repairUnusedResources(rows,best,cfg,events,passes,keepsMobilizationReserve);
  if(cfg.goldMode==='gold'){const spread=spreadGoldPurchases(rows,cfg);rows.splice(0,rows.length,...spread);}
  if(cfg.earlyPurchases){const advanced=advancePurchases(rows,cfg);rows.splice(0,rows.length,...advanced);}
+ if(cfg.pass_takeAll){
+  const coverage=weeklyBundleCoverage(cfg,begin);
+  for(const row of rows){
+   if(row.type!=='pass'||row.passId!=='takeAll'||row.status!=='Met')continue;
+   const day=date(row.date);
+   for(const id of individualWeeklyPassIds)coverage[id]=Math.max(day,coverage[id])+7*DAY;
+   row.coverageUntil=iso(Math.min(...Object.values(coverage)));
+   row.weeklyCoverageUntil=Object.fromEntries(Object.entries(coverage).map(([id,until])=>[id,iso(until)]));
+  }
+ }
  // Purchases may move earlier. Attach each milestone to the pack that actually reaches it.
  for(const route of vipRoutes){
   const milestones=rows.filter(row=>row.type==='vip_goal'&&row.status==='Met'&&row.vipSurvivor===route.key);

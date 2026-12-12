@@ -14,7 +14,8 @@ const shop={
  shopAdvancedPass:['advancedPass',4,'Advanced Battle Pass Voucher I'],shopPremiumPass:['premiumPass',2,'Premium Battle Pass Voucher I'],
  shopSilver:['silver',50,'Silver Bricks'],shopVouchers:['voucher',20,'Mobilization Pack Voucher'],shopDiamonds:['diamonds',80,'Diamonds'],
 };
-const passIds=['monthly','takeAll','core','parts','components','exp','coin'];
+const weeklyPassIds=['core','parts','components','exp','coin'];
+const passIds=['monthly',...weeklyPassIds];
 const collectionTypes=new Set(['income','coin_income','ammo_income','bounty_income']);
 const eventProgressFields={
  'Bounty Hunter':{field:'bountyCurrentProgress',key:'bountyShots',rowKey:'bountyBulletsShot',label:'Bounty Bullets Used'},
@@ -31,7 +32,7 @@ const datePattern=/^\d{4}-\d\d-\d\d$/;
 const within=(value,limit)=>Math.max(0,Math.min(limit,Math.floor(Number(value)||0)));
 const progressValue=(item,value)=>within(Number(value)-(item.offset||0),item.max??eventProgressLimit);
 const daysField=id=>id==='monthly'?'monthlyDaysLeft':'weeklyDays_'+id;
-const mallPassSelected=(settings,id)=>!!settings['pass_'+id]&&(id==='monthly'||id==='takeAll'||!settings.pass_takeAll);
+const mallPassSelected=(settings,id)=>passIds.includes(id)&&!!(settings['pass_'+id]||(id!=='monthly'&&settings.pass_takeAll));
 const monday=day=>day-((new Date(day).getUTCDay()+6)%7)*DAY;
 const month=value=>value.slice(0,7);
 const gameDate=(now=Date.now())=>new Date(now-RESET_UTC).toISOString().slice(0,10);
@@ -197,10 +198,13 @@ function collectReview(settings,review,selected,today){
    const tier=/^seasonPack([2-4])@(.+)$/.exec(instance.key);
    if(tier)for(let n=1;n<Number(tier[1]);n++)carry.passes['seasonPack'+n+'@'+tier[2]]=instance.end;
   }
-  if(row.type==='pass'&&row.status==='Met'&&row.coverageUntil&&passIds.includes(row.passId)){
-   const coverage=engine.date(row.coverageUntil);
-   const ids=row.passId==='takeAll'?passIds.filter(id=>id!=='monthly'):[row.passId];
-   for(const id of ids)expires[id]=Math.max(expires[id],coverage);
+  if(row.type==='pass'&&row.status==='Met'){
+   if(row.passId==='takeAll'){
+    const bought=engine.date(row.date);
+    for(const id of weeklyPassIds)expires[id]=Math.max(expires[id],bought)+7*DAY;
+   }else if(row.coverageUntil&&passIds.includes(row.passId)){
+    expires[row.passId]=Math.max(expires[row.passId],engine.date(row.coverageUntil));
+   }
   }
   if(row.event==='Total Mobilization'&&row.status==='Met'&&settings.tmMode==='save'){
    const when=new Date(engine.date(row.date));
@@ -252,5 +256,5 @@ function collectReview(settings,review,selected,today){
  return {position,values,remaining,days,budgets,carry,eventProgress,currentEventStatus,vipBought:[...vipBought],isFinished:currentEventStatus==='complete',negative};
 }
 
-root.TimelineUpdate={inventory,shop,passIds,daysField,mallPassSelected,gameDate,nextGameReset,readActivity,reviewRows,collectReview,progressFields,progressScope,progressValue};
+root.TimelineUpdate={inventory,shop,passIds,weeklyPassIds,daysField,mallPassSelected,gameDate,nextGameReset,readActivity,reviewRows,collectReview,progressFields,progressScope,progressValue};
 })(globalThis);

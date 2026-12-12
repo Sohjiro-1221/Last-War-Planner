@@ -44,11 +44,18 @@ assert.equal(checked.values.amethyst,14000);
 assert.equal(checked.values.gold,1025);
 assert.equal(checked.remaining.shopGold,23);
 assert.deepEqual(Array.from(checked.vipBought),[1]);
-assert.equal(checked.days.weeklyDays_takeAll,6);
+assert(!Object.hasOwn(checked.days,'weeklyDays_takeAll'));
 assert.equal(checked.days.weeklyDays_core,6);
 assert.equal(checked.budgets.goldDailyLeft,500);
 assert.equal(checked.budgets.goldWeeklyLeft,1000);
 assert.equal(checked.budgets.goldMonthlyLeft,4500);
+
+const mixedCoverage={...base,pass_takeAll:true,weeklyDays_core:5,weeklyDays_coin:0,monthlyDaysLeft:7};
+const extended=update.collectReview(mixedCoverage,review,new Set([5]),today);
+assert.equal(extended.days.weeklyDays_core,9,'Take All adds seven days to an existing pass');
+assert.equal(extended.days.weeklyDays_coin,6,'An expired weekly pass starts a new seven-day period');
+assert.equal(extended.days.weeklyDays_parts,6,'An unowned weekly pass starts a new seven-day period');
+assert.equal(extended.days.monthlyDaysLeft,4,'Take All leaves the Monthly Pass coverage as entered');
 
 const collections=[
  {type:'coin_income',date:'2027-01-02',balance:{crystals:10000,gold:1000,coins:60}},
@@ -116,8 +123,8 @@ assert.equal(packOnlyReview.carry.progress.bountyValueII,4,'Pack purchases survi
 assert.equal(packOnlyReview.eventProgress[0].value,'','Sync does not restore skipped reward progress');
 
 assert(update.mallPassSelected({pass_monthly:true,pass_takeAll:true},'monthly'));
-assert(update.mallPassSelected({pass_takeAll:true},'takeAll'));
-assert(!update.mallPassSelected({pass_core:true,pass_takeAll:true},'core'));
+assert(!update.mallPassSelected({pass_takeAll:true},'takeAll'));
+assert(update.weeklyPassIds.every(id=>update.mallPassSelected({pass_takeAll:true},id)));
 assert(update.mallPassSelected({pass_core:true},'core'));
 
 const legacyBull=update.readActivity(JSON.stringify({progress:{start:bountyStart,ammoUsed:35}})).progress;

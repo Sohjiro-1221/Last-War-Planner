@@ -27,4 +27,27 @@ for(const purchase of r.rows.filter(x=>x.type==='acquire_gold')){
  assert.equal(purchase.neededBy,fundedPack.date);
  assert(purchase.date<=purchase.neededBy);
 }
+const takeAll={...base,weeks:1,shopTargets:{},goldMode:'free',bountyGoldPremium:0,pass_takeAll:true,
+ priorityOrder:['pass_takeAll'],shopWeeklyTakeAll:1,amethyst:20000};
+const bundlePass=result=>result.rows.find(row=>row.passId==='takeAll');
+assert.equal(bundlePass(E.plan(takeAll)).status,'Shortfall');
+const crystalBundle=E.plan({...takeAll,weeklyUseCrystalVoucher:true});
+assert(crystalBundle.rows.some(row=>row.type==='shop'&&row.item==='weeklyTakeAll'&&row.spent===20000));
+assert.equal(bundlePass(crystalBundle).passVoucherCount,1);
+assert.equal(crystalBundle.end.crystals,0);
+const goldBundle=E.plan({...takeAll,weeklyUseCrystalVoucher:true,gold:2000});
+assert.equal(bundlePass(goldBundle).gold,2000);
+assert.equal(goldBundle.end.crystals,20000);
+const ownedVoucherBundle=E.plan({...takeAll,weeklyTakeAll:1,gold:2000});
+assert.equal(bundlePass(ownedVoucherBundle).passVoucherCount,1);
+assert.equal(ownedVoucherBundle.end.weeklyTakeAll,0);
+assert.equal(ownedVoucherBundle.end.gold,2000);
+
+const mixedCoverage={...takeAll,weeks:2,weeklyTakeAll:2,weeklyDays_core:2,weeklyDays_parts:0,
+ weeklyDays_components:3,weeklyDays_exp:6,weeklyDays_coin:1,weeklyDays_takeAll:99};
+const renewals=E.plan(mixedCoverage).rows.filter(row=>row.passId==='takeAll');
+assert.deepEqual(Array.from(renewals,row=>row.date),['2026-12-01','2026-12-08']);
+assert.deepEqual({...renewals[0].weeklyCoverageUntil},{core:'2026-12-10',parts:'2026-12-08',components:'2026-12-11',exp:'2026-12-14',coin:'2026-12-09'});
+assert.equal(renewals[1].coverageUntil,'2026-12-15');
+assert.equal(renewals[1].weeklyCoverageUntil.exp,'2026-12-21');
 console.log('Paid purchases: indivisible direct payments, budget-aware bonus pack sizes, chronological balances, budget periods, sequential seasonal tiers, availability and two-voucher redemption passed.');
