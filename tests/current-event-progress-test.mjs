@@ -73,6 +73,40 @@ assert.equal(engine.schedule(noProgress).events[0].progress,undefined);
 assert.equal(engine.schedule({...noProgress,currentEventStatus:'complete'}).events[0].skip,true);
 assert.equal(engine.schedule({...noProgress,asOf:'2027-03-01',currentEventStatus:'complete'}).events[0].skip,false);
 
+// Buying packs is independent of reward progress and only affects the matching event.
+const purchased=(packCounts,start='2027-03-02')=>({currentEventStatus:'none',completedActions:{progress:{start,...packCounts}}});
+const bountyPacks={...base,bountyII:6,bountyIII:1,bountyBullets:540,silver:100000,...purchased({bountyValueII:6,bountyShots:800})};
+const bountyPlan=result(engine.plan(bountyPacks),bountyPacks.event);
+assert.deepEqual([bountyPlan.bountyPacks.valueII,bountyPlan.bountyPacks.valueIII,bountyPlan.bountyBulletsShot],[0,1,1000]);
+assert.equal(engine.schedule({...bountyPacks,weeks:5}).events[4].progress,undefined);
+const dailyBounty={...base,asOf:'2027-03-02',gold:5000,bountyGoldPremium:2,priorityOrder:['bountyGoldPremium'],...purchased({bountyGoldPremium:1})};
+const dailyBuying=engine.plan(dailyBounty).rows.filter(r=>r.bountyPacks?.goldPremium);
+assert.equal(dailyBuying.length,1);
+assert.ok(dailyBuying[0].date>dailyBounty.asOf,'Tuesday stock already used cannot be purchased again on Tuesday');
+
+const glitterPacks={...base,event:'Glittering Market',glitterII:6,glitterBuyGoal:840,...purchased({valueII:6})};
+const glitterPlan=result(engine.plan(glitterPacks),glitterPacks.event);
+assert.deepEqual([glitterPlan.status,glitterPlan.glitterPacks.valueII,glitterPlan.coinsAcquired],['Met',0,840]);
+
+const bullPacks={...base,event:'Bullseye',ammo:90,silver:25000,bullMinPacks:5,...purchased({ammoPacks:5})};
+const bullPlan=result(engine.plan(bullPacks),bullPacks.event);
+assert.equal(bullPlan.status,'Shortfall');
+assert.equal(bullPlan.silver||0,0,'Exhausted Ammo packs cannot be bought');
+
+const mobPacks={...base,event:'Total Mobilization',gold:10000,vouchers:20,...purchased({mobilizationPacks:[0,0,0,0,1],mobilizationVouchersUsed:20})};
+const mobPackPlan=result(engine.plan(mobPacks),mobPacks.event);
+assert.deepEqual([mobPackPlan.status,mobPackPlan.couponsPurchased,mobPackPlan.couponsUsedFromInventory,mobPackPlan.vouchers,mobPackPlan.gold],['Met',200,200,0,10000]);
+
+const scheduledPasses=settings=>engine.passSchedule(settings,engine.schedule(settings)).items;
+const seasonStock={...base,phase:'season',seasonCurrentWeek:1,seasonPack2:true,
+ completedActions:{passes:{'seasonPack1@2027-03-01':'2027-03-05'}}};
+assert.deepEqual(Array.from(scheduledPasses(seasonStock),pass=>pass.id),['seasonPack2']);
+const droneSunday={...base,asOf:'2027-03-07',event:'Bullseye',pass_droneAdvanced:true,pass_dronePremium:true,flexiblePasses:true,weeks:5,
+ completedActions:{passes:{'droneAdvanced@2027-03-01':'2027-03-07'}}};
+assert.deepEqual(Array.from(scheduledPasses(droneSunday),pass=>[pass.id,engine.iso(pass.start)]),[
+ ['dronePremium','2027-03-01'],['droneAdvanced','2027-03-29'],['dronePremium','2027-03-29'],
+]);
+
 const staged=engine.schedule({...mob,weeks:5,bountyCurrentProgress:900});
 assert.equal(staged.events[0].progress.couponsSpent,300);
 assert.equal(staged.events[0].progress.bountyShots,undefined);

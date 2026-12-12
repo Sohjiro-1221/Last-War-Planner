@@ -102,6 +102,9 @@ function reviewEventProgress(summary){
  layout.removeAttribute('id');
  layout.hidden=false;
  layout.disabled=false;
+ const legend=layout.querySelector('legend');
+ legend.removeAttribute('id');
+ legend.textContent=summary.position.event;
  const wrappers=[...layout.querySelectorAll('[data-current-progress]')];
  const active=wrappers.find(wrapper=>wrapper.dataset.currentProgress===summary.position.event);
  for(const wrapper of wrappers)if(wrapper!==active)wrapper.remove();
@@ -140,7 +143,9 @@ function reviewInventory(){
   ['Crystal Shop Inventory',Object.entries(update.shop).map(([field,[,cap]])=>numberField(field,inventoryLabel(field),Math.max(0,Math.min(cap,remaining[field])))).join('')],
  ];
  byId('todayInventoryFields').innerHTML=cards.map(([title,body])=>'<fieldset><legend>'+title+'</legend><div class="todayCountGrid">'+body+'</div></fieldset>').join('');
- byId('todayPassFields').innerHTML=update.passIds.map(id=>{
+ const selectedPasses=update.passIds.filter(id=>update.mallPassSelected(draft.settings,id));
+ byId('todayPassFields').closest('details').hidden=!selectedPasses.length;
+ byId('todayPassFields').innerHTML=selectedPasses.map(id=>{
   const field=update.daysField(id),{label,icon}=mallPassDisplay(id,position.passSeason);
   const markup='<span><img class="passRewardIcon" src="'+esc(icon)+'" alt="" width="32" height="32"><span class="resourceMark pass">'+esc(label)+'</span></span>';
   return numberField(field,markup,days[field]);
@@ -164,13 +169,12 @@ byId('reviewTodayInventory').addEventListener('click',reviewInventory);
 reviewForm.addEventListener('submit',event=>{
  event.preventDefault();
  if(!draft?.summary||refreshDraftDate())return;
- const {days,budgets,position,flags,vipBought,carry,eventProgress}=draft.summary;
+ const {days,budgets,position,vipBought,carry,eventProgress}=draft.summary;
  for(const field of [...Object.keys(update.inventory),...Object.keys(update.shop),...Object.keys(days)]){
-  form.elements[field].value=reviewForm.elements[field].value;
+  form.elements[field].value=reviewForm.elements[field]?.value??days[field];
  }
  for(const [key,value] of Object.entries(budgets))form.elements[key].value=value;
  for(const field of ['asOf','passSeason','seasonTiming','phaseWeek','event'])form.elements[field].value=position[field];
- for(const [key,value] of Object.entries(flags))form.elements[key].checked=value;
  const currentEventStatus=reviewForm.elements.currentEventStatus?.value||'none';
  form.elements.currentEventStatus.value=currentEventStatus;
  if(currentEventStatus==='complete'&&position.event==='Total Mobilization'&&draft.settings.tmMode==='save')carry.tmLastEvent=position.eventStart;

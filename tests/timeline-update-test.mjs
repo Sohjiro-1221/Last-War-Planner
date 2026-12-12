@@ -109,6 +109,17 @@ assert.equal(rolledBounty.carry.progress.bountyPacksDate,undefined);
 assert.equal(rolledBounty.carry.progress.bountyPacksToday,undefined);
 assert.equal(rolledBounty.carry.progress.bountyVoucherPacks,4);
 
+const packOnlyBounty={...bountyBase,currentEventStatus:'none',completedActions:{progress:{start:bountyStart,bountyValueII:4,bountyShots:300}}};
+const packOnlyReview=update.collectReview(packOnlyBounty,[],new Set(),today);
+assert.equal(packOnlyReview.currentEventStatus,'none');
+assert.equal(packOnlyReview.carry.progress.bountyValueII,4,'Pack purchases survive a calendar update without reward progress');
+assert.equal(packOnlyReview.eventProgress[0].value,'','Sync does not restore skipped reward progress');
+
+assert(update.mallPassSelected({pass_monthly:true,pass_takeAll:true},'monthly'));
+assert(update.mallPassSelected({pass_takeAll:true},'takeAll'));
+assert(!update.mallPassSelected({pass_core:true,pass_takeAll:true},'core'));
+assert(update.mallPassSelected({pass_core:true},'core'));
+
 const legacyBull=update.readActivity(JSON.stringify({progress:{start:bountyStart,ammoUsed:35}})).progress;
 assert.equal(legacyBull.ammoUsed,35);
 assert.equal(legacyBull.roundsFinished,undefined,'Legacy Ammo usage is not overridden by round zero');

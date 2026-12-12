@@ -8,9 +8,11 @@ function glitterGoldBundles(cfg,ownedGold,progress){
  // Equal coin totals cost the same owned Gold, but individual pack prices
  // matter for direct cash purchases and explicit Gold pack targets.
  const explicitPackMix=Object.values(cfg.glitterPackTargets||{}).some(Boolean);
- for(let g2=0;g2<=Math.min(5-(progress?.gold200||0),cfg.glitterGold200??5);g2++)
- for(let g5=0;g5<=Math.min(2-(progress?.gold500||0),cfg.glitterGold500??2);g5++)
- for(let g10=0;g10<=Math.min(2-(progress?.gold1000||0),cfg.glitterGold1000??2);g10++){
+ const [max200,max500,max1000]=shopData.glitter.goldPacks.map(({coins,limit})=>
+  Math.max(0,Math.min(limit,cfg['glitterGold'+coins]??limit)-(progress?.['gold'+coins]||0)));
+ for(let g2=0;g2<=max200;g2++)
+ for(let g5=0;g5<=max500;g5++)
+ for(let g10=0;g10<=max1000;g10++){
   const coins=g2*200+g5*500+g10*1000;
   const key=explicitPackMix||(cfg.allowExtraGold&&coins*10>ownedGold)?[g2,g5,g10].join():coins;
   const previous=bundles.get(key);
@@ -54,6 +56,21 @@ const bountyGoldPacks=[
  {key:'goldPremium',id:'bountyGoldPremium',name:'Daily Premium Bounty Bullet Pack',...bountyData.dailyGoldPacks[0]},
  {key:'goldLuxury',id:'bountyGoldLuxury',name:'Daily Luxury Bounty Bullet Pack',...bountyData.dailyGoldPacks[1]},
 ];
+const bountyEventDays=6;
+const mobilizationPackNames=['Preparation Value Pack','Preparation Premium Pack','Preparation Rare Pack','Preparation Deluxe Pack','Preparation Super Pack'];
+const eventProgressPacks={
+ 'Bounty Hunter':[
+  ...['II','III'].map((tier,index)=>({id:'bountyValue'+tier,label:'Bounty Bullet Value Pack '+tier,limit:bountyData.silverPacks[index].limit,icon:'bountyBullet'})),
+  ...bountyGoldPacks.map(pack=>({id:pack.id,label:pack.name,limit:pack.limit*bountyEventDays,icon:'bountyBullet'})),
+  {id:'bountyVoucherPacks',label:bountyData.voucherPack.name,limit:bountyData.voucherPack.dailyLimit*bountyEventDays,icon:'bountyVoucher'},
+ ],
+ 'Glittering Market':[
+  ...['II','III'].map((tier,index)=>({id:'value'+tier,label:'Glitter Coin Value Pack '+tier,limit:shopData.glitter.silverPacks[index].limit,icon:'glitterCoin'})),
+  ...['Premium','Luxury','Supreme'].map((tier,index)=>{const {coins,limit}=shopData.glitter.goldPacks[index];return {id:'gold'+coins,label:tier+' Glitter Coin Pack',limit,icon:'glitterCoin'};}),
+ ],
+ Bullseye:[{id:'ammoPacks',label:'Loot Special Ammo Pack II',limit:shopData.bullseye.limit,icon:'ammo'}],
+ 'Total Mobilization':mobilizationPackNames.map((label,id)=>({id,label,limit:shopData.mobilization.goldPacks[id].limit,icon:'mobilizationCoupon'})),
+};
 const bountyFreeBullets=bountyData.dailyFree.bullets*bountyData.dailyFree.limit+bountyData.dailyDiamond.bullets*bountyData.dailyDiamond.limit;
 const bountyDailyBullets=bountyFreeBullets+bountyData.blitz.bullets;
 const bountyLevels=cfg=>bountyMilestones.filter(m=>m.bullets<=Math.max(300,Number(cfg.bountyGoal)||0));
@@ -381,8 +398,11 @@ function bountyDayOptions(state,event,cfg){
  const run=bountyRun(state,event),progress=event.progress;
  const pack=bountyData.voucherPack,stamp=iso(state.day);
  const usedToday=progress?.bountyPacksDate===stamp?progress.bountyPacksToday:{};
+ const pastDays=Math.round((state.day-event.start)/DAY);
+ // An aggregate can only pin down today's purchases when it exceeds earlier daily stock.
+ const availableToday=(key,limit)=>limit-Math.max(usedToday?.[key]||0,run[key]-pastDays*limit);
  const dates={date:stamp,start:iso(event.start),end:iso(event.end),event:event.name,type:'event',status:'Met',bountyDailyPurchase:true};
- const voucherCount=Math.min(Math.max(0,(cfg.bountyVoucherPacks||0)-run.voucherV),pack.dailyLimit-(usedToday?.voucherV||0));
+ const voucherCount=Math.min((cfg.bountyVoucherPacks||0)-run.voucherV,pack.dailyLimit*bountyEventDays-run.voucherV,availableToday('voucherV',pack.dailyLimit));
  let choices=[state];
  for(let n=1;n<=voucherCount;n++){
   const candidate=copy(state),cost=n*pack.cost;
@@ -394,7 +414,7 @@ function bountyDayOptions(state,event,cfg){
  }
  const target=Number(cfg.bountyGoal)||0;
  for(const goldPack of bountyGoldPacks){
-  if((usedToday?.[goldPack.key]||0)>=goldPack.limit)continue;
+  if(run[goldPack.key]>=goldPack.limit*bountyEventDays||availableToday(goldPack.key,goldPack.limit)<=0)continue;
   const next=choices.slice();
   for(const candidate of choices){
    const counts=bountyRun(candidate,event);
@@ -482,8 +502,10 @@ function bountyClose(state,event,cfg,push){
 function options(s,event,cfg){
  const mob=event.name==='Total Mobilization'?mobilizationPlan(cfg,event):null;
  const progress=event.progress||{},priorMythics=progress.mythics||0,priorCoinSpend=progress.coinsSpent||0;
- const dailyCoins=event.name==='Glittering Market'?(event.progress?(progress.freeCoins||0)+futureCoins(event,date(cfg.asOf)):360):0;
- if(cfg.bountyGoal==null&&event.progress&&event.name==='Bounty Hunter'&&cfg.bountyII!=null)cfg={...cfg,bountyII:Math.max(0,cfg.bountyII-(progress.valueII||0)),bountyIII:Math.max(0,(cfg.bountyIII||0)-(progress.valueIII||0))};
+ const dailyCoins=event.name==='Glittering Market'?(progress.freeCoins==null?360:progress.freeCoins+futureCoins(event,date(cfg.asOf))):0;
+ const existingGlitterPacks=event.name==='Glittering Market'&&(progress.valueII||progress.valueIII)?
+  {valueII:progress.valueII||0,valueIII:progress.valueIII||0}:undefined;
+ if(cfg.bountyGoal==null&&event.progress&&event.name==='Bounty Hunter'&&cfg.bountyII!=null)cfg={...cfg,bountyII:Math.max(0,cfg.bountyII-(progress.bountyValueII||0)),bountyIII:Math.max(0,(cfg.bountyIII||0)-(progress.bountyValueIII||0))};
  if(event.progress&&event.name==='Glittering Market'){
   cfg={...cfg,glitterII:Math.max(0,(cfg.glitterII??(cfg.glitterSix===false?0:6))-(progress.valueII||0)),
    glitterIII:Math.max(0,(cfg.glitterIII||0)-(progress.valueIII||0)),
@@ -495,7 +517,7 @@ function options(s,event,cfg){
    extra={...extra,mr:reward.mr,mobilizationPacks:mob.bundle.counts,couponsPurchased:reward.purchased,couponBonuses:reward.bonus,
     couponsSpent:reward.spend,couponsTotal,couponsUsedFromInventory:mob.onHand,...(mob.target?{couponsTarget:mob.target}:{})};
    if(reward.purchased)detail+=' Buy '+reward.purchased+' Coupons and spend '+reward.spend+' including '+reward.bonus+' from newly reached milestones.';
-  }log(t,{date:iso(event.deadline),start:iso(event.start),end:iso(event.end),type:'event',event:event.name,reward1000Goal:event.name==='Glittering Market'&&!event.skip&&!!cfg.reward1000,title:eventPurchaseTitle(event.name,status,extra),detail,status,...extra,exchanges:undefined});if(!event.skip)log(t,{date:iso(event.end),type:'event_end',title:'Event ends — '+event.name,detail:'Last day for this event’s purchases and rewards. Saved inventory remains available for future events.'});out.push(t);};
+  }log(t,{date:iso(event.deadline),start:iso(event.start),end:iso(event.end),type:'event',event:event.name,reward1000Goal:event.name==='Glittering Market'&&!event.skip&&!!cfg.reward1000,title:eventPurchaseTitle(event.name,status,extra),detail,status,...extra,...(existingGlitterPacks?{existingGlitterPacks}:{}),exchanges:undefined});if(!event.skip)log(t,{date:iso(event.end),type:'event_end',title:'Event ends — '+event.name,detail:'Last day for this event’s purchases and rewards. Saved inventory remains available for future events.'});out.push(t);};
  if(event.skip){
   const completed=copy(s);
   if(mob&&event.current&&cfg.tmMode==='save'&&cfg.finished==='yes'&&s.day<=event.end)completed.tmLastEvent=event.start;
@@ -675,7 +697,7 @@ function options(s,event,cfg){
     const goalShortfall=target<requestedCoins;
     const missingSpend=Math.max(0,requestedCoins-target),missingCoins=Math.max(0,missingSpend-t.k);
     const extraPacks=Math.ceil(missingCoins/100);
-    const extraSilver=r.p2===6&&extraPacks<=15-r.p3?extraPacks*10000:null;
+    const extraSilver=r.p2===maxII&&extraPacks<=maxIII-r.p3?extraPacks*10000:null;
     const shortfallNote=goalShortfall?' Selected goal: '+requestedMR+' MR'+(cfg.reward1000?' and the 1,000-coin reward':'')+'. Planned: '+mr+' MR. To finish the selected goal, spend '+missingSpend+' more coins; '+t.k+' coins remain, so acquire '+missingCoins+' more.'+(extraSilver!==null?' The Silver-pack route needs '+extraPacks+' additional 100-coin packs ('+extraSilver.toLocaleString('en-US')+' Silver).':'')+' The plan prioritizes monthly buyouts and other events.'+(cfg.glitterGoldPerMythic>0?' Gold routes must also fit the '+cfg.glitterGoldPerMythic+' Gold per additional Mythic Blueprint limit.':''):'';
     const savingDetail=savingTarget?'Keep '+t.k.toLocaleString('en-US')+' Coins in inventory toward the '+savingTarget.toLocaleString('en-US')+'-Coin saving goal.':null;
     const reportSaving=savingTarget&&s.savingProgress.at(-1)?.coins!==savingTarget;
@@ -698,10 +720,21 @@ const eventProgressInputs={
  Bullseye:{bullCurrentProgress:'ammoUsed',bullCurrentRounds:'roundsFinished'},
  'Total Mobilization':{mobCurrentProgress:'couponsSpent',mobCurrentCoupons:'couponsOnHand',mobCurrentCouponsBought:'couponsBought'},
 };
+const eventPurchaseHistory={
+ 'Bounty Hunter': ['bountyPacksDate','bountyPacksToday'],
+ 'Glittering Market': ['freeCoins'],
+ 'Total Mobilization': ['mobilizationPacks','mobilizationVouchersUsed'],
+};
 function currentEventProgress(cfg,name,start,end,day){
- if(day<start||day>end||cfg.currentEventStatus==='none')return;
+ if(day<start||day>end)return;
  const dayStamp=iso(start),saved=cfg.completedActions?.progress;
  const progress=saved?.start===dayStamp?{...saved}:{start:dayStamp};
+ if(cfg.currentEventStatus==='none'){
+  // Store limits still apply when the player has not started the reward goal.
+  const purchaseKeys=new Set([...eventProgressPacks[name].map(pack=>pack.id),...(eventPurchaseHistory[name]||[])]);
+  for(const key of Object.keys(progress))if(key!=='start'&&(!purchaseKeys.has(key)||(!progress[key]&&key!=='freeCoins')))delete progress[key];
+  return Object.keys(progress).length>1?progress:undefined;
+ }
  for(const [field,key] of Object.entries(eventProgressInputs[name]||{})){
   const entry=cfg[field],value=Number(entry);
   if(entry==null||entry===''||!Number.isSafeInteger(value)||value<0)continue;
@@ -758,7 +791,7 @@ function eventPurchaseTitle(name,status,extra){
  if(name==='Bounty Hunter'&&extra.bountyGoal!=null){if(extra.bountyBulletsShot)return 'Shoot '+extra.bountyBulletsShot.toLocaleString('en-US')+' Bounty Bullets';return status==='Shortfall'?'Bounty Hunter goal shortfall':'Bounty Hunter goals complete';}
  if(name==='Bounty Hunter'){add(extra.bountyPacks?.valueII??(extra.silver||0)/5000,'Bounty Bullet Value Pack II');add(extra.bountyPacks?.valueIII||0,'Bounty Bullet Value Pack III');}
  if(name==='Glittering Market'){const g=extra.glitterPacks||{};for(const [key,label] of [['valueII','Glitter Coin Value Pack II'],['valueIII','Glitter Coin Value Pack III'],['gold200','Premium Glitter Coin Pack'],['gold500','Luxury Glitter Coin Pack'],['gold1000','Supreme Glitter Coin Pack']])add(g[key],label);}
- if(name==='Total Mobilization')for(const [i,label] of ['Preparation Value Pack','Preparation Premium Pack','Preparation Rare Pack','Preparation Deluxe Pack','Preparation Super Pack'].entries())add(extra.mobilizationPacks?.[i],label);
+ if(name==='Total Mobilization')for(const [i,label] of mobilizationPackNames.entries())add(extra.mobilizationPacks?.[i],label);
  return packs.length?'Buy '+packs.join(' + '):status==='Shortfall'?'No packs funded — '+name:status==='Not targeted'||status==='Skipped'?'No packs planned — '+name:'Use saved resources — '+name;
 }
 function mobilizationBundle(target,used=[]){
@@ -788,7 +821,9 @@ function mobilizationReady(state,event){
  return state.tmLastMonth==null||day.getUTCFullYear()*12+day.getUTCMonth()-state.tmLastMonth>=2;
 }
 function mobilizationPlan(cfg,event){
- const progress=event?.progress,previous=progress?.couponsSpent||0,bought=progress?.couponsBought||0;
+ const progress=event?.progress,previous=progress?.couponsSpent||0;
+ const couponsFromPacks=shopData.mobilization.goldPacks.reduce((total,pack,i)=>total+pack.coupons*(progress?.mobilizationPacks?.[i]||0),0);
+ const bought=Math.max(progress?.couponsBought||0,couponsFromPacks);
  const voucherLimit=Math.max(0,(cfg.tmMode==='save'?40:20)-(progress?.mobilizationVouchersUsed||0));
  const available=progress?.couponsOnHand||0;
  if(!previous&&!available&&!bought)return {bundle:cfg.tmBundle,previous,voucherLimit,onHand:0};
@@ -808,7 +843,8 @@ function passSchedule(cfg,scheduled){
  const next=cfg.nextSeasonDate&&cfg.nextSeasonDate!=='unknown'?date(cfg.nextSeasonDate):cfg.nextSeasonKnown==='known'?weekDate(cfg.nextSeasonWeek):null;
  const era=day=>Number(cfg.passSeason??5)+(next!==null&&day>=next?1:0);
  const add=(p,day,extra={})=>{
-  const key=extra.start==null?null:p.id+'@'+iso(extra.start);
+  const start=extra.start??p.start;
+  const key=start==null?null:p.id+'@'+iso(start);
   if(day>=begin&&day<=last&&!(key&&cfg.completedActions?.passes?.[key]))items.push({...p,day,...extra});
  };
  for(const p of shopData.passes||[]){if(cfg.singleEW&&p.id==='weaponAdvanced')continue;const tier=p.id.endsWith('Advanced')?'Advanced':'Premium';const typedWeapons=p.frequency==='Release'&&['Tank','Air','Missile'].some(type=>typeof cfg['weapon'+type+tier]==='boolean');if(p.frequency==='Release'&&typedWeapons){if(!['Tank','Air','Missile'].some(type=>cfg['weapon'+type+tier]))continue;}else if(!cfg['pass_'+p.id])continue;
@@ -817,7 +853,11 @@ function passSchedule(cfg,scheduled){
    if(cfg.pass_takeAll&&p.id!=='takeAll')continue;
    const daysKey='weeklyDays_'+p.id;if(Object.prototype.hasOwnProperty.call(cfg,daysKey)){const days=Number(cfg[daysKey]||0);if(!Number.isInteger(days)||days<0||days>9999)throw Error('Weekly pass Days Left must be a whole number from 0 to 9999.');for(let day=begin+(cfg[daysKey]===''||cfg[daysKey]==null?0:days+1)*DAY;day<=last;day+=7*DAY)add(p,day,{name:p.previous&&era(day)<p.fromSeason?p.previous:p.name,coverageUntil:iso(day+7*DAY)});}else {for(let day=monday;day<=last;day+=7*DAY){if(day<=begin&&cfg.weeklyPassesBought)continue;add(p,Math.max(begin,day),{name:p.previous&&era(day)<p.fromSeason?p.previous:p.name});}}
   }
-  if(p.frequency==='Event')for(const ev of scheduled.events){if((p.id.startsWith('overlord')&&!overlordAvailable(cfg,ev.start))||ev.name!==p.event||(ev.current&&cfg.battlePassesBought)||ev.end<begin)continue;add(p,Math.max(begin,cfg.flexiblePasses?(ev.weekStart??ev.start)+6*DAY:(ev.weekStart??ev.start)),{start:ev.weekStart??ev.start,end:(ev.weekStart??ev.start)+6*DAY});}
+  if(p.frequency==='Event')for(const ev of scheduled.events){
+   const start=ev.weekStart??ev.start,end=start+6*DAY;
+   if((p.id.startsWith('overlord')&&!overlordAvailable(cfg,ev.start))||ev.name!==p.event||(ev.current&&cfg.battlePassesBought)||end<begin)continue;
+   add(p,Math.max(begin,cfg.flexiblePasses?end:start),{start,end});
+  }
   if(p.frequency==='Season'){
    if(currentStart!==null&&!cfg.seasonPassesBought)add(p,begin,{start:currentStart,end:currentStart+55*DAY});
    if(next!==null)add(p,next,{start:next,end:next+55*DAY});
@@ -1512,5 +1552,5 @@ function plan(cfg,onProgress){
  const energyLootRewards=addEnergyLootRewards(rows,cfg,best);
  return {rows,energyLootRewards,vipProgress:best.vipProgress,priorityMiss:best.priorityMiss,priorityMissDates:best.priorityMissDates,priorityOrder:cfg.priorityOrder,passMisses:best.passMiss,passPurchases:best.passMet,passGold:best.passGold,passScheduleNotes:passes.notes,extraGold:best.extraGold,paidGold:best.paidGold,bonusGold:best.bonusGold,cashPurchases:best.cashLedger,goldAcquisitions:rows.filter(r=>r.type==='acquire_gold').length,optionalGoldUsed:best.optionalGoldUsed,end:balance(best),misses:best.miss+rows.filter(r=>r.type==='warning').length,eventMisses:best.miss-best.passMiss,monthlyPurchasesMissed:best.monthMiss,goals:best.goals,mr:best.mr+best.mobilizationMR,events,stock:best.stock};
 }
-root.CrystalEngine={defaultPriorityOrder,normalizePriorities,plan,date,iso,names,schedule,weekDate,mobilizationBundle,mobilizationRewards,incomeUnits,incomeBetween,passSchedule,priorityGoals,overlordAvailable,vipProgress,vipStars};
+root.CrystalEngine={defaultPriorityOrder,normalizePriorities,plan,date,iso,names,schedule,weekDate,mobilizationBundle,mobilizationRewards,incomeUnits,incomeBetween,passSchedule,priorityGoals,overlordAvailable,vipProgress,vipStars,eventProgressPacks};
 })(typeof self!=='undefined'?self:globalThis);
