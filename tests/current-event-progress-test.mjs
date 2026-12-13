@@ -99,6 +99,28 @@ const mobPacks={...base,event:'Total Mobilization',gold:10000,vouchers:20,...pur
 const mobPackPlan=result(engine.plan(mobPacks),mobPacks.event);
 assert.deepEqual([mobPackPlan.status,mobPackPlan.couponsPurchased,mobPackPlan.couponsUsedFromInventory,mobPackPlan.vouchers,mobPackPlan.gold],['Met',200,200,0,10000]);
 
+const milestone={...base,event:'Total Mobilization',tmGoal:200,tmFunding:'gold',vouchers:20,priorityOrder:['tm','tmPackTargets']};
+const planMob=settings=>result(engine.plan(settings),milestone.event);
+const firstMilestone=planMob(milestone);
+assert.deepEqual([firstMilestone.couponsPurchased,firstMilestone.couponsTotal,firstMilestone.mr,firstMilestone.vouchers],[200,360,0,20]);
+const allMilestones=planMob({...milestone,tmGoal:600,gold:20000});
+assert.deepEqual([allMilestones.couponsPurchased,allMilestones.couponsTotal,allMilestones.mr,allMilestones.vouchers],[600,1060,5,20]);
+const alreadySpent=planMob({...milestone,tmGoal:400,gold:5000,vouchers:0,currentEventStatus:'partial',
+ completedActions:{progress:{start:'2027-03-02',couponsSpent:400,mobilizationPacks:[0,0,0,1,1]}}});
+assert.deepEqual([alreadySpent.couponsPurchased,alreadySpent.mobilizationPurchaseProgress.bought,alreadySpent.mr],[100,400,0]);
+const milestoneWithoutPack=planMob({...milestone,tmPackTargets:[1,0,0,0,0]});
+assert.equal(milestoneWithoutPack.mobilizationMilestoneMet,true);
+assert.deepEqual(Array.from(milestoneWithoutPack.mobilizationMissingPacks),[1,0,0,0,0]);
+const packWithoutMilestone=planMob({...milestone,tmGoal:400,vouchers:10,tmPackTargets:[0,0,0,1,0],boundedForecast:false});
+assert.deepEqual([packWithoutMilestone.status,packWithoutMilestone.mobilizationMilestoneMet,packWithoutMilestone.couponsPurchased],['Shortfall',false,100]);
+assert.deepEqual(Array.from(packWithoutMilestone.mobilizationMissingPacks),[0,0,0,0,0]);
+const beyondMilestone=planMob({...milestone,gold:10000,tmPackTargets:[0,0,0,0,2]});
+assert.deepEqual([beyondMilestone.status,beyondMilestone.couponsPurchased,beyondMilestone.mobilizationPacks[4]],['Met',400,2]);
+const savedMilestone=planMob({...milestone,tmGoal:600,tmFunding:'save',vouchers:60});
+assert.deepEqual([savedMilestone.status,savedMilestone.couponsPurchased,savedMilestone.vouchers,savedMilestone.gold],['Met',600,60,0]);
+const savedCadence=engine.plan({...milestone,tmGoal:400,tmFunding:'save',weeks:9,vouchers:80});
+assert.deepEqual(Array.from(savedCadence.rows.filter(row=>row.type==='event'&&row.event===milestone.event),row=>row.status),['Met','Saving','Met']);
+
 const scheduledPasses=settings=>engine.passSchedule(settings,engine.schedule(settings)).items;
 const seasonStock={...base,phase:'season',seasonCurrentWeek:1,seasonPack2:true,
  completedActions:{passes:{'seasonPack1@2027-03-01':'2027-03-05'}}};

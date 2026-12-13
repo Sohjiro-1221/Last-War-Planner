@@ -188,6 +188,13 @@ assert.equal(mobComplete.eventProgress[0].value,400);
 assert.equal(mobComplete.carry.progress.couponsSpent,560);
 assert.equal(mobComplete.carry.progress.couponsOnHand,0);
 assert.equal(mobComplete.carry.progress.mobilizationPacks[4],2);
+const extraPackMiss={...mobRow,status:'Shortfall',mobilizationMilestoneMet:true,mobilizationMissingPacks:[1,0,0,0,0]};
+const extraPackReview=update.reviewRows(mobSettings,[extraPackMiss],[{...extraPackMiss,reviewRows:[extraPackMiss]}],today);
+const savedMilestone=update.collectReview({...mobSettings,tmMode:'save'},extraPackReview,new Set([0]),today);
+assert.equal(savedMilestone.carry.tmLastEvent,bountyStart,'A funded milestone starts the savings cycle even when extra packs are short');
+assert.equal(savedMilestone.currentEventStatus,'partial');
+const savedAllMilestones=update.readActivity(JSON.stringify({progress:{start:bountyStart,mobilizationPacks:[0,0,0,2,2],mobilizationVouchersUsed:60}}));
+assert.equal(savedAllMilestones.progress.mobilizationVouchersUsed,60,'A six-hundred-Coupon voucher purchase survives saving and loading');
 
 const pre=update.collectReview(base,[],new Set(),'2027-01-13').position;
 assert.equal(pre.seasonTiming,'pre2');

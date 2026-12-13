@@ -30,6 +30,8 @@ const bountyPackCounters={valueII:'bountyValueII',valueIII:'bountyValueIII',gold
 const bountyDailyLimits={goldPremium:1,goldLuxury:1,voucherV:3};
 const dailyGoldKeys={bountyGoldPremium:'goldPremium',bountyGoldLuxury:'goldLuxury'};
 const eventPacks=new Map(Object.values(engine.eventProgressPacks).flat().map(pack=>[String(pack.id),pack]));
+const mobilizationPacks=root.ShopData.mobilization.goldPacks;
+const mobilizationVoucherLimit=mobilizationPacks.reduce((total,pack)=>total+pack.limit*pack.cost/500,0);
 const datePattern=/^\d{4}-\d\d-\d\d$/;
 const within=(value,limit)=>Math.max(0,Math.min(limit,Math.floor(Number(value)||0)));
 const progressValue=(item,value)=>within(Number(value)-(item.offset||0),item.max??eventProgressLimit);
@@ -139,8 +141,8 @@ function readActivity(value,day){
    projectBountyDay(event,day);
    if(progress.freeCoins==null)delete event.freeCoins;
    if(progress.roundsFinished==null)delete event.roundsFinished;
-   if(Array.isArray(progress.mobilizationPacks))event.mobilizationPacks=[1,1,1,2,2].map((limit,index)=>within(progress.mobilizationPacks[index],limit));
-   event.mobilizationVouchersUsed=within(progress.mobilizationVouchersUsed,40);
+   if(Array.isArray(progress.mobilizationPacks))event.mobilizationPacks=mobilizationPacks.map((pack,index)=>within(progress.mobilizationPacks[index],pack.limit));
+   event.mobilizationVouchersUsed=within(progress.mobilizationVouchersUsed,mobilizationVoucherLimit);
   }
   const tmLastMonth=Number.isInteger(saved.tmLastMonth)?saved.tmLastMonth:null;
   const tmLastEvent=typeof saved.tmLastEvent==='string'&&datePattern.test(saved.tmLastEvent)?saved.tmLastEvent:null;
@@ -279,7 +281,8 @@ function collectReview(settings,review,selected,today){
     expires[row.passId]=Math.max(expires[row.passId],engine.date(row.coverageUntil));
    }
   }
-  if(row.event==='Total Mobilization'&&row.status==='Met'&&settings.tmMode==='save'){
+  const mobilizationReached=row.status==='Met'||(row.mobilizationMilestoneMet&&row.couponsSpent>0);
+  if(row.event==='Total Mobilization'&&mobilizationReached&&settings.tmMode==='save'){
    const when=new Date(engine.date(row.date));
    carry.tmLastMonth=when.getUTCFullYear()*12+when.getUTCMonth();
    if(row.start)carry.tmLastEvent=row.start;

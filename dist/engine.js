@@ -79,7 +79,7 @@ const bountyDaysLeft=(event,day)=>Math.max(0,Math.round((event.end-Math.max(day,
 
 const survivorStarShards=[10,35,85,185,335,585];
 const vipPriorityIds=Object.fromEntries(Object.keys(shopData.vipSurvivors).map(key=>[key,survivorStarShards.map((_,star)=>'vip_'+key+'_'+star)]));
-const defaultPriorityOrder=["shopMonthly","tm","bull","glitterSix","glitter3","bountyII","pass_seasonLuxury","weaponTankPremium","weaponAirPremium","weaponMissilePremium","pass_seasonAdvanced","seasonPacks","glitter1000","pass_core","pass_components","pass_parts","glitterIII","bountyIII","bounty1000","bounty1400","bounty2000","bounty3000","bountyVoucherPacks","glitter4","glitter5","glitterSave","glitterBuy","pass_monthly","pass_takeAll","pass_coin","pass_exp","pass_dronePremium","pass_droneAdvanced","pass_overlordPremium","pass_overlordAdvanced","pass_heroPremium","pass_heroAdvanced","glitterPack_gold200","glitterPack_gold500","glitterPack_gold1000","bountyGoldPremium","bountyGoldLuxury",...Object.values(vipPriorityIds).flat()];
+const defaultPriorityOrder=["shopMonthly","tm","tmPackTargets","bull","glitterSix","glitter3","bountyII","pass_seasonLuxury","weaponTankPremium","weaponAirPremium","weaponMissilePremium","pass_seasonAdvanced","seasonPacks","glitter1000","pass_core","pass_components","pass_parts","glitterIII","bountyIII","bounty1000","bounty1400","bounty2000","bounty3000","bountyVoucherPacks","glitter4","glitter5","glitterSave","glitterBuy","pass_monthly","pass_takeAll","pass_coin","pass_exp","pass_dronePremium","pass_droneAdvanced","pass_overlordPremium","pass_overlordAdvanced","pass_heroPremium","pass_heroAdvanced","glitterPack_gold200","glitterPack_gold500","glitterPack_gold1000","bountyGoldPremium","bountyGoldLuxury",...Object.values(vipPriorityIds).flat()];
 function normalizePriorities(order){
  return order.flatMap(id=>{
   if(/^seasonPack[1-4]$/.test(id))return 'seasonPacks';
@@ -89,6 +89,11 @@ function normalizePriorities(order){
 }
 function priorityGoals(cfg){
  const result=[...(cfg.shopTargets&&Object.values(cfg.shopTargets).some(n=>n>0)?[{id:'shopMonthly',label:'Crystal Shop Monthly Purchases'}]:[]),{id:'bull',label:'Bullseye — 2 Mythic Blueprints'},{id:'tm',label:'Total Mobilization — '+({save:'Save for Mythics (No Gold)',gold:'Monthly Mythics (Gold)','600':'All Milestones',all:'Everything'}[cfg.tmMode]||'Monthly Mythics (Gold)')+' — 5 Mythic Blueprints'},{id:'glitterSix',label:'Glittering Market — six Value II packs'},{id:'glitter3',label:'Glittering Market — 3 Mythic Blueprints'}];
+ if(cfg.tmGoal!=null){
+  const milestone=result.findIndex(goal=>goal.id==='tm');
+  result[milestone].label='Total Mobilization — Buy '+cfg.tmGoal+' Coupons';
+  if(cfg.tmPackTargets?.some(Boolean))result.splice(milestone+1,0,{id:'tmPackTargets',label:'Total Mobilization — Pack Targets'});
+ }
  if(cfg.bountyII!=null){if(cfg.bountyII)result.push({id:'bountyII',label:'Bounty Bullet Value Pack II — '+cfg.bountyII});if(cfg.bountyIII)result.push({id:'bountyIII',label:'Bounty Bullet Value Pack III — '+cfg.bountyIII});}else if(cfg.buy6||cfg.buy5)result.push({id:'bounty',label:'Bounty Hunter packs'});if(cfg.glitterII!=null){const i=result.findIndex(g=>g.id==='glitterSix');if(cfg.glitterII>0)result[i].label='Glitter Coin Value Pack II — '+cfg.glitterII;else result.splice(i,1);if(cfg.glitterIII>0)result.push({id:'glitterIII',label:'Glitter Coin Value Pack III — '+cfg.glitterIII});}else if(cfg.glitterSix===false)result.splice(result.findIndex(g=>g.id==='glitterSix'),1);
  if(cfg.bountyGoal!=null){
   for(const milestone of bountyLevels(cfg).slice(1))result.push({id:bountyMilestoneId(milestone),label:'Bounty Hunter — Shoot '+milestone.bullets.toLocaleString('en-US')+' Bullets'});
@@ -511,7 +516,7 @@ function options(s,event,cfg){
    glitterIII:Math.max(0,(cfg.glitterIII||0)-(progress.valueIII||0)),
    glitterPackTargets:Object.fromEntries(Object.entries(cfg.glitterPackTargets||{}).map(([key,count])=>[key,Math.max(0,count-(progress[key]||0))]))};
  }
- const out=[], push=(t,detail,status,extra={})=>{if(!event.skip){if(event.name==='Bullseye')recordPriority(t,cfg,'bull',status==='Met');if(event.name==='Total Mobilization')recordPriority(t,cfg,'tm',status==='Met'||status==='Saving');if(event.name==='Bounty Hunter'&&cfg.bountyGoal==null){if(cfg.bountyII!=null){recordPriority(t,cfg,'bountyII',(extra.bountyPacks?.valueII||0)>=cfg.bountyII);recordPriority(t,cfg,'bountyIII',(extra.bountyPacks?.valueIII||0)>=(cfg.bountyIII||0));}else recordPriority(t,cfg,'bounty',status==='Met'||status==='Not targeted');}if(event.name==='Glittering Market'){if(cfg.glitterBuyGoal)recordPriority(t,cfg,'glitterBuy',(extra.coinsAcquired||0)>=cfg.glitterBuyGoal);if(cfg.glitterCustomGoal)recordPriority(t,cfg,'glitterCustom',(extra.coinsSpent||0)>=cfg.glitterCustomGoal);for(const key of ['gold200','gold500','gold1000'])if(cfg.glitterPackTargets?.[key])recordPriority(t,cfg,'glitterPack_'+key,(extra.glitterPacks?.[key]||0)>=cfg.glitterPackTargets[key]);recordPriority(t,cfg,'glitterSix',(extra.glitterPacks?.valueII||0)>=(cfg.glitterII??(cfg.glitterSix===false?0:6)));recordPriority(t,cfg,'glitterIII',(extra.glitterPacks?.valueIII||0)>=(cfg.glitterIII||0));recordPriority(t,cfg,'glitter3',(extra.mr||0)+priorMythics>=3);if(cfg.reward1000)recordPriority(t,cfg,'glitter1000',(extra.coinsSpent||0)+priorCoinSpend>=1000);if(cfg.mr4)recordPriority(t,cfg,'glitter4',(extra.mr||0)+priorMythics>=4);if(cfg.mr5)recordPriority(t,cfg,'glitter5',(extra.mr||0)+priorMythics>=5);}}if(mob&&status==='Met'){
+ const out=[], push=(t,detail,status,extra={})=>{if(!event.skip){if(event.name==='Bullseye')recordPriority(t,cfg,'bull',status==='Met');if(mob){recordPriority(t,cfg,'tm',(mob.modern?extra.mobilizationMilestoneMet:status==='Met')||status==='Saving');if(mob.modern)recordPriority(t,cfg,'tmPackTargets',!extra.mobilizationMissingPacks?.some(Boolean));}if(event.name==='Bounty Hunter'&&cfg.bountyGoal==null){if(cfg.bountyII!=null){recordPriority(t,cfg,'bountyII',(extra.bountyPacks?.valueII||0)>=cfg.bountyII);recordPriority(t,cfg,'bountyIII',(extra.bountyPacks?.valueIII||0)>=(cfg.bountyIII||0));}else recordPriority(t,cfg,'bounty',status==='Met'||status==='Not targeted');}if(event.name==='Glittering Market'){if(cfg.glitterBuyGoal)recordPriority(t,cfg,'glitterBuy',(extra.coinsAcquired||0)>=cfg.glitterBuyGoal);if(cfg.glitterCustomGoal)recordPriority(t,cfg,'glitterCustom',(extra.coinsSpent||0)>=cfg.glitterCustomGoal);for(const key of ['gold200','gold500','gold1000'])if(cfg.glitterPackTargets?.[key])recordPriority(t,cfg,'glitterPack_'+key,(extra.glitterPacks?.[key]||0)>=cfg.glitterPackTargets[key]);recordPriority(t,cfg,'glitterSix',(extra.glitterPacks?.valueII||0)>=(cfg.glitterII??(cfg.glitterSix===false?0:6)));recordPriority(t,cfg,'glitterIII',(extra.glitterPacks?.valueIII||0)>=(cfg.glitterIII||0));recordPriority(t,cfg,'glitter3',(extra.mr||0)+priorMythics>=3);if(cfg.reward1000)recordPriority(t,cfg,'glitter1000',(extra.coinsSpent||0)+priorCoinSpend>=1000);if(cfg.mr4)recordPriority(t,cfg,'glitter4',(extra.mr||0)+priorMythics>=4);if(cfg.mr5)recordPriority(t,cfg,'glitter5',(extra.mr||0)+priorMythics>=5);}}if(mob&&!mob.modern&&status==='Met'){
    const reward=mobilizationRewards(mob.bundle.units,mob.previous,mob.onHand),couponsTotal=mob.previous+reward.spend;
    t.mobilizationMR+=reward.mr;
    extra={...extra,mr:reward.mr,mobilizationPacks:mob.bundle.counts,couponsPurchased:reward.purchased,couponBonuses:reward.bonus,
@@ -550,6 +555,8 @@ function options(s,event,cfg){
   skip.a+=cfg.dailyAmmo?0:(event.current?cfg.remainingAmmo:110);
   skip.miss++;
   push(skip,'Save ammo for next time. This Bullseye target is not funded.','Shortfall',{ammoTotal:previous,...(rounds==null?{}:{roundsFinished:rounds})});
+ }else if(mob?.modern){
+  modernMobilizationOptions(s,event,cfg,mob,push);
  }else if(mob&&mob.bundle?.units===0){
   const t=copy(s);
   if(cfg.tmMode==='save'){
@@ -567,43 +574,8 @@ function options(s,event,cfg){
    push(t,'Use '+need+' Mobilization Pack Vouchers. No Gold spent.','Met',{vouchers:need,gold:0});
   }else push(t,'Save vouchers: '+t.v+' of '+need+' ready. No Gold spent.','Saving',mob.previous?{couponsTotal:mob.previous,couponsTarget:mob.target}:{});
  }else if(mob){
-  const bundle=mob.bundle;
-  if(bundle){
-   const voucherCap=Math.min(mob.voucherLimit,bundle.units);
-   const preferredV=Math.min(Math.max(0,voucherCap-s.v),s.stock.v,Math.floor(s.c/35000));
-   const useV=Math.min(voucherCap,s.v+preferredV);
-   const boughtG=Math.max(0,bundle.units-useV-Math.floor(s.g/500));
-   if(boughtG<=s.stock.g&&(preferredV+boughtG)*35000<=s.c){
-    const t=copy(s);
-    buy(t,'voucher',preferredV,'Bulk purchase to fund Total Mobilization before it ends.');
-    buy(t,'gold',boughtG,'Bulk purchase to finish funding Total Mobilization.');
-    const gold=(bundle.units-useV)*500;
-    t.v-=useV;t.g-=gold;
-    push(t,'Use '+useV+' Pack Vouchers and '+gold.toLocaleString('en-US')+' Gold Bricks.','Met',{gold,vouchers:useV});
-   }
-   if(cfg.allowExtraGold&&!out.length){
-    const t=copy(s);
-    buy(t,'voucher',preferredV,'Use available vouchers first for Total Mobilization.');
-    const gold=(bundle.units-useV)*500;
-    const goldExchanges=Math.min(boughtG,t.stock.g,Math.floor(t.c/35000));
-    buy(t,'gold',goldExchanges,'Use available monthly Gold stock before acquiring extra Gold.');
-    let remainingV=useV;
-    const orders=[];
-    for(let i=4;i>=0;i--)for(let n=0;n<bundle.counts[i];n++){
-     const pack=shopData.mobilization.goldPacks[i],used=Math.min(remainingV,pack.cost/500);
-     remainingV-=used;
-     const cost=pack.cost-used*500;
-     if(cost)orders.push({name:'Preparation '+['Value','Premium','Rare','Deluxe','Super'][i]+' Pack',cost,allowDirect:used===0});
-    }
-    const funded=fundGold(t,orders,cfg);
-    if(funded){
-     funded.v-=useV;
-     const direct=funded.paymentPlan.filter(p=>p.method==='cash').reduce((n,p)=>n+p.cost,0);
-     push(funded,'Use '+useV+' Pack Vouchers and '+gold.toLocaleString('en-US')+' Gold Bricks. Includes the extra Gold acquisition listed above.','Met',
-      {gold:gold-direct,vouchers:useV,paymentPlan:funded.paymentPlan});
-    }
-   }
-  }
+   const funded=mob.bundle&&fundMobilization(s,mob.bundle,mob.voucherLimit,cfg);
+   if(funded)push(funded.state,funded.detail,'Met',funded.payment);
   const skipped=copy(s);skipped.miss++;
   const detail=mob.target?'Save for the '+mob.target.toLocaleString('en-US')+'-Coupon milestone. '+mob.previous.toLocaleString('en-US')+' already spent.':'Save for '+cfg.tmPacks+' pack equivalents. Available: '+Math.floor(Math.min(20,skipped.v)+skipped.g/500)+'.';
   push(skipped,detail,'Shortfall',mob.target?{couponsTotal:mob.previous,couponsTarget:mob.target}:{});
@@ -761,7 +733,7 @@ function schedule(cfg){
  if(next!==null&&inSeason&&next<seasonStart+56*DAY)throw Error('The next season cannot start before this eight-week season ends.');
  const seasonal=[null,'Bounty Hunter','Glittering Market','Bullseye','Total Mobilization','Bounty Hunter','Glittering Market','Bullseye'];
  const off=['Total Mobilization','Bounty Hunter','Glittering Market','Bullseye'],events=[],markers=[],weeklyHeaders=[];
- let previousMobilizationStart;
+ const previousMobilizationStarts=[];
  for(let i=0;i<cfg.weeks;i++){
   const start=anchor+i*7*DAY;let name,phaseNote;
   const activeSeason=next!==null&&start>=next?next:seasonStart;
@@ -782,13 +754,17 @@ function schedule(cfg){
   if(!name){markers.push({start,title:cfg.timelineSeason===0&&start<next?'Before Season 1 — event schedule not modeled':'Season Starts',detail:'Season week 1 has none of the four planned Hot Deals events. Save resources; Bounty Hunter starts next week.'});continue;}
   const eventStart=start+DAY,duration=name==='Bullseye'?5:6,end=eventStart+(duration-1)*DAY;
   const finished=cfg.currentEventStatus==null?cfg.finished==='yes':cfg.currentEventStatus==='complete'&&begin>=eventStart;
-  events.push({name,start:eventStart,weekStart:start,end,progress:i===0?currentEventProgress(cfg,name,eventStart,end,begin):undefined,deadline:Math.max(begin,end),current:i===0,skip:i===0&&(finished||begin>end),phaseNote,...(name==='Total Mobilization'?{previousMobilizationStart}:{})});
-  if(name==='Total Mobilization')previousMobilizationStart=eventStart;
+  const mobilization=name==='Total Mobilization'?{previousMobilizationStart:previousMobilizationStarts[0],previousMobilizationStarts:previousMobilizationStarts.slice()}:{};
+  events.push({name,start:eventStart,weekStart:start,end,progress:i===0?currentEventProgress(cfg,name,eventStart,end,begin):undefined,deadline:Math.max(begin,end),current:i===0,skip:i===0&&(finished||begin>end),phaseNote,...mobilization});
+  if(name==='Total Mobilization'){
+   previousMobilizationStarts.unshift(eventStart);
+   previousMobilizationStarts.length=Math.min(previousMobilizationStarts.length,3);
+  }
  }
  return {events,markers,weeklyHeaders,lastDay:anchor+(cfg.weeks*7-1)*DAY};
 }
 function eventPurchaseTitle(name,status,extra){
- if(status==='Finished')return 'Already completed — '+name;if(status==='Saving')return 'Save Mobilization Vouchers — next two-pack purchase';
+ if(status==='Finished')return 'Already completed — '+name;if(status==='Saving'&&!extra.mobilizationPacks?.some(Boolean))return extra.mobilizationPurchaseProgress?'Save Mobilization Vouchers':'Save Mobilization Vouchers — next two-pack purchase';
  const packs=[];
  const add=(n,label)=>{if(n>0)packs.push(n+' × '+label);};
  if(name==='Bullseye')add((extra.silver||0)/5000,'Loot Special Ammo Pack II');
@@ -798,10 +774,21 @@ function eventPurchaseTitle(name,status,extra){
  if(name==='Total Mobilization')for(const [i,label] of mobilizationPackNames.entries())add(extra.mobilizationPacks?.[i],label);
  return packs.length?'Buy '+packs.join(' + '):status==='Shortfall'?'No packs funded — '+name:status==='Not targeted'||status==='Skipped'?'No packs planned — '+name:'Use saved resources — '+name;
 }
-function mobilizationBundle(target,used=[]){
+function mobilizationBundles(used=[],minimums=[]){
  let bundles=[{units:0,counts:[]}];
- for(const [index,pack] of shopData.mobilization.goldPacks.entries())bundles=bundles.flatMap(b=>Array.from({length:Math.max(0,pack.limit-(used[index]||0))+1},(_,n)=>({units:b.units+n*pack.cost/500,counts:[...b.counts,n]})));
- return bundles.filter(b=>b.units>=target).sort((a,b)=>a.units-b.units||a.counts.reduce((s,n)=>s+n,0)-b.counts.reduce((s,n)=>s+n,0))[0];
+ for(const [index,pack] of shopData.mobilization.goldPacks.entries()){
+  const purchased=used[index]||0,required=Math.max(0,(minimums[index]||0)-purchased);
+  const available=Math.max(0,pack.limit-purchased);
+  bundles=bundles.flatMap(bundle=>Array.from({length:Math.max(0,available-required+1)},(_,offset)=>{
+   const count=required+offset;
+   return {units:bundle.units+count*pack.cost/500,counts:[...bundle.counts,count]};
+  }));
+ }
+ return bundles;
+}
+const bundleCostOrder=(a,b)=>a.units-b.units||a.counts.reduce((s,n)=>s+n,0)-b.counts.reduce((s,n)=>s+n,0);
+function mobilizationBundle(target,used=[],minimums=[]){
+ return mobilizationBundles(used,minimums).filter(bundle=>bundle.units>=target).sort(bundleCostOrder)[0];
 }
 function mobilizationRewards(units,previous=0,onHand=0){
  const purchased=units*10;
@@ -814,20 +801,50 @@ function mobilizationRewards(units,previous=0,onHand=0){
  }
  return {purchased,bonus,spend:total-previous,mr};
 }
-function mobilizationReady(state,event){
+function mobilizationReady(state,event,cycles=2){
  if(state.tmLastEvent!=null){
   if(event.start<=state.tmLastEvent)return false;
-  return event.previousMobilizationStart!=null
-   ?state.tmLastEvent<event.previousMobilizationStart
-   :event.start-state.tmLastEvent>=56*DAY;
+  if(cycles<=1)return true;
+  const prior=event.previousMobilizationStarts?.[cycles-2]??(cycles===2?event.previousMobilizationStart:undefined);
+  return prior==null?event.start-state.tmLastEvent>=cycles*28*DAY:state.tmLastEvent<prior;
  }
  const day=new Date(event.deadline);
- return state.tmLastMonth==null||day.getUTCFullYear()*12+day.getUTCMonth()-state.tmLastMonth>=2;
+ return state.tmLastMonth==null||day.getUTCFullYear()*12+day.getUTCMonth()-state.tmLastMonth>=cycles;
+}
+
+const mobilizationPlanCache=new WeakMap();
+function goalMobilizationPlan(cfg,event,progress,bought,previous){
+ const target=cfg.tmProjection==='tmPackTargets'?0:cfg.tmGoal;
+ const targets=cfg.tmProjection==='tm'?[]:cfg.tmPackTargets||[];
+ const key=[target,targets.join(','),cfg.tmMode].join(':');
+ const cache=mobilizationPlanCache.get(event)||new Map();
+ if(cache.has(key))return cache.get(key);
+ const used=progress?.mobilizationPacks||[];
+ const needed=shopData.mobilization.goldPacks.map((pack,i)=>Math.max(0,(targets[i]||0)-(used[i]||0)));
+ const claim=shopData.mobilization.milestones.filter(m=>m.reward==='coupons'&&m.spend<=previous).reduce((sum,m)=>sum+m.quantity,0);
+ const onHand=Math.max(progress?.couponsOnHand||0,bought?bought+claim-previous:0);
+ const unitsRequired=Math.max(0,Math.ceil((target-bought)/10));
+ const alternatives=new Map();
+ for(const bundle of mobilizationBundles(used).sort(bundleCostOrder)){
+  const milestoneMet=bundle.units>=unitsRequired;
+  const missing=needed.map((count,i)=>Math.max(0,count-bundle.counts[i]));
+  const covered=needed.reduce((sum,count,i)=>sum+count-missing[i],0);
+  const outcome=Number(milestoneMet)+':'+covered;
+  if(!alternatives.has(outcome))alternatives.set(outcome,{...bundle,milestoneMet,missing,covered});
+ }
+ const packCount=needed.reduce((sum,count)=>sum+count,0);
+ const bundle=alternatives.get('1:'+packCount);
+ const voucherLimit=Math.max(0,(cfg.tmMode==='save'?67:20)-(progress?.mobilizationVouchersUsed||0));
+ const cycles=Math.max(1,Math.ceil(target/200));
+ const result={modern:true,bundle,alternatives:[...alternatives.values()].reverse(),target,needed,unitsRequired,previous,bought,onHand,voucherLimit,cycles,packCount};
+ if(event){cache.set(key,result);mobilizationPlanCache.set(event,cache);}
+ return result;
 }
 function mobilizationPlan(cfg,event){
  const progress=event?.progress,previous=progress?.couponsSpent||0;
  const couponsFromPacks=shopData.mobilization.goldPacks.reduce((total,pack,i)=>total+pack.coupons*(progress?.mobilizationPacks?.[i]||0),0);
  const bought=Math.max(progress?.couponsBought||0,couponsFromPacks);
+ if(cfg.tmGoal!=null)return goalMobilizationPlan(cfg,event,progress,bought,previous);
  const voucherLimit=Math.max(0,(cfg.tmMode==='save'?40:20)-(progress?.mobilizationVouchersUsed||0));
  const available=progress?.couponsOnHand||0;
  if(!previous&&!available&&!bought)return {bundle:cfg.tmBundle,previous,voucherLimit,onHand:0};
@@ -839,6 +856,83 @@ function mobilizationPlan(cfg,event){
  while(previous+mobilizationRewards(needed,previous,onHand).spend<target)needed++;
  const bundle=needed===0?{units:0,counts:[]}:mobilizationBundle(needed,progress?.mobilizationPacks);
  return {bundle,previous,bought,voucherLimit,target,onHand};
+}
+
+function fundMobilization(state,bundle,voucherLimit,cfg){
+ const cap=Math.min(voucherLimit,bundle.units);
+ const vouchersBought=Math.min(Math.max(0,cap-state.v),state.stock.v,Math.floor(state.c/35000));
+ const vouchers=Math.min(cap,state.v+vouchersBought);
+ const gold=(bundle.units-vouchers)*500;
+ const goldBought=Math.max(0,bundle.units-vouchers-Math.floor(state.g/500));
+ if(goldBought<=state.stock.g&&(vouchersBought+goldBought)*35000<=state.c){
+  const funded=copy(state);
+  buy(funded,'voucher',vouchersBought,'Bulk purchase to fund Total Mobilization before it ends.');
+  buy(funded,'gold',goldBought,'Bulk purchase to finish funding Total Mobilization.');
+  funded.v-=vouchers;
+  funded.g-=gold;
+  return {state:funded,detail:'Use '+vouchers+' Pack Vouchers and '+gold.toLocaleString('en-US')+' Gold Bricks.',payment:{gold,vouchers}};
+ }
+ if(!cfg.allowExtraGold)return;
+ const candidate=copy(state);
+ buy(candidate,'voucher',vouchersBought,'Use available vouchers first for Total Mobilization.');
+ buy(candidate,'gold',Math.min(goldBought,candidate.stock.g,Math.floor(candidate.c/35000)),'Use available monthly Gold stock before acquiring extra Gold.');
+ let remainingVouchers=vouchers;
+ const orders=[];
+ for(let i=bundle.counts.length-1;i>=0;i--)for(let count=0;count<bundle.counts[i];count++){
+  const cost=shopData.mobilization.goldPacks[i].cost;
+  const used=Math.min(remainingVouchers,cost/500);
+  remainingVouchers-=used;
+  if(cost>used*500)orders.push({name:mobilizationPackNames[i],cost:cost-used*500,allowDirect:used===0});
+ }
+ const funded=fundGold(candidate,orders,cfg);
+ if(!funded)return;
+ funded.v-=vouchers;
+ const direct=funded.paymentPlan.filter(entry=>entry.method==='cash').reduce((sum,entry)=>sum+entry.cost,0);
+ return {state:funded,detail:'Use '+vouchers+' Pack Vouchers and '+gold.toLocaleString('en-US')+' Gold Bricks. Includes the extra Gold acquisition listed above.',payment:{gold:gold-direct,vouchers,paymentPlan:funded.paymentPlan}};
+}
+
+function modernMobilizationOptions(state,event,cfg,mob,push){
+ const save=cfg.tmMode==='save',ready=!save||mobilizationReady(state,event,mob.cycles);
+ const availableVouchers=Math.min(state.stock.v,Math.floor(state.c/35000));
+ let full=false;
+ for(const bundle of mob.alternatives){
+  if(!bundle.units&&!bundle.milestoneMet)continue;
+  let funding;
+  if(save){
+   if(bundle.units&&((!ready&&mob.target&&bundle.milestoneMet)||bundle.units>state.v+availableVouchers||bundle.units>mob.voucherLimit))continue;
+   const candidate=copy(state);
+   buy(candidate,'voucher',Math.max(0,bundle.units-state.v),'Use available vouchers to fund Total Mobilization.');
+   candidate.v-=bundle.units;
+   if(mob.target&&bundle.milestoneMet)candidate.tmLastEvent=event.start;
+   funding={state:candidate,detail:'Use '+bundle.units+' Mobilization Pack Vouchers. No Gold spent.',payment:{vouchers:bundle.units,gold:0}};
+  }else funding=fundMobilization(state,bundle,mob.voucherLimit,cfg);
+  if(!funding)continue;
+  const candidate=funding.state;
+  const met=bundle.milestoneMet&&!bundle.missing.some(Boolean);
+  full||=met;
+  if(!met)candidate.miss++;
+  candidate.goals+=bundle.covered/Math.max(1,mob.packCount);
+  const reward=mobilizationRewards(bundle.units,mob.previous,mob.onHand);
+  candidate.mobilizationMR+=reward.mr;
+  const status=met?'Met':save&&!bundle.milestoneMet&&!bundle.missing.some(Boolean)?'Saving':'Shortfall';
+  push(candidate,funding.detail,status,{
+   ...funding.payment,mobilizationPacks:bundle.counts,mobilizationMilestoneMet:bundle.milestoneMet,mobilizationMissingPacks:bundle.missing,
+   mobilizationPurchaseProgress:{bought:mob.bought+reward.purchased,target:mob.target},mr:reward.mr,couponsPurchased:reward.purchased,
+   couponBonuses:reward.bonus,couponsSpent:reward.spend,couponsTotal:mob.previous+reward.spend,couponsUsedFromInventory:mob.onHand,
+  });
+ }
+ const progress={mobilizationMilestoneMet:mob.bought>=mob.target,mobilizationMissingPacks:mob.needed,
+  mobilizationPurchaseProgress:{bought:mob.bought,target:mob.target}};
+ if(save){
+  if(!full){
+   const saving=copy(state);
+   buy(saving,'voucher',Math.min(Math.max(0,mob.unitsRequired-saving.v),availableVouchers),'Save Mobilization vouchers for the reward.');
+   push(saving,'Save vouchers: '+saving.v+' of '+mob.unitsRequired+' ready. No Gold spent.','Saving',progress);
+  }
+ }else if(!full||mob.bundle?.units){
+  const skipped=copy(state);skipped.miss++;
+  push(skipped,'Save Gold and vouchers for later purchases.','Shortfall',progress);
+ }
 }
 
 const individualWeeklyPassIds=shopData.passes.filter(pass=>pass.frequency==='Weekly'&&pass.id!=='takeAll').map(pass=>pass.id);
@@ -1205,12 +1299,19 @@ function plan(cfg,onProgress){
  }
  if(cfg.goldMode==='gold'){cfg.goldWeeklyBudget=cfg.goldWeeklyBudget==null||cfg.goldWeeklyBudget===''?null:Number(cfg.goldWeeklyBudget);if(cfg.goldWeeklyBudget!=null&&(!Number.isInteger(cfg.goldWeeklyBudget)||cfg.goldWeeklyBudget<0||cfg.goldWeeklyBudget%500!==0))throw Error('Weekly Gold budget must be a nonnegative multiple of 500.');for(const key of ['goldDailyBudget','goldMonthlyBudget']){cfg[key]=cfg[key]==null||cfg[key]===''?null:Number(cfg[key]);if(cfg[key]!=null&&(!Number.isInteger(cfg[key])||cfg[key]<0||cfg[key]%500!==0))throw Error('Daily and monthly Gold budgets must be blank or nonnegative multiples of 500.');}}const limits=['goldDailyBudget','goldWeeklyBudget','goldMonthlyBudget'].map(k=>cfg[k]).filter(v=>v!=null&&v!=='');if(limits.some((v,i)=>i&&v<limits[i-1]))throw Error('Gold budgets must satisfy Daily ≤ Weekly ≤ Monthly; blank means unlimited.');
  const requestedPriorityOrder=Array.isArray(cfg.priorityOrder)?cfg.priorityOrder:null;
- if(requestedPriorityOrder||cfg.bountyGoal!=null||Object.keys(cfg.vipTargets||{}).length){
+ if(cfg.tmGoal!=null){
+  cfg.tmGoal=Number(cfg.tmGoal);
+  if(![200,400,600].includes(cfg.tmGoal))throw Error('Choose a Total Mobilization milestone of 200, 400, or 600 Coupons.');
+  cfg.tmMode=(cfg.tmFunding??cfg.tmMode)==='save'?'save':'gold';
+  cfg.tmPacks=cfg.tmGoal/10;
+  cfg.tmPackTargets=shopData.mobilization.goldPacks.map((pack,index)=>Math.min(pack.limit,Math.max(0,Math.floor(Number(cfg.tmPackTargets?.[index])||0))));
+ }
+ if(requestedPriorityOrder||cfg.tmGoal!=null||cfg.bountyGoal!=null||Object.keys(cfg.vipTargets||{}).length){
   const available=priorityGoals(cfg).map(goal=>goal.id);
   const selected=normalizePriorities(requestedPriorityOrder||[]);
   cfg.priorityOrder=[...new Set([...selected.filter(id=>available.includes(id)),...available])];
  }else cfg.priorityOrder=null;
- const tmBundle=mobilizationBundle(cfg.tmPacks);if(!tmBundle)throw Error('Mobilization target exceeds the available packs (67 × 500-Gold equivalents per event).');cfg.tmPacks=tmBundle.units;cfg.tmBundle=tmBundle;if(cfg.goldMode){cfg.useGold=cfg.goldMode!=='baseline';cfg.allowExtraGold=cfg.goldMode==='extra'||cfg.goldMode==='gold';}
+ const tmBundle=mobilizationBundle(cfg.tmPacks,[],cfg.tmPackTargets);if(!tmBundle)throw Error('Mobilization target exceeds the available packs (67 × 500-Gold equivalents per event).');cfg.tmPacks=tmBundle.units;cfg.tmBundle=tmBundle;if(cfg.goldMode){cfg.useGold=cfg.goldMode!=='baseline';cfg.allowExtraGold=cfg.goldMode==='extra'||cfg.goldMode==='gold';}
 
  const begin=date(cfg.asOf),scheduled=schedule(cfg),events=scheduled.events,passes=passSchedule(cfg,scheduled);
  cfg.cashDateCache=new Map();
@@ -1281,10 +1382,11 @@ function plan(cfg,onProgress){
   state.day=to;
  }
  function mobilizationGap(state,day,event){
-  const mob=mobilizationPlan(cfg,event),units=mob.bundle?.units??cfg.tmPacks;
+  const reserveCfg=cfg.tmGoal==null?cfg:{...cfg,tmProjection:'tm'};
+  const mob=mobilizationPlan(reserveCfg,event),units=mob.bundle?.units??cfg.tmPacks;
   const exchanges=Math.floor(state.c/35000);
   if(cfg.tmMode==='save'){
-   if(event&&!mobilizationReady(state,event))return 0;
+   if(event&&!mobilizationReady(state,event,mob.cycles))return 0;
    return Math.max(0,units-Math.min(mob.voucherLimit,state.v+Math.min(exchanges,state.stock.v)))*500;
   }
   const voucherCap=Math.min(mob.voucherLimit,units);
@@ -1297,7 +1399,7 @@ function plan(cfg,onProgress){
   const hidden=nextMobilization&&nextMobilization.deadline<=cutoff?nextMobilization:null;
   if(!hidden&&!checkVisible)return;
   const visible=[],bankShop=shopPriority>=0&&shopPriority<mobilizationPriority;
-  const projectCfg={...cfg,priorityOrder:[mobilizationId]};
+  const projectCfg={...cfg,priorityOrder:[mobilizationId],tmProjection:'tm'};
   let t=copy(state),from=state.day;
   t.projection=true;
   // Spend resources on earlier events first so the same Gold, vouchers and budgets are never counted twice.
@@ -1413,10 +1515,11 @@ function plan(cfg,onProgress){
     }
    if(cfg.allowExtraGold&&cfg.goldMode!=='gold'&&((id==='tm'&&cfg.tmMode!=='save')||id.startsWith('pass_')||id.startsWith('weapon')))continue;
    if(cfg.bountyGoal!=null&&(id==='bountyVoucherPacks'||id.startsWith('bountyGold')||(pending.bounty&&id.startsWith('bounty'))))continue;
-   const name=id==='tm'?'Total Mobilization':id==='bull'?'Bullseye':id.startsWith('bounty')&&!id.startsWith('bountyGold')?'Bounty Hunter':id.startsWith('glitter')?'Glittering Market':null;
+   const name=id==='tm'||id==='tmPackTargets'?'Total Mobilization':id==='bull'?'Bullseye':id.startsWith('bounty')&&!id.startsWith('bountyGold')?'Bounty Hunter':id.startsWith('glitter')?'Glittering Market':null;
    const jobs=name?events.filter(ev=>ev.name===name&&!ev.skip&&(ev.deadline>day||ev===pending.event)&&ev.deadline<=limit).map(ev=>({day:ev.deadline,ev})):passes.items.filter(p=>(p.priorityKey||'pass_'+p.id)===id&&(p.day>day||pending.passes?.includes(p))&&p.day<=limit).map(p=>({day:p.day,p}));
    if(!jobs.length)continue;let t=copy(s),last=day;const pc={...cfg,priorityOrder:[id]};
    t.projection=true;
+   if(name==='Total Mobilization')pc.tmProjection=id;
    if(name==='Bounty Hunter'&&cfg.bountyII!=null){
      pc.bountyII=id==='bountyII'?cfg.bountyII:0;
      pc.bountyIII=id==='bountyIII'?cfg.bountyIII:0;
