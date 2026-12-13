@@ -997,17 +997,24 @@ function passSchedule(cfg,scheduled){
  items.sort((a,b)=>a.day-b.day||a.id.localeCompare(b.id));return {items,notes:[...new Set(notes)]};
 }
 const passVoucherMeta={weeklyTakeAll:{state:'pw',stock:'pw',cost:20000,label:'Weekly Take All voucher'},advancedPass:{state:'pa',stock:'pa',cost:5000,label:'Advanced Battle Pass voucher'},premiumPass:{state:'pp',stock:'pp',cost:20000,label:'Premium Battle Pass voucher'},monthlyPass:{state:'pm',label:'Monthly Pass voucher'}};
+const passFundingFields={
+ Event:['hotDealsFunding','hotDealsUseGold'],
+ Season:['seasonPassFunding','seasonPassUseGold'],
+ Release:['weaponPassFunding','weaponPassUseGold'],
+};
 function passOptions(s,p,cfg,early=false){
- const goldSwitch={Event:'hotDealsUseGold',Season:'seasonPassUseGold',Release:'weaponPassUseGold'}[p.frequency];
- const goldAllowed=!goldSwitch||cfg[goldSwitch]!==false;
+ const fields=passFundingFields[p.frequency];
+ const mode=fields?(cfg[fields[0]]??(cfg[fields[1]]===false?'voucher':'either')):'either';
+ const goldAllowed=mode!=='voucher';
  const out=[],meta=passVoucherMeta[p.voucher],voucherCount=p.voucherCount||1;const resourceTier=p.id.startsWith('seasonPack')?Number(p.id.slice(10)):0;const resourceKey=resourceTier?iso(p.start):null;
+ const voucherAllowed=!!meta&&mode!=='gold';
  function finish(t,usedVoucher){
   if(p.kind==='bountyGold'){t.goals++;log(t,{date:iso(t.day),type:'event',event:'Bounty Hunter',title:'Buy 1 '+p.name,status:'Met',gold:t.paymentPlan?.[0]?.method==='cash'?0:p.gold,paymentPlan:t.paymentPlan,detail:'Buy 1 '+p.name+' for '+p.bullets+' Bounty Bullets. Max 1 Daily.',start:iso(p.eventStart),end:iso(p.eventEnd),passId:p.id,availableFrom:iso(p.start),availableUntil:iso(p.end)});out.push(t);return;}
   if(resourceTier)t.resourceProgress={...(t.resourceProgress||{}),[resourceKey]:resourceTier};if(p.frequency==='30 days')t.monthlyPrepaid=p.day;t.passMet++;t.passGold+=usedVoucher||t.paymentPlan?.[0]?.method==='cash'?0:p.gold;
   log(t,{date:iso(t.day),type:'pass',title:(p.frequency==='30 days'?'Renew ':'Buy ')+p.name,detail:(usedVoucher?'Use '+voucherCount+' '+meta.label+'.':'Fund '+p.gold.toLocaleString('en-US')+' Gold using inventory or the whole cash purchase shown above.')+(p.nextExpiry?' Adds 30 days; covered until '+iso(p.nextExpiry)+'.':''),status:'Met',gold:usedVoucher||t.paymentPlan?.[0]?.method==='cash'?0:p.gold,paymentPlan:usedVoucher?[]:t.paymentPlan,passVoucher:usedVoucher?meta.label:undefined,passVoucherCount:usedVoucher?voucherCount:0,passId:p.id,availableFrom:iso(p.start??p.day),availableUntil:p.end!=null?iso(p.end):undefined,coverageUntil:p.nextExpiry?iso(p.nextExpiry):p.coverageUntil});out.push(t);
  }
  if(!p.expired&&(!resourceTier||resourceTier===1||(s.resourceProgress?.[resourceKey]||0)>=resourceTier-1||cfg.completedActions?.passes?.['seasonPack'+(resourceTier-1)+'@'+resourceKey])){
-  if(meta){
+  if(voucherAllowed){
    const needed=Math.max(0,voucherCount-(s[meta.state]||0));
    const shopVoucherAllowed=p.id!=='takeAll'||(cfg.weeklyUseCrystalVoucher&&s.g<p.gold);
    if(!needed){const t=copy(s);t[meta.state]-=voucherCount;finish(t,true);}
@@ -1017,9 +1024,17 @@ function passOptions(s,p,cfg,early=false){
     finish(t,true);
    }
   }
-  if(goldAllowed&&(!meta||(s[meta.state]||0)<voucherCount)){const t=copy(s),needed=Math.max(0,Math.ceil((p.gold-t.g)/500)),shopGold=Math.min(needed,t.stock.g,Math.floor(t.c/35000));buy(t,'gold',shopGold,'Gold for '+p.name+'.');const funded=fundGold(t,[{name:p.name,cost:p.gold}],cfg);if(funded)finish(funded,false);}
+  if(goldAllowed&&(!voucherAllowed||(s[meta.state]||0)<voucherCount)){const t=copy(s),needed=Math.max(0,Math.ceil((p.gold-t.g)/500)),shopGold=Math.min(needed,t.stock.g,Math.floor(t.c/35000));buy(t,'gold',shopGold,'Gold for '+p.name+'.');const funded=fundGold(t,[{name:p.name,cost:p.gold}],cfg);if(funded)finish(funded,false);}
  }
- if(early)out.push(s);else{const t=copy(s);t.miss++;if(p.kind!=='bountyGold')t.passMiss++;recordPriority(t,cfg,p.priorityKey||'pass_'+p.id,false);log(t,{date:iso(t.day),type:p.kind==='bountyGold'?'event':'pass',event:p.kind==='bountyGold'?'Bounty Hunter':undefined,title:'Unfunded — '+p.name,detail:resourceTier>1&&(s.resourceProgress?.[resourceKey]||0)<resourceTier-1?'Earlier tiers must be purchased first.':p.expired?'The daily purchase opportunity has passed.':!goldAllowed?'Needs '+voucherCount+' '+meta.label+'.': 'Needs '+p.gold.toLocaleString('en-US')+' Gold'+(meta?' or '+voucherCount+' '+meta.label:'')+'. Whole cash purchases and bonus Gold packs must fit the selected budgets.',status:'Shortfall',passId:p.id});out.push(t);}return out;
+ if(early)out.push(s);else{
+  const t=copy(s);t.miss++;if(p.kind!=='bountyGold')t.passMiss++;recordPriority(t,cfg,p.priorityKey||'pass_'+p.id,false);
+  const voucherNeed=voucherAllowed?(voucherCount+' '+meta.label+(voucherCount===1?'':'s')):'';
+  const paymentNeed=goldAllowed?'Needs '+p.gold.toLocaleString('en-US')+' Gold'+(voucherNeed?' or '+voucherNeed:'')+'. Whole cash purchases and bonus Gold packs must fit the selected budgets.':
+   voucherNeed?'Needs '+voucherNeed+'.':'Requires a matching pass voucher.';
+  const detail=resourceTier>1&&(s.resourceProgress?.[resourceKey]||0)<resourceTier-1?'Earlier tiers must be purchased first.':p.expired?'The daily purchase opportunity has passed.':paymentNeed;
+  log(t,{date:iso(t.day),type:p.kind==='bountyGold'?'event':'pass',event:p.kind==='bountyGold'?'Bounty Hunter':undefined,title:'Unfunded — '+p.name,detail,status:'Shortfall',passId:p.id});out.push(t);
+ }
+ return out;
 }
 
 const vipStars=shards=>survivorStarShards.findLastIndex(required=>shards>=required);

@@ -666,7 +666,6 @@ footer .creatorBadge strong{color:inherit}
 .check .bountyRewardTotals{display:grid;gap:3px;margin-top:4px;color:#e1c9dc}
 .bountyRewardTotals span{display:inline-flex;align-items:center;gap:3px}
 .bountyRewardTotals .packMetaIcon{width:18px;height:18px}
-.bountyMerchant .eventPack{margin-bottom:0}
 .check .passFundingCost{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;line-height:1.45}
 .passPayment{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .passCostOr{color:var(--muted);white-space:nowrap}
@@ -674,12 +673,35 @@ footer .creatorBadge strong{color:inherit}
 .mallStore .passChoice .mallTakeAllPayment{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
 .mallPassDuration{white-space:nowrap}
 .mallWeekly .weeklyVoucherFallback{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line)}
-.passFundingToggle{margin-bottom:4px}
-@media(min-width:721px){
- .heroPassSection>.check:has(input[name=weaponPassUseGold]){grid-column:2}
- .heroPassSection>.check:has(input:is([name=seasonPassesBought],[name=weaponPassesBought])){grid-row:3}
+.passFundingControls{
+ min-width:0;
+ margin:12px 0 0;
+ padding:8px 10px 10px;
+ border:1px solid var(--line);
+ border-radius:8px;
 }
-@media(min-width:681px){
+.passFundingControls>legend{padding:0 5px;font-weight:650}
+.passFundingChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr));gap:7px}
+.passFundingChoices>.check{
+ min-width:0;
+ margin:0;
+ padding:7px 8px;
+ align-items:center;
+ gap:6px;
+ border:1px solid var(--line);
+ border-radius:6px;
+ background:#101520;
+ overflow-wrap:anywhere;
+}
+.passFundingChoices>.check:has(input:checked){
+ border-color:var(--season-accent,var(--accent,#bba0de));
+ background:color-mix(in srgb,var(--season-accent,var(--currency-shade,#55416e)) 22%,#101520);
+}
+.passFundingChoices input[type=radio]{margin:0;accent-color:var(--season-accent,var(--accent,#bba0de))}
+.passFundingControls:has(input:disabled){opacity:.48}
+@media(min-width:721px){
+ .heroPassSection>.passFundingControls{grid-column:1;grid-row:2;margin:0}
+ .heroPassSection>#weaponPassFundingControls{grid-column:2}
 }
 @media(min-width:900px){
  .goals .glitterFillers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-inline:0}

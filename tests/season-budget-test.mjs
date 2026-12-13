@@ -17,11 +17,11 @@ const checkout={
  goldMode:'gold',goldDailyBudget:2500,
 };
 const passCosts=[
- ['hotDealsUseGold','pass_heroPremium','heroPremium','premiumPass',1,2000],
- ['seasonPassUseGold','pass_seasonAdvanced','seasonAdvanced','advancedPass',2,1000],
- ['weaponPassUseGold','weaponTankPremium','weaponPremium','premiumPass',1,2000],
+ ['hotDealsUseGold','hotDealsFunding','pass_heroPremium','heroPremium','premiumPass',1,2000],
+ ['seasonPassUseGold','seasonPassFunding','pass_seasonAdvanced','seasonAdvanced','advancedPass',2,1000],
+ ['weaponPassUseGold','weaponPassFunding','weaponTankPremium','weaponPremium','premiumPass',1,2000],
 ];
-for(const [funding,selection,id,voucher,count,cost] of passCosts){
+for(const [funding,mode,selection,id,voucher,count,cost] of passCosts){
  const selected={...checkout,[selection]:true,priorityOrder:[selection]};
  const row=plan=>plan.rows.find(item=>item.type==='pass'&&item.passId===id);
  const disabled=E.plan({...selected,[funding]:false});
@@ -44,5 +44,34 @@ for(const [funding,selection,id,voucher,count,cost] of passCosts){
  assert.equal(row(fromShop)?.status,'Met');
  assert.equal(row(fromShop)?.passVoucherCount,count);
  assert.equal(row(fromShop)?.gold,0);
+
+ const goldOnly=E.plan({...selected,[mode]:'gold',[funding]:false,[voucher]:count});
+ assert.equal(row(goldOnly)?.status,'Met');
+ assert.equal(row(goldOnly)?.gold,cost);
+ assert.equal(goldOnly.end[voucher],count,mode+' reserves owned vouchers in Gold-only mode');
+ const goldShortfall=E.plan({...selected,[mode]:'gold',goldMode:'free',gold:0,[voucher]:count});
+ assert.equal(row(goldShortfall)?.status,'Shortfall');
+ assert.match(row(goldShortfall)?.detail,/Needs [\d,]+ Gold/);
+ assert(!/voucher/i.test(row(goldShortfall)?.detail));
+ assert.equal(goldShortfall.end[voucher],count);
+
+ const voucherOnly=E.plan({...selected,[mode]:'voucher',[funding]:true,[stock]:count,amethyst:count*20000});
+ assert.equal(row(voucherOnly)?.status,'Met');
+ assert.equal(row(voucherOnly)?.passVoucherCount,count);
+ assert.equal(row(voucherOnly)?.gold,0);
+ const voucherShortfall=E.plan({...selected,[mode]:'voucher',allowExtraGold:true});
+ assert.equal(row(voucherShortfall)?.status,'Shortfall');
+ assert.match(row(voucherShortfall)?.detail,/voucher/i);
+ assert(!/Gold/.test(row(voucherShortfall)?.detail));
+ assert.equal(voucherShortfall.paidGold,0);
+
+ const eitherVoucher=E.plan({...selected,[mode]:'either',[funding]:false,[voucher]:count});
+ assert.equal(row(eitherVoucher)?.passVoucherCount,count);
+ const eitherGold=E.plan({...selected,[mode]:'either',[funding]:false});
+ assert.equal(row(eitherGold)?.gold,cost);
 }
-console.log('Current-period budgets reset correctly; Season 0 schedules known events; all three pass groups honor voucher-first funding switches.');
+const cashGoldOnly=E.plan({...checkout,pass_seasonAdvanced:true,seasonPassFunding:'gold',allowExtraGold:true,gold:0,advancedPass:2});
+assert.equal(cashGoldOnly.rows.find(item=>item.type==='pass'&&item.passId==='seasonAdvanced')?.status,'Met');
+assert(cashGoldOnly.paidGold>0);
+assert.equal(cashGoldOnly.end.advancedPass,2);
+console.log('Current-period budgets reset correctly; Season 0 schedules known events; Gold-only, voucher-only, and either work in all three pass groups.');

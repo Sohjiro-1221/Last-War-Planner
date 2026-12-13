@@ -120,6 +120,9 @@ form.elements.asOf.value=localDate(today);
 function migratePlannerSettings(settings){
  if(settings.bountyFunding==null)settings.bountyFunding=settings.bountyUseSavedGold===true?'gold':'silver';
  if(settings.glitterFunding==null)settings.glitterFunding=settings.glitterUseSavedGold===false?'silver':'gold';
+ if(settings.hotDealsFunding==null)settings.hotDealsFunding=settings.hotDealsUseGold===true?'either':'voucher';
+ if(settings.seasonPassFunding==null)settings.seasonPassFunding=settings.seasonPassUseGold===false?'voucher':'either';
+ if(settings.weaponPassFunding==null)settings.weaponPassFunding=settings.weaponPassUseGold===false?'voucher':'either';
  if(settings.tmGoal==null)settings.tmGoal=['600','all'].includes(settings.tmMode)?'600':'400';
  if(settings.tmFunding==null)settings.tmFunding=settings.tmMode==='save'?'save':'gold';
  for(const [index,pack] of ShopData.mobilization.goldPacks.entries()){
@@ -711,7 +714,7 @@ function updatePassControls(){
  const weaponContainer=document.getElementById('weaponChoices');
  weaponContainer.querySelector('legend').textContent='Exclusive Weapon Passes · Season '+season+(hasWeapons?'':' · No Passes Available');
  weaponContainer.disabled=!hasWeapons;
- form.elements.weaponPassUseGold.disabled=!hasWeapons;
+ for(const input of form.elements.weaponPassFunding)input.disabled=!hasWeapons;
  const order=season===4?['Air','Missile','Tank']:season===5?['Missile','Tank','Air']:['Tank','Air','Missile'];
  for(const [index,type] of order.entries()){
   const legend=document.getElementById('weaponLabel'+type);
@@ -868,7 +871,7 @@ document.getElementById('settingsFile').addEventListener('change',async event=>{
    throw Error('Choose a file from Export Settings or Export Timeline.');
   }
   migratePlannerSettings(values);
-  const newDefaults={bountyBullets:'0',bountyVoucherPacks:'0',hotDealsUseGold:false,seasonPassUseGold:true,weaponPassUseGold:true,vipTimeWithMobilization:true,weeklyUseCrystalVoucher:false,eventProgressScope:'',...Object.fromEntries(currentProgressInputs().map(input=>[input.name,'']))};
+  const newDefaults={bountyBullets:'0',vipTimeWithMobilization:true,weeklyUseCrystalVoucher:false,eventProgressScope:'',...Object.fromEntries(currentProgressInputs().map(input=>[input.name,'']))};
   for(const [name,value] of Object.entries(newDefaults))if(!Object.hasOwn(values,name))values[name]=value;
   for(const el of fields){
    if(el.name==='completedActions'&&!Object.hasOwn(values,el.name))values[el.name]='';
