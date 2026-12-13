@@ -498,7 +498,7 @@ footer .creatorBadge strong{color:inherit}
   align-items:start;
   gap:12px 18px;
  }
- .hotDealGoal .packTargets,.hotDealGoal .glitterGoldFallback,.hotDealGoal .goldCoinPacks{grid-column:1/-1}
+ .hotDealGoal .packTargets,.hotDealGoal .goldCoinPacks{grid-column:1/-1}
  .hotDealGoal .packTargetGrid{
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -512,12 +512,14 @@ footer .creatorBadge strong{color:inherit}
  }
  .hotDealGoal>.glitter>.glitterSpending{grid-row:span 2}
  .hotDealGoal>.glitter>.glitterFallback{grid-column:1/-1}
- .hotDealGoal>.goal>:is(.bountySpending,.estimatedAmmo,.tmMilestones,.tmFunding){grid-column:1/-1}
+ .hotDealGoal>.goal>:is(.bountySpending,.estimatedAmmo,.tmMilestones,.eventFunding){grid-column:1/-1}
  .bountySpending{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
+ .bountySpending>.goalSectionHint{grid-column:1/-1}
  .goals .goal.bounty .bountySpending>.bountySpendChoice{margin:0}
 }
 
 .packTargets .packTargetHint{margin:0 0 10px}
+.spendingGoal>.goalSectionHint{margin:0 0 10px}
 .estimatedAmmo input[type=number]{max-width:12rem}
 
 .aboutDialog{
@@ -659,7 +661,7 @@ footer .creatorBadge strong{color:inherit}
 
 .goals .goal.bounty .bountySpendChoice{padding:9px;margin:7px 0;border:1px solid #603c57;border-radius:7px;background:#241925;align-items:center;gap:8px}
 .goals .goal.bounty .bountySpendChoice:has(input:checked){border-color:var(--bounty-pink);background:#392033}
-.bountySpendChoice input,.bountyGoldFallback input{accent-color:var(--bounty-pink)}
+.bountySpendChoice input{accent-color:var(--bounty-pink)}
 .bountyShotTarget{display:inline-flex;align-items:center;gap:4px;font-weight:650;color:var(--bounty-pink)}
 .check .bountyRewardTotals{display:grid;gap:3px;margin-top:4px;color:#e1c9dc}
 .bountyRewardTotals span{display:inline-flex;align-items:center;gap:3px}
@@ -678,7 +680,6 @@ footer .creatorBadge strong{color:inherit}
  .heroPassSection>.check:has(input:is([name=seasonPassesBought],[name=weaponPassesBought])){grid-row:3}
 }
 @media(min-width:681px){
- .hotDealGoal .bountyGoldFallback{grid-column:1/-1;margin:0}
 }
 @media(min-width:900px){
  .goals .glitterFillers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-inline:0}
@@ -719,21 +720,26 @@ footer .creatorBadge strong{color:inherit}
 .currentEventControls:disabled{opacity:.65}
 .currentEventProgress input:disabled{opacity:.6;cursor:not-allowed}
 .aboutSetupGuide{padding-bottom:16px;margin-bottom:16px;border-bottom:1px solid var(--line)}
-.tmMilestoneGrid,.tmFundingChoices{
+.tmMilestoneGrid,.eventFundingChoices{
  display:grid;
  grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr));
  gap:10px;
 }
-.goals .tmChoice,.goals .tmFundingChoices .check{
+.tmMilestoneGrid{grid-auto-rows:1fr;align-items:stretch}
+.goals .tmMilestoneGrid>.tmChoice,.goals .eventFundingChoices>.check{
  margin:0;
  padding:10px;
  gap:8px;
  align-items:flex-start;
- border:1px solid #305443;
+ border:1px solid color-mix(in srgb,var(--currency-shade) 68%,var(--line));
  border-radius:8px;
- background:#10231c;
+ background:color-mix(in srgb,var(--currency-shade) 24%,#101520);
 }
-.goals .tmChoice:has(input:checked),.goals .tmFundingChoices .check:has(input:checked){border-color:#79b99b;background:#19372b}
+.goals .tmChoice:has(input:checked),.goals .eventFundingChoices .check:has(input:checked){
+ border-color:color-mix(in srgb,var(--accent) 65%,var(--currency-shade));
+ background:color-mix(in srgb,var(--currency-shade) 55%,#101520);
+}
+.eventFundingChoices input[type=radio]{accent-color:var(--accent)}
 .tmOption{display:grid;gap:7px;min-width:0;width:100%}
 .tmOptionHeading{display:flex;align-items:center;gap:5px}
 .tmOptionTitle{font-size:.9rem;color:#d4ffe7}
