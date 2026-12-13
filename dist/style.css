@@ -157,7 +157,7 @@ footer strong{display:inline-block;margin-top:6px;color:#cbb5ff}
 
 .glitterFillers .choiceCoinCost,.glitterFillers .choiceCoinCost .resourceMark{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:30px}.glitterFillers .choiceCoinCost img{margin:0}.glitterFillers .fillerItemLine{grid-template-columns:minmax(0,1fr) 32px!important}
 
-.resourceMark.diamonds,.swatch.diamonds{background:#733743;color:#ffe0e5}.shopTargetLabel{font-size:.75rem;color:#bac7df;margin-top:8px}.shopInventory label>input{width:100%}.glitterBuying .customCoinChoice{align-items:center}.glitterBuying .hint{font-size:.75rem}
+.resourceMark.diamonds,.swatch.diamonds{background:#733743;color:#ffe0e5}.shopTargetLabel{font-size:.75rem;color:#bac7df;margin-top:8px}.shopInventory label>input{width:100%}.glitterBuying .customCoinChoice{align-items:center}
 
 .glitterBuying .customCoinChoice{border:1px solid #405466;border-radius:8px;padding:12px;margin:6px 0;display:flex;align-items:center}.glitterBuying .customCoinChoice>span{flex:1}.glitterBuying .customCoinInput{margin:0}
 
@@ -697,6 +697,8 @@ footer .creatorBadge strong{color:inherit}
  border-color:var(--season-accent,var(--accent,#bba0de));
  background:color-mix(in srgb,var(--season-accent,var(--currency-shade,#55416e)) 22%,#101520);
 }
+.passFundingChoices>.check>span{min-width:0}
+.passFundingChoices img{object-fit:contain;vertical-align:middle}
 .passFundingChoices input[type=radio]{margin:0;accent-color:var(--season-accent,var(--accent,#bba0de))}
 .passFundingControls:has(input:disabled){opacity:.48}
 @media(min-width:721px){

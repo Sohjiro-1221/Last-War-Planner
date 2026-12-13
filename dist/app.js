@@ -120,7 +120,7 @@ form.elements.asOf.value=localDate(today);
 function migratePlannerSettings(settings){
  if(settings.bountyFunding==null)settings.bountyFunding=settings.bountyUseSavedGold===true?'gold':'silver';
  if(settings.glitterFunding==null)settings.glitterFunding=settings.glitterUseSavedGold===false?'silver':'gold';
- if(settings.hotDealsFunding==null)settings.hotDealsFunding=settings.hotDealsUseGold===true?'either':'voucher';
+ if(settings.hotDealsFunding==null)settings.hotDealsFunding=settings.hotDealsUseGold===false?'voucher':'either';
  if(settings.seasonPassFunding==null)settings.seasonPassFunding=settings.seasonPassUseGold===false?'voucher':'either';
  if(settings.weaponPassFunding==null)settings.weaponPassFunding=settings.weaponPassUseGold===false?'voucher':'either';
  if(settings.tmGoal==null)settings.tmGoal=['600','all'].includes(settings.tmMode)?'600':'400';
