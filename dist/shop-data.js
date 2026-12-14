@@ -362,8 +362,34 @@
 
 ShopData.factoryOutputPer3Hours=[0,4,8,12,16,20,24,28,32,36,40,44,48,52,56,60,66,72,78,84,90,98,107,121,134,147];
 
-ShopData.bossDamageTiers=[{start:1000000000,end:1600000000,step:6000000},{start:1600000000,end:3500000000,step:19000000},{start:3500000000,end:5500000000,step:20000000},{start:5500000000,end:10000000000,step:45000000},{start:10000000000,end:18000000000,step:80000000}];
-ShopData.bossReward=function(damageG){const damage=Math.round(Number(damageG)*1e9);if(!Number.isFinite(damage)||damage<0)return 0;return ShopData.bossDamageTiers.reduce((sum,t)=>sum+Math.floor(Math.max(0,Math.min(damage,t.end)-t.start)/t.step),0)*60;};
+// Crystal Boss phase boundaries, in millions of damage, indexed by season.
+// https://cpt-hedge.com/guides/crystal-event#damage-ranges-per-season
+ShopData.bossDamageRanges=[
+ null,
+ [100,400,900,1600,3000,5500],
+ [300,800,1500,2200,4500,7500],
+ [500,1000,2000,3000,5500,10000],
+ [800,1200,2500,5500,7500,13000],
+ [1000,1600,3500,5500,10000,18000],
+ [1200,2000,5000,7200,14000,24500],
+ [1500,2500,7000,9500,20000,35000],
+];
+ShopData.bossDamageCap=function(season=5){
+ const bounds=ShopData.bossDamageRanges[Number(season)];
+ return bounds?bounds[bounds.length-1]/1000:0;
+};
+ShopData.bossReward=function(damageG,season=5){
+ const bounds=ShopData.bossDamageRanges[Number(season)];
+ const damage=Math.round(Number(damageG)*1e9);
+ if(!bounds||!Number.isFinite(damage)||damage<0)return 0;
+ let steps=0;
+ for(let phase=1;phase<bounds.length;phase++){
+  const start=bounds[phase-1]*1e6,end=bounds[phase]*1e6;
+  if(damage<=start)break;
+  steps+=Math.floor((Math.min(damage,end)-start)/((end-start)/100));
+ }
+ return steps*60;
+};
 
 ShopData.passes=[
   {

@@ -8,6 +8,20 @@ const schedule=E.schedule(zero);assert(schedule.events.every(x=>x.start>=E.date(
 const passes=E.passSchedule({...zero,pass_seasonAdvanced:true},schedule);assert.equal(E.iso(passes.items.find(x=>x.id==='seasonAdvanced').day),'2026-12-14');
 assert.equal(E.schedule({...zero,nextSeasonDate:'unknown'}).events.length,0);
 
+const {bossReward,bossDamageCap}=c.ShopData;
+assert.equal(bossReward(3.66),12480);
+assert.equal(bossReward(3.66,6),9300);
+assert.equal(bossReward(4,0),0);
+assert.equal(bossReward(1.005,5),0);
+assert.equal(bossReward(1.006,5),60);
+for(const [index,cap] of [5.5,7.5,10,13,18,24.5,35].entries()){
+ const season=index+1;
+ assert.equal(bossDamageCap(season),cap);
+ assert.equal(bossReward(cap,season),30000);
+ assert.equal(bossReward(cap-0.001,season),29940);
+ assert.equal(bossReward(cap+0.001,season),30000);
+}
+
 const checkout={
  asOf:'2026-11-30',timelineSeason:1,passSeason:1,weaponSeason:1,phase:'season',seasonTiming:'week1',
  seasonCurrentWeek:1,event:'Bounty Hunter',nextSeasonDate:'unknown',weeks:2,boundedForecast:true,singleEW:true,

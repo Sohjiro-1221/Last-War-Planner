@@ -29,12 +29,35 @@ const month=d=>iso(d).slice(0,7);
 function allianceCelebrationUnits(cfg,weekday){
  return weekday===0?(cfg.weeklyAllianceCelebration||0)*7:0;
 }
+function bossSeasonStart(cfg){
+ return Number.isFinite(cfg.nextSeasonWeeklyBoss)&&cfg.nextSeasonDate&&cfg.nextSeasonDate!=='unknown'?date(cfg.nextSeasonDate):Infinity;
+}
+function weeklyBossUnits(cfg,day,weekday){
+ if(weekday!==1)return 0;
+ const reward=day>=bossSeasonStart(cfg)?cfg.nextSeasonWeeklyBoss:cfg.weeklyBoss;
+ return (reward||0)*7;
+}
 function incomeUnits(cfg,day){
  if(!cfg.sixDayIncome)return cfg.weekly;
  const weekday=new Date(day).getUTCDay();
- return cfg.factory+(weekday===1?cfg.weeklyBoss*7:0)+(weekday===0?0:63000)+allianceCelebrationUnits(cfg,weekday);
+ return cfg.factory+weeklyBossUnits(cfg,day,weekday)+(weekday===0?0:63000)+allianceCelebrationUnits(cfg,weekday);
 }
-function incomeBetween(cfg,from,to){const days=Math.max(0,Math.round((to-from)/DAY));if(!cfg.sixDayIncome)return days*(cfg.weekly||0);const full=Math.floor(days/7);let total=full*cfg.weekly*7;for(let i=full*7+1;i<=days;i++)total+=incomeUnits(cfg,from+i*DAY);return total;}
+function incomeBetween(cfg,from,to){
+ const days=Math.max(0,Math.round((to-from)/DAY));
+ if(!cfg.sixDayIncome)return days*(cfg.weekly||0);
+ const fullWeeks=Math.floor(days/7),lastFullDay=from+fullWeeks*7*DAY;
+ let total=fullWeeks*cfg.weekly*7;
+ const seasonStart=bossSeasonStart(cfg);
+ if(fullWeeks&&seasonStart<=lastFullDay){
+  // The weekly total already includes a current-season reward for each Monday.
+  const firstDay=Math.max(from+DAY,seasonStart);
+  const firstMonday=firstDay+(8-new Date(firstDay).getUTCDay())%7*DAY;
+  const nextSeasonMondays=Math.max(0,1+Math.floor((lastFullDay-firstMonday)/(7*DAY)));
+  total+=nextSeasonMondays*(cfg.nextSeasonWeeklyBoss-(cfg.weeklyBoss||0))*7;
+ }
+ for(let i=fullWeeks*7+1;i<=days;i++)total+=incomeUnits(cfg,from+i*DAY);
+ return total;
+}
 const copy=s=>({...s,priorityMiss:(s.priorityMiss||[]).slice(),priorityMissDates:(s.priorityMissDates||[]).map(d=>d.slice()),stock:{...s.stock},cashLedger:(s.cashLedger||[]).slice(),log:s.log});
 const balance=s=>({crystals:Math.floor(s.c/7),silver:s.s,gold:s.g,vouchers:s.v,ammo:s.a,coins:s.k,bountyBullets:s.bountyBullets||0,weeklyTakeAll:s.pw||0,advancedPass:s.pa||0,premiumPass:s.pp||0,monthlyPass:s.pm||0,diamonds:s.diamonds||0,reserve:s.configuredShop||s.day==null?0:Math.ceil(Math.max(0,(s.stock.g+s.stock.v)*35000-incomeBetween(s.incomeConfig||s,s.day,Date.UTC(new Date(s.day).getUTCFullYear(),new Date(s.day).getUTCMonth()+1,0)))/7)});
 function log(s,row){if(!s.projection)s.log={row:{...row,balance:balance(s)},prev:s.log};}
@@ -335,7 +358,7 @@ function daily(s,day,cfg,first,event){
    ['Factory Production',cfg.factory||0],
   ];
   const collections=cfg.sixDayIncome?[
-   ['Weekly Boss Damage',weekday===1?(cfg.weeklyBoss||0)*7:0],
+   ['Weekly Boss Damage',weeklyBossUnits(cfg,day,weekday)],
    ['Weekly Alliance Celebration',allianceCelebrationUnits(cfg,weekday)],
    [dailySources.filter(([,units])=>units).map(([name])=>name).join(' + '),dailySources.reduce((total,[,units])=>total+units,0)],
   ]:[['Projected Crystal Income',incomeUnits(cfg,day)]];
