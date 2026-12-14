@@ -34,7 +34,7 @@ input[type=radio]{width:18px;height:18px;min-height:18px;flex:0 0 18px;padding:0
 
 .incomeInputs{align-items:start}.incomeInputs label{grid-template-rows:subgrid;align-items:start}.incomeInputs label>span:first-child{align-self:end}.incomeInputs input,.incomeInputs .damageField{height:44px;min-height:44px;box-sizing:border-box}.damageField{display:flex;align-items:center}.damageField input{height:100%;padding-right:54px}.damageUnit{top:0;bottom:0;right:28px;display:flex;align-items:center;justify-content:center;transform:none;line-height:1;width:18px}.incomeBreakdown{margin-top:16px}
 
-.incomeInputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.incomeInputs{grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr))}
 
 .passGroups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px}.passGroups fieldset{min-width:0;margin:0;padding:18px;border:1px solid var(--line);border-radius:9px}.passGroups legend{padding:0 6px;font-weight:600}.passChoice{margin-bottom:10px}.passGroups .hint{font-size:.8rem}.passGroups fieldset>label:not(.check){margin-top:18px}.passSettings .check{align-self:center}.passChoice:has(input:disabled){opacity:.5}@media(max-width:1000px){.passGroups{grid-template-columns:1fr 1fr}}@media(max-width:720px){.passGroups,.passSettings{grid-template-columns:1fr}}
 

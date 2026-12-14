@@ -102,7 +102,28 @@ const bountyDaysLeft=(event,day)=>Math.max(0,Math.round((event.end-Math.max(day,
 
 const survivorStarShards=[10,35,85,185,335,585];
 const vipPriorityIds=Object.fromEntries(Object.keys(shopData.vipSurvivors).map(key=>[key,survivorStarShards.map((_,star)=>'vip_'+key+'_'+star)]));
-const defaultPriorityOrder=["shopMonthly","tm","tmPackTargets","bull","glitterSix","glitter3","bountyII","pass_seasonLuxury","weaponTankPremium","weaponAirPremium","weaponMissilePremium","pass_seasonAdvanced","seasonPacks","glitter1000","pass_core","pass_components","pass_parts","glitterIII","bountyIII","bounty1000","bounty1400","bounty2000","bounty3000","bountyVoucherPacks","glitter4","glitter5","glitterSave","glitterBuy","pass_monthly","pass_takeAll","pass_coin","pass_exp","pass_dronePremium","pass_droneAdvanced","pass_overlordPremium","pass_overlordAdvanced","pass_heroPremium","pass_heroAdvanced","glitterPack_gold200","glitterPack_gold500","glitterPack_gold1000","bountyGoldPremium","bountyGoldLuxury",...Object.values(vipPriorityIds).flat()];
+const defaultPriorityOrder=[
+ 'shopMonthly','tm','tmPackTargets','bull','glitterSix','glitter3','bountyII','glitter1000',
+ 'bountyIII','bounty1000','bounty1400','bounty2000',
+ 'pass_seasonLuxury','weaponTankPremium','weaponAirPremium','weaponMissilePremium','pass_seasonAdvanced','seasonPacks',
+ 'pass_core','pass_components','pass_parts','glitterIII','glitterPack_gold200','glitterPack_gold500','glitterPack_gold1000',
+ 'glitter4','glitter5','glitterSave','glitterBuy','bountyGoldPremium','bountyGoldLuxury','bounty3000',
+ 'pass_dronePremium','pass_droneAdvanced','pass_overlordPremium','pass_overlordAdvanced','pass_heroPremium','pass_heroAdvanced',
+ 'pass_monthly','pass_takeAll','pass_coin','pass_exp',...vipPriorityIds.taylor,...vipPriorityIds.shirley,
+];
+const previousDefaultPriorityOrder=[
+ 'shopMonthly','tm','tmPackTargets','bull','glitterSix','glitter3','bountyII',
+ 'pass_seasonLuxury','weaponTankPremium','weaponAirPremium','weaponMissilePremium','pass_seasonAdvanced','seasonPacks',
+ 'glitter1000','pass_core','pass_components','pass_parts','glitterIII','bountyIII',
+ 'bounty1000','bounty1400','bounty2000','bounty3000','bountyVoucherPacks','glitter4','glitter5','glitterSave','glitterBuy',
+ 'pass_monthly','pass_takeAll','pass_coin','pass_exp','pass_dronePremium','pass_droneAdvanced',
+ 'pass_overlordPremium','pass_overlordAdvanced','pass_heroPremium','pass_heroAdvanced',
+ 'glitterPack_gold200','glitterPack_gold500','glitterPack_gold1000','bountyGoldPremium','bountyGoldLuxury',
+ ...vipPriorityIds.taylor,...vipPriorityIds.shirley,
+];
+function wasDefaultPriorityOrder(order){
+ return Array.isArray(order)&&order.length===previousDefaultPriorityOrder.length&&previousDefaultPriorityOrder.every((id,index)=>id===order[index]);
+}
 function normalizePriorities(order){
  return order.flatMap(id=>{
   if(/^seasonPack[1-4]$/.test(id))return 'seasonPacks';
@@ -1736,5 +1757,5 @@ function plan(cfg,onProgress){
  const energyLootRewards=addEnergyLootRewards(rows,cfg,best);
  return {rows,energyLootRewards,vipProgress:best.vipProgress,priorityMiss:best.priorityMiss,priorityMissDates:best.priorityMissDates,priorityOrder:cfg.priorityOrder,passMisses:best.passMiss,passPurchases:best.passMet,passGold:best.passGold,passScheduleNotes:passes.notes,extraGold:best.extraGold,paidGold:best.paidGold,bonusGold:best.bonusGold,cashPurchases:best.cashLedger,goldAcquisitions:rows.filter(r=>r.type==='acquire_gold').length,optionalGoldUsed:best.optionalGoldUsed,end:balance(best),misses:best.miss+rows.filter(r=>r.type==='warning').length,eventMisses:best.miss-best.passMiss,monthlyPurchasesMissed:best.monthMiss,goals:best.goals,mr:best.mr+best.mobilizationMR,events,stock:best.stock};
 }
-root.CrystalEngine={defaultPriorityOrder,normalizePriorities,plan,date,iso,names,schedule,weekDate,mobilizationBundle,mobilizationRewards,incomeUnits,incomeBetween,passSchedule,priorityGoals,overlordAvailable,vipProgress,vipStars,eventProgressPacks};
+root.CrystalEngine={defaultPriorityOrder,wasDefaultPriorityOrder,normalizePriorities,plan,date,iso,names,schedule,weekDate,mobilizationBundle,mobilizationRewards,incomeUnits,incomeBetween,passSchedule,priorityGoals,overlordAvailable,vipProgress,vipStars,eventProgressPacks};
 })(typeof self!=='undefined'?self:globalThis);
