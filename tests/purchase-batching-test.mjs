@@ -47,8 +47,9 @@ const sameDayShop = [
  gold('2026-12-02', 1, 5000, 500),
  gold('2026-12-02', 1, 0, 1000),
 ];
-const compactRows = rows => vm.runInNewContext(
- app.slice(app.indexOf('function compactRows'), app.indexOf('function purchaseClass'))+';compactRows()',
+const compactRows = (rows, match = 'undefined') => vm.runInNewContext(
+ app.slice(app.indexOf('function isGoldPurchase'), app.indexOf('function purchaseClass'))+
+ `;const matches = ${match};compactRows(false, matches).filter(row => !matches || matches(row))`,
  {forecast: {rows}, fmt: number => number.toLocaleString('en-US'), CrystalEngine: context.CrystalEngine,
   config: () => ({vipBought: [1]})},
 );
@@ -56,6 +57,16 @@ const compact = compactRows(sameDayShop);
 assert.equal(compact.length, 1);
 assert.deepEqual(Array.from(compact[0].items), ['1 Mobilization Pack vouchers', '1,000 Gold']);
 assert.equal(compact[0].spent, 15000);
+const fundedPass = {type: 'pass', date: '2026-12-02', title: 'Buy pass', passVoucher: 'Advanced Battle Pass Voucher I'};
+const crystalRows = compactRows([...sameDayShop, fundedPass], 'isCrystalPurchase');
+assert.equal(crystalRows.length, 1);
+assert.deepEqual(Array.from(crystalRows[0].pathItems), ['1 Mobilization Pack vouchers']);
+assert.equal(crystalRows[0].spent, 5000);
+const goldRows = compactRows([...sameDayShop, fundedPass], 'isGoldPurchase');
+assert.equal(goldRows.length, 1);
+assert.equal(goldRows[0].type, 'shop', 'A Gold exchange does not turn a voucher-funded pass into a Gold purchase.');
+assert.deepEqual(Array.from(goldRows[0].items), ['1,000 Gold']);
+assert.equal(goldRows[0].spent, 10000);
 const sunday = compactRows([
  {type: 'income', date: '2026-12-06', source: 'Weekly Alliance Celebration', income: 4000, balance: {crystals: 4000}},
  {type: 'income', date: '2026-12-06', source: 'Factory Production', income: 100, balance: {crystals: 4100}},

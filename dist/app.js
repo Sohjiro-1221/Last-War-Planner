@@ -462,7 +462,21 @@ function bountyRewards(rewards){
   .filter(([count])=>count>0).map(([count,name])=>fmt(count)+' '+name+(count===1?'':'s'));
 }
 
-function compactRows(review=false){
+function isGoldPurchase(row){
+ if(row.type==='shop')return row.item==='gold';
+ return row.type==='acquire_gold'||(['event','event_purchase','pass','vip_pack'].includes(row.type)&&row.gold>0);
+}
+
+function isCrystalPurchase(row){
+ if(row.type==='shop')return row.item!=='gold';
+ if(row.type!=='event'&&row.type!=='event_purchase'&&row.type!=='pass')return false;
+ if(row.silver>0||row.vouchers>0||row.passVoucher)return true;
+ // An event can spend its currency on a different day from the pack purchase.
+ return !row.gold&&!row.paymentPlan?.some(payment=>payment.method==='cash')&&
+  Boolean(row.coinsSpent||row.ammoUsed||row.bountyBulletsShot||row.couponsSpent);
+}
+
+function compactRows(review=false,purchaseMatch){
  const out=[],survivorShards=new Map();
  const shopLabels={diamonds:[100,'Diamonds'],gold:[500,'Gold'],silver:[5000,'Silver'],voucher:[1,'Mobilization Pack vouchers'],weeklyTakeAll:[1,'Weekly Take All vouchers'],advancedPass:[1,'Advanced Battle Pass vouchers'],premiumPass:[1,'Premium Battle Pass vouchers']};
  function shopItems(totals){
@@ -472,6 +486,7 @@ function compactRows(review=false){
   });
  }
  for(const original of forecast.rows){
+  if(original.type==='shop'&&purchaseMatch&&!purchaseMatch(original))continue;
   if(original.type==='event'&&original.savingGoalPreviouslyMet&&original.status==='Met'&&!original.coinsBought)continue;
   if(original.type==='event_end'||original.type==='event_start'||(original.type==='schedule'&&/^Season [Ss]tarts/.test(original.title)))continue;
   const r={...original,items:[],purchaseKinds:original.item?[original.item]:[]};if(review)r.reviewRows=[original];if(r.extraGold)r.items.push('Acquire '+fmt(r.extraGold)+' Gold');
@@ -522,7 +537,7 @@ function compactRows(review=false){
     else if(r.coverageUntil)r.items.push('Until '+short(r.coverageUntil));
    if(r.vouchers)r.items.push('Use '+fmt(r.vouchers)+' vouchers');if(r.gold)r.items.push('Use '+fmt(r.gold)+' Gold');if(r.silver)r.items.push('Use '+fmt(r.silver)+' Silver');if(r.ammoUsed)r.items.push('Use '+r.ammoUsed+' ammo');if(r.coinsSpent)r.items.push('Spend '+fmt(r.coinsSpent)+' coins');if(r.mr||r.requestedMR)r.items.push('Earn '+r.mr+(r.requestedMR?' / '+r.requestedMR:'')+' MR');
   }
-  if((r.type==='pass'||r.type==='event'||r.type==='event_purchase'||r.type==='vip_pack')&&prev?.type==='shop'&&prev.date===r.date&&!prev.status){out.pop();r.pathItems=prev.items;r.spent=(r.spent||0)+(prev.spent||0);r.exchanges=(r.exchanges||0)+(prev.exchanges||0);r.detail=prev.detail+' '+r.detail;if(review)r.reviewRows.unshift(...prev.reviewRows);}
+   if((r.type==='pass'||r.type==='event'||r.type==='event_purchase'||r.type==='vip_pack')&&prev?.type==='shop'&&prev.date===r.date&&!prev.status&&(!purchaseMatch||purchaseMatch(r))){out.pop();r.pathItems=prev.items;r.spent=(r.spent||0)+(prev.spent||0);r.exchanges=(r.exchanges||0)+(prev.exchanges||0);r.detail=prev.detail+' '+r.detail;if(review)r.reviewRows.unshift(...prev.reviewRows);}
   if(r.type==='event'&&r.event==='Bounty Hunter'&&r.silver&&!r.bountyPacks&&!r.bountyVoucherPacks)r.title='Buy '+fmt(r.silver/5000)+' × Bounty Bullet Value Pack II';
   if(['event','event_purchase'].includes(r.type)&&r.event==='Bullseye'&&r.silver)r.title='Buy '+fmt(r.silver/5000)+' × Loot Special Ammo Pack II';
   if(r.type==='event'&&prev?.type==='event_purchase'&&prev.event===r.event&&prev.date===r.date){
@@ -549,21 +564,22 @@ const bountyPacks=[
  ['goldPremium','Daily Premium Bounty Bullet Pack',2000,'Gold'],['goldLuxury','Daily Luxury Bounty Bullet Pack',5000,'Gold'],
  ['voucherV','Bounty Voucher Pack V',5000,'Silver']
 ];
-function bountyActionSteps(row){
+function bountyActionSteps(row,showGold,showCrystal){
  const lines=[];
  for(const [key,name,cost,currency] of bountyPacks){
+   if(currency==='Gold'?!showGold:!showCrystal)continue;
   const count=(key==='voucherV'?row.bountyVoucherPacks:row.bountyPacks?.[key])||0;
   if(!count)continue;
   const cashCount=currency==='Gold'?(row.paymentPlan||[]).filter(payment=>payment.name===name&&payment.method==='cash').length:0;
   if(count>cashCount)lines.push('<strong>'+resourceText('Buy '+fmt(count-cashCount)+' '+name)+'</strong> using '+resourceText(fmt((count-cashCount)*cost)+' '+currency));
   if(cashCount)lines.push('<strong>'+resourceText('Buy '+fmt(cashCount)+' '+name)+'</strong> using real money');
  }
- if(row.bountyVoucherCount)lines.push('Receive '+resourceText(fmt(row.bountyVoucherCount)+' Bounty Vouchers'));
- if(row.bountyBulletsShot){
+ if(row.bountyVoucherCount&&showCrystal)lines.push('Receive '+resourceText(fmt(row.bountyVoucherCount)+' Bounty Vouchers'));
+ if(row.bountyBulletsShot&&showCrystal){
   const progress=row.bountyBulletTotal>row.bountyBulletsShot?' ('+fmt(row.bountyBulletTotal)+' total this event)':'';
   lines.push('Shoot '+resourceText(fmt(row.bountyBulletsShot)+' Bounty Bullets')+progress);
  }
- const rewards=bountyRewards(row.bountyRewards);
+ const rewards=showCrystal?bountyRewards(row.bountyRewards):[];
  for(const reward of rewards)lines.push('Earn '+resourceText(reward));
  if(row.status==='Shortfall'&&row.bountyGoal>row.bountyBulletTotal){
   lines.push('Need '+resourceText(fmt(row.bountyGoal-row.bountyBulletTotal)+' more Bounty Bullets')+' to reach '+fmt(row.bountyGoal));
@@ -573,7 +589,8 @@ function bountyActionSteps(row){
  if(!lines.length)lines.push('<strong>'+resourceText(row.title)+'</strong>');
  return lines;
 }
-function actionText(r,cost){
+function actionText(r,cost,funding){
+ const showGold=funding!=='crystal',showCrystal=funding!=='gold';
  if(r.type==='energy_loot'){
   const rewards=energyRewardItems(r.energyReward);
   return '<span class="actionEvent">Total Mobilization · Energy Loot Quest</span><span class="actionStep">Claim rewards at '+
@@ -589,7 +606,11 @@ function actionText(r,cost){
  if(r.type==='week')return '<strong>'+resourceText(r.title).replace(/^(.*?)( — )/,(_,label,dash)=>'<span style="color:'+ (ShopData.seasons[r.seasonNumber]?.color||'#c9adff')+'">'+label+'</span>'+dash)+'</strong>'+(r.weekPasses?.length?'<strong class="weekPasses">'+r.weekPasses.map(resourceText).join(' · ')+'</strong>':'');
  if(r.type==='pass'&&['monthly','takeAll','core','parts','components','exp','coin'].includes(r.passId)&&!r.title.endsWith('Pass'))r={...r,title:r.title+' Pass'};
  if(r.type==='pass'&&r.passId==='seasonAdvanced')r={...r,title:r.title.replace('Season Advanced','Advanced Season Pass')};if(r.type==='pass'&&r.passId==='seasonLuxury')r={...r,title:r.title.replace('Season Luxury','Luxury Season Pass')};
- const using=[];if(r.passVoucher)using.push((r.passVoucherCount||1)+' '+r.passVoucher);if(r.gold)using.push(fmt(r.gold)+' Gold');if(r.vouchers)using.push(fmt(r.vouchers)+' Mobilization Pack vouchers');if(r.silver)using.push(fmt(r.silver)+' Silver');
+ const using=[];
+ if(showCrystal&&r.passVoucher)using.push((r.passVoucherCount||1)+' '+r.passVoucher);
+ if(showGold&&r.gold)using.push(fmt(r.gold)+' Gold');
+ if(showCrystal&&r.vouchers)using.push(fmt(r.vouchers)+' Mobilization Pack vouchers');
+ if(showCrystal&&r.silver)using.push(fmt(r.silver)+' Silver');
  if(r.type==='pass'&&/drone/i.test(r.passId||''))r={...r,title:r.title.replace(/Drone Training (Advanced|Premium)(?! Battle Pass)/,'Drone Training $1 Battle Pass')};
  let heading=['event','event_purchase'].includes(r.type)?'Hot Deals · '+r.event:r.type.startsWith('vip_')?'VIP · Survivor Packs':'';
  if(r.type==='pass'){const name=r.title.replace(/^(Buy |Renew |Unfunded — )/,'');heading=['monthly','takeAll','core','parts','components','exp','coin'].includes(r.passId)?'Mall · '+(r.passId==='monthly'?'Super Monthly Pass':'Weekly Pass'):(['seasonAdvanced','seasonLuxury','seasonBattle'].includes(r.passId)||r.passId?.startsWith('seasonPack'))?'Season Store · Season Pass':/drone/i.test(r.passId||'')?'Hot Deals · Drone Training Battle Pass':'Hot Deals · '+name;}
@@ -598,8 +619,50 @@ function actionText(r,cost){
  else {
  const passUntil=r.weeklyCoverageUntil?' <span class="passUntil">(+7 days per pass)</span>':r.coverageUntil?' <span class="passUntil">(to '+esc(short(r.coverageUntil))+')</span>':'';
  if(cost){const items=r.pathItems?.length?r.pathItems.join(' + '):r.passVoucher?(r.passVoucherCount||1)+' '+r.passVoucher:'';lines.push(resourceText((items?'Buy '+items+' using ':'Pay ')+fmt(cost)+' Crystals'));}
- if(r.event==='Bounty Hunter'&&(r.bountyPacks||r.bountyVoucherPacks||r.bountyBulletTotal!=null||r.bountyMissingPacks))lines.push(...bountyActionSteps(r));
- else if(r.paymentPlan?.some(p=>p.method==='cash')){for(const p of r.paymentPlan)lines.push(resourceText((p.method==='cash'?'Purchased ':'Buy ')+p.name)+(p.method==='cash'?' · Paid Directly With Real Money':' using '+resourceText(fmt(p.cost)+' Gold')));if(r.vouchers)lines.push(resourceText('Use '+r.vouchers+' Mobilization Pack Vouchers'));if(r.glitterPacks){for(const [key,name,price] of [['valueII','Glitter Coin Value Pack II',5000],['valueIII','Glitter Coin Value Pack III',10000]])if(r.glitterPacks[key])lines.push(resourceText('Buy '+r.glitterPacks[key]+' '+name)+' using '+resourceText(fmt(r.glitterPacks[key]*price)+' Silver'));}else if(r.silver)lines.push(resourceText('Use '+fmt(r.silver)+' Silver'));if(passUntil)lines.push(passUntil);}else if(r.event==='Total Mobilization'&&r.mobilizationPacks){let gold=r.gold||0,vouchers=r.vouchers||0;const names=['Preparation Value Pack','Preparation Premium Pack','Preparation Rare Pack','Preparation Deluxe Pack','Preparation Super Pack'],prices=[500,1000,2000,5000,10000];for(let i=0;i<5;i++){let goldCount=0,voucherCount=0;for(let n=0;n<(r.mobilizationPacks[i]||0);n++){const price=prices[i],units=price/500;if(gold>=price){gold-=price;goldCount++;}else if(vouchers>=units){vouchers-=units;voucherCount++;}else{const usedGold=gold,usedV=units-usedGold/500;gold=0;vouchers-=usedV;lines.push('<strong>'+resourceText('Buy 1 '+names[i])+'</strong> Using '+resourceText(fmt(usedGold)+' Gold')+' + '+resourceText(fmt(usedV)+' Mobilization Pack Vouchers'));}}if(goldCount)lines.push('<strong>'+resourceText('Buy '+goldCount+' '+names[i])+'</strong> Using '+resourceText(fmt(goldCount*prices[i])+' Gold'));if(voucherCount)lines.push('<strong>'+resourceText('Buy '+voucherCount+' '+names[i])+'</strong> Using '+resourceText(fmt(voucherCount*prices[i]/500)+' Mobilization Pack Vouchers'));}}else if(r.event==='Glittering Market'&&r.glitterPacks){const g=r.glitterPacks;for(const [key,name,price,currency] of [['valueII','Glitter Coin Value Pack II',5000,'Silver'],['valueIII','Glitter Coin Value Pack III',10000,'Silver'],['gold200','Premium Glitter Coin Pack',2000,'Gold'],['gold500','Luxury Glitter Coin Pack',5000,'Gold'],['gold1000','Supreme Glitter Coin Pack',10000,'Gold']])if(g[key])lines.push('<strong>'+resourceText('Buy '+g[key]+' × '+name)+'</strong> using '+resourceText(fmt(g[key]*price)+' '+currency));}else if(!r.title.startsWith('Use saved resources'))lines.push('<strong>'+resourceText(r.title)+'</strong>'+(using.length?(r.event==='Total Mobilization'?'<span class="mobilizationPayment">Using '+using.map(resourceText).join(' + ')+'</span>':' using '+using.map(resourceText).join(' + ')):'')+passUntil);
+ if(r.event==='Bounty Hunter'&&(r.bountyPacks||r.bountyVoucherPacks||r.bountyBulletTotal!=null||r.bountyMissingPacks))lines.push(...bountyActionSteps(r,showGold,showCrystal));
+ else if(r.paymentPlan?.some(p=>p.method==='cash')){
+  if(showGold)for(const p of r.paymentPlan)if(p.method!=='cash'||!funding){
+   lines.push(resourceText((p.method==='cash'?'Purchased ':'Buy ')+p.name)+(p.method==='cash'?' · Paid Directly With Real Money':' using '+resourceText(fmt(p.cost)+' Gold')));
+  }
+  if(showCrystal&&r.vouchers)lines.push(resourceText('Use '+r.vouchers+' Mobilization Pack Vouchers'));
+  if(showCrystal&&r.glitterPacks){
+   for(const [key,name,price] of [['valueII','Glitter Coin Value Pack II',5000],['valueIII','Glitter Coin Value Pack III',10000]]){
+    if(r.glitterPacks[key])lines.push(resourceText('Buy '+r.glitterPacks[key]+' '+name)+' using '+resourceText(fmt(r.glitterPacks[key]*price)+' Silver'));
+   }
+  }else if(showCrystal&&r.silver)lines.push(resourceText('Use '+fmt(r.silver)+' Silver'));
+  if(passUntil)lines.push(passUntil);
+ }else if(r.event==='Total Mobilization'&&r.mobilizationPacks){
+  let gold=r.gold||0,vouchers=r.vouchers||0;
+  const names=['Preparation Value Pack','Preparation Premium Pack','Preparation Rare Pack','Preparation Deluxe Pack','Preparation Super Pack'];
+  const prices=[500,1000,2000,5000,10000];
+  for(let i=0;i<names.length;i++){
+   let goldCount=0,voucherCount=0;
+   const price=prices[i],units=price/500;
+   for(let n=0;n<(r.mobilizationPacks[i]||0);n++){
+    if(gold>=price){gold-=price;goldCount++;}
+    else if(vouchers>=units){vouchers-=units;voucherCount++;}
+    else{
+     const usedGold=gold,usedV=units-usedGold/500;
+     gold=0;vouchers-=usedV;
+     const payment=[];
+     if(showGold)payment.push(resourceText(fmt(usedGold)+' Gold'));
+     if(showCrystal)payment.push(resourceText(fmt(usedV)+' Mobilization Pack Vouchers'));
+     lines.push('<strong>'+resourceText('Buy 1 '+names[i])+'</strong> Using '+payment.join(' + ')+(funding?' (partial payment)':''));
+    }
+   }
+   if(showGold&&goldCount)lines.push('<strong>'+resourceText('Buy '+goldCount+' '+names[i])+'</strong> Using '+resourceText(fmt(goldCount*price)+' Gold'));
+   if(showCrystal&&voucherCount)lines.push('<strong>'+resourceText('Buy '+voucherCount+' '+names[i])+'</strong> Using '+resourceText(fmt(voucherCount*units)+' Mobilization Pack Vouchers'));
+  }
+ }else if(r.event==='Glittering Market'&&r.glitterPacks){
+  const packs=[['valueII','Glitter Coin Value Pack II',5000,'Silver'],['valueIII','Glitter Coin Value Pack III',10000,'Silver'],
+   ['gold200','Premium Glitter Coin Pack',2000,'Gold'],['gold500','Luxury Glitter Coin Pack',5000,'Gold'],['gold1000','Supreme Glitter Coin Pack',10000,'Gold']];
+  for(const [key,name,price,currency] of packs){
+   const count=r.glitterPacks[key];
+   if(count&&(currency==='Gold'?showGold:showCrystal)){
+    lines.push('<strong>'+resourceText('Buy '+count+' × '+name)+'</strong> using '+resourceText(fmt(count*price)+' '+currency));
+   }
+  }
+ }else if(!r.title.startsWith('Use saved resources'))lines.push('<strong>'+resourceText(r.title)+'</strong>'+(using.length?(r.event==='Total Mobilization'?'<span class="mobilizationPayment">Using '+using.map(resourceText).join(' + ')+'</span>':' using '+using.map(resourceText).join(' + ')):'')+passUntil);
  }
  const reward=(r.mr||r.requestedMR)?(r.event==='Glittering Market'?'Buy ':'Earn ')+fmt(r.mr||0)+' MR blueprints':'';
  if(r.ammoUsed)lines.push(resourceText('Use '+fmt(r.ammoUsed)+' ammo'+(reward?' · '+reward:'')));
@@ -640,15 +703,45 @@ const timelineResources=[
  ['Voucher','vouchers','mobilizationVoucher'],['Ammo','ammo','ammo'],['Glitter Coins','coins','glitterCoin'],
  ['Bounty Bullets','bountyBullets','bountyBullet']
 ];
-function renderRows(){if(!forecast)return;const show=document.getElementById('filterCollections').checked;
+function timelineView(){
+ const checked=id=>document.getElementById(id).checked;
+ return {
+  shortfallsOnly:checked('filterShortfalls'),
+  extraGoldOnly:checked('filterExtraGold'),
+  goldPurchasesOnly:checked('filterGoldPurchases'),
+  crystalPurchasesOnly:checked('filterCrystalPurchases'),
+  showCollections:checked('filterCollections'),
+  showWeeklyHeaders:checked('filterWeeklyHeaders')
+ };
+}
+function renderRows(){
+ if(!forecast)return;
  const headings=[['Date'],['Action / Items'],...timelineResources];
- const extraMode=config().goldMode==='gold';document.getElementById('extraGoldFilter').hidden=!extraMode;document.getElementById('combinedFilterHint').hidden=!extraMode;if(!extraMode)document.getElementById('filterExtraGold').checked=false;const shortfallsOnly=document.getElementById('filterShortfalls').checked,extraGoldOnly=extraMode&&document.getElementById('filterExtraGold').checked;const allRows=compactRows().filter(r=>show||!['income','coin_income','ammo_income','bounty_income'].includes(r.type));const rows=allRows.filter(r=>(!shortfallsOnly&&!extraGoldOnly)||(shortfallsOnly&&(r.status==='Shortfall'||r.type==='warning'||r.type==='goal_shortfall'))||(extraGoldOnly&&(r.type==='acquire_gold'||r.type==='cash_purchase')));document.getElementById('timelineFilterCount').textContent=(shortfallsOnly||extraGoldOnly)?(rows.length?'Showing '+rows.length+' matching rows.':'No rows match these filters.'):'';
+ const extraMode=config().goldMode==='gold';
+ document.getElementById('extraGoldFilter').hidden=!extraMode;
+ if(!extraMode)document.getElementById('filterExtraGold').checked=false;
+ const {showCollections,showWeeklyHeaders,shortfallsOnly,extraGoldOnly,goldPurchasesOnly,crystalPurchasesOnly}=timelineView();
+ const filterCount=[shortfallsOnly,extraGoldOnly,goldPurchasesOnly,crystalPurchasesOnly].filter(Boolean).length;
+ document.getElementById('combinedFilterHint').hidden=filterCount<2;
+ const funding=goldPurchasesOnly===crystalPurchasesOnly?'':goldPurchasesOnly?'gold':'crystal';
+ const purchaseMatch=funding==='gold'?isGoldPurchase:funding==='crystal'?isCrystalPurchase:
+  goldPurchasesOnly?r=>isGoldPurchase(r)||isCrystalPurchase(r):undefined;
+ const matchesOtherFilter=r=>(shortfallsOnly&&(r.status==='Shortfall'||r.type==='warning'||r.type==='goal_shortfall'))||
+  (extraGoldOnly&&(r.type==='acquire_gold'||r.type==='cash_purchase'));
+ const rows=compactRows(false,purchaseMatch).filter(r=>{
+  if(r.type==='week')return showWeeklyHeaders;
+  if(['income','coin_income','ammo_income','bounty_income'].includes(r.type))return showCollections&&!filterCount;
+  return !filterCount||matchesOtherFilter(r)||(goldPurchasesOnly&&isGoldPurchase(r))||(crystalPurchasesOnly&&isCrystalPurchase(r));
+ });
+ const matches=rows.filter(r=>r.type!=='week').length;
+ document.getElementById('timelineFilterCount').textContent=filterCount?(matches?'Showing '+matches+' matching rows.':'No rows match these filters.'):'';
  document.getElementById('timeline').innerHTML='<table class="planTable"><caption>Purchase paths include Amethyst Crystal costs. Resource columns show balances after the action. Click a row to show or hide its note.</caption><thead><tr>'+headings.map(([label,,icon])=>'<th scope="col"'+(icon?' class="balanceHeading"':'')+' title="'+label+'">'+(icon?'<img class="balanceHeaderIcon" src="assets/'+icon+'.png" alt="'+label+'" width="28" height="28">':label)+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>{
  const b=r.balance,cost=(r.spent||0)+(r.exchanges||0)*5000;
- return '<tr '+(r.type==='week'?'style="--week-accent:'+weekAccent(r)+'" data-season-week="'+weekPhase(r)+'" ':'')+'class="actionRow '+r.type+purchaseClass(r)+(r.status==='Shortfall'||r.type==='warning'?' shortfallRow':'')+'" tabindex="0" aria-expanded="false" aria-controls="plan-detail-'+i+'" aria-label="'+esc(r.title)+' — toggle note"><td class="dateCell"><time datetime="'+esc(r.date)+'" title="'+esc(r.date)+'">'+esc(short(r.date))+'</time>'+'</td><th scope="row" class="actionItems">'+actionText(r,cost)+'</th>'+timelineResources.map(([,key])=>'<td class="num">'+fmt(b[key]??0)+'</td>').join('')+'</tr><tr class="detailRow" id="plan-detail-'+i+'" hidden><td colspan="'+headings.length+'">'+ '<dl class="mobileBalances">'+timelineResources.map(([label,key,icon])=>'<div><dt><img src="assets/'+icon+'.png" alt="" width="22" height="22" title="'+label+'"><span class="balanceLabel">'+label+'</span></dt><dd>'+fmt(b[key]??0)+'</dd></div>').join('')+'</dl><strong>'+(r.vipSurvivor?resourceText(r.title):esc(r.title))+'</strong> · '+resourceText(r.detail)+(r.goldPerMythic&&r.additionalMythics?'<br>'+resourceText(fmt(r.goldPerMythic)+' Gold per additional Mythic Blueprint')+' · '+r.additionalMythics+' additional':'')+(r.type==='pass'?'<span class="eventDates">Pass vouchers remaining: Take All '+fmt(b.weeklyTakeAll||0)+' · Advanced '+fmt(b.advancedPass||0)+' · Premium '+fmt(b.premiumPass||0)+' · Monthly '+fmt(b.monthlyPass||0)+'</span>':'')+(r.start?'<span class="eventDates">Event: '+esc(short(r.start))+' – '+esc(short(r.end))+'</span>':'')+'</td></tr>';
+ const actionFunding=matchesOtherFilter(r)?'':funding;
+ return '<tr '+(r.type==='week'?'style="--week-accent:'+weekAccent(r)+'" data-season-week="'+weekPhase(r)+'" ':'')+'class="actionRow '+r.type+purchaseClass(r)+(r.status==='Shortfall'||r.type==='warning'?' shortfallRow':'')+'" tabindex="0" aria-expanded="false" aria-controls="plan-detail-'+i+'" aria-label="'+esc(r.title)+' — toggle note"><td class="dateCell"><time datetime="'+esc(r.date)+'" title="'+esc(r.date)+'">'+esc(short(r.date))+'</time>'+'</td><th scope="row" class="actionItems">'+actionText(r,cost,actionFunding)+'</th>'+timelineResources.map(([,key])=>'<td class="num">'+fmt(b[key]??0)+'</td>').join('')+'</tr><tr class="detailRow" id="plan-detail-'+i+'" hidden><td colspan="'+headings.length+'">'+ '<dl class="mobileBalances">'+timelineResources.map(([label,key,icon])=>'<div><dt><img src="assets/'+icon+'.png" alt="" width="22" height="22" title="'+label+'"><span class="balanceLabel">'+label+'</span></dt><dd>'+fmt(b[key]??0)+'</dd></div>').join('')+'</dl><strong>'+(r.vipSurvivor?resourceText(r.title):esc(r.title))+'</strong> · '+resourceText(r.detail)+(r.goldPerMythic&&r.additionalMythics?'<br>'+resourceText(fmt(r.goldPerMythic)+' Gold per additional Mythic Blueprint')+' · '+r.additionalMythics+' additional':'')+(r.type==='pass'?'<span class="eventDates">Pass vouchers remaining: Take All '+fmt(b.weeklyTakeAll||0)+' · Advanced '+fmt(b.advancedPass||0)+' · Premium '+fmt(b.premiumPass||0)+' · Monthly '+fmt(b.monthlyPass||0)+'</span>':'')+(r.start?'<span class="eventDates">Event: '+esc(short(r.start))+' – '+esc(short(r.end))+'</span>':'')+'</td></tr>';
  }).join('')+'</tbody></table>';
 }
-for(const id of ['filterShortfalls','filterExtraGold'])document.getElementById(id).addEventListener('change',renderRows);
+for(const filter of document.querySelectorAll('.timelineFilters input'))filter.addEventListener('change',renderRows);
 function toggleRowNote(row){if(!row)return;const note=document.getElementById(row.getAttribute('aria-controls'));if(!note)return;const expanded=row.getAttribute('aria-expanded')==='true';row.setAttribute('aria-expanded',String(!expanded));note.hidden=expanded;}
 document.getElementById('timeline').addEventListener('click',e=>toggleRowNote(e.target.closest('.actionRow')));
 document.getElementById('timeline').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const row=e.target.closest('.actionRow');if(!row)return;e.preventDefault();toggleRowNote(row);});
@@ -838,7 +931,7 @@ document.getElementById('exportDebug').addEventListener('click',()=>{
   format:'last-war-crystal-planner-debug',schemaVersion:1,appVersion:document.getElementById('plannerVersion').textContent.trim(),
   exportedAt:new Date().toISOString(),
   settings:state(),calculationConfig:config(),
-  view:{shortfallsOnly:document.getElementById('filterShortfalls').checked,extraGoldOnly:document.getElementById('filterExtraGold').checked,showCollections:document.getElementById('filterCollections').checked},
+  view:timelineView(),
   forecast,
   timeline:compactRows()
  };
@@ -864,8 +957,6 @@ for(const name of ['goldDailyBudget','goldWeeklyBudget','goldMonthlyBudget']){
 }
 
 const cancelBuild=document.createElement('button');cancelBuild.type='button';cancelBuild.className='secondary';cancelBuild.textContent='Cancel';cancelBuild.hidden=true;button.after(cancelBuild);new MutationObserver(()=>{cancelBuild.hidden=!button.disabled;}).observe(button,{attributes:true,attributeFilter:['disabled']});cancelBuild.addEventListener('click',()=>{buildRevision++;if(worker)worker.terminate();worker=null;setBuildButtons();validation.textContent='Calculation cancelled.';});
-
-document.getElementById('filterCollections').addEventListener('change',renderRows);
 
 function syncBudgetLeft(){for(const kind of ['Daily','Weekly','Monthly']){const limit=form.elements['gold'+kind+'Budget'],left=form.elements['gold'+kind+'Left'];left.disabled=limit.value===''||form.elements.goldMode.value!=='gold';if(limit.value===''){left.value='';left.removeAttribute('max');}else{left.max=limit.value;if(left.value!=='')left.value=String(Math.max(0,Math.min(Number(left.value),Number(limit.value))));}}}
 document.getElementById('exportSettings').addEventListener('click',()=>{const data={format:'last-war-planner-settings',version:1,settings:state()},blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='last-war-planner-settings-'+localDate(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);document.getElementById('settingsTransferStatus').textContent='Settings and priorities exported.';});

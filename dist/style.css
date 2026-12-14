@@ -81,7 +81,7 @@ input[type=radio]{width:18px;height:18px;min-height:18px;flex:0 0 18px;padding:0
 
 .actionStep{display:block;line-height:1.5}.actionStep+.actionStep{margin-top:3px}.actionEvent{display:block;font-size:.72rem;font-weight:600;letter-spacing:.025em;color:#c4b4eb;margin-bottom:3px}
 
-.planTable thead th:nth-child(n+3):nth-child(-n+8){text-align:right}.planTable thead th:nth-child(1){width:7%}.planTable thead th:nth-child(2){width:44%}.planTable thead th:nth-child(3){width:9%}.planTable thead th:nth-child(4),.planTable thead th:nth-child(5){width:8%}.planTable thead th:nth-child(6){width:5%}.planTable thead th:nth-child(7),.planTable thead th:nth-child(8){width:5%}.planTable thead th:nth-child(9){width:9%}.planTable thead th:nth-child(6){font-size:.75rem}.passUntil{white-space:nowrap;color:#aab4c9;font-size:.8rem}@media(max-width:700px){.planTable td:nth-child(3)::before{content:'Crystal'}}
+.planTable thead th:nth-child(n+3):nth-child(-n+8){text-align:right}.planTable thead th:nth-child(1){width:7%}.planTable thead th:nth-child(2){width:44%}.planTable thead th:nth-child(3){width:9%}.planTable thead th:nth-child(4),.planTable thead th:nth-child(5){width:8%}.planTable thead th:nth-child(n+6){width:5%}.planTable thead th:nth-child(6){font-size:.75rem}.passUntil{white-space:nowrap;color:#aab4c9;font-size:.8rem}@media(max-width:700px){.planTable td:nth-child(3)::before{content:'Crystal'}}
 
 @media(max-width:700px){.planTable td:nth-child(3)::before{content:"Crystals"}.planTable td:nth-child(6)::before{content:"Voucher"}}
 
@@ -100,6 +100,8 @@ input[type=radio]{width:18px;height:18px;min-height:18px;flex:0 0 18px;padding:0
 .mobilizationPayment{display:block;margin-top:3px;font-weight:400}
 
 .planTable tr>:last-child{padding-right:14px}.balanceHeaderIcon{width:28px;height:28px;object-fit:contain;vertical-align:middle}.planTable thead th{padding-top:8px;padding-bottom:8px}
+/* Match the compact balances while allowing for the table's right inset. */
+.planTable thead th:nth-child(9){width:6%}
 
 .passRewardIcon{width:32px;height:32px;object-fit:contain;float:left;margin-right:8px;filter:drop-shadow(0 2px 3px #0006)}.mallStore .passChoice>span{display:block;min-width:0}.mallStore .passChoice small{display:block}.mallStore .sectionHead h2{color:#ffe2c7}.seasonStore .sectionHead h2{color:#e6d3ff}.mallGroups>fieldset{border-top:3px solid #e8a56b;background:linear-gradient(180deg,#3c291f 0,#171822 150px);box-shadow:0 4px 16px #0002}.mallGroups>fieldset>legend{color:#ffe2c7;background:#2b221f;border:1px solid #66452f;border-radius:6px;padding:5px 10px}.mallWeeklyGrid>.weeklyPassRow{padding:9px 8px;border:1px solid #47342b;border-radius:7px;background:#201c1c}.mallMonthly .monthlyPassItem{padding:4px}.heroPassSection{border:1px solid #534267;border-top:3px solid #bba0de;background:linear-gradient(180deg,#30253e,#171822 170px);box-shadow:0 4px 16px #0002}.heroPassSection>legend{color:#e6d3ff;background:#2a2235;border:1px solid #635077;border-radius:6px;padding:5px 10px}.heroPassSection .tierPair{border:1px solid #524264;border-top:2px solid #bba0de;background:linear-gradient(180deg,#34283f,#1e1b29 130px)}.heroPassSection .tierPair legend{color:#e6d3ff}.heroPassSection>#weaponChoices{border:0;border-top:1px solid var(--season-accent,#bba0de);border-radius:0;background:transparent}.heroPassSection>#weaponChoices>legend{max-width:100%;padding:0 6px;color:#e6d3ff;overflow-wrap:anywhere}.seasonStore .check small{color:#b9acc9}
 
