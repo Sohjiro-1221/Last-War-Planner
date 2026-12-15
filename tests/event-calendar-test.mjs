@@ -16,14 +16,12 @@ const monday=incomePlan.rows.filter(x=>x.type==='income'&&x.date==='2026-11-30')
 assert(!incomePlan.rows.some(x=>x.weekPasses?.includes('Special Training Pass')));
 assert(r.rows.filter(x=>x.type==='ammo_income').every(x=>x.title==='Collect 22 Ammo'));
 
-const sundays=incomePlan.rows.filter(x=>x.source==='Weekly Alliance Celebration');
-assert.deepEqual(Array.from(sundays,x=>[x.date,x.income]),[['2026-12-06',4000]]);
 const sunday=incomePlan.rows.filter(x=>x.type==='income'&&x.date==='2026-12-06');
-assert.deepEqual(Array.from(sunday,x=>[x.source,x.income]),[['Weekly Alliance Celebration',4000],['Factory Production',100]]);
-assert.equal(E.incomeBetween(incomeConfig,E.date('2026-12-05'),E.date('2026-12-06'))/7,4100);
-assert.equal(E.incomeBetween(incomeConfig,E.date('2026-11-29'),E.date('2026-12-06'))/7,68700);
-assert.equal(incomePlan.end.crystals,68700);
-console.log('Sunday Alliance Celebration is counted in both the timeline and forecast income.');
+assert.deepEqual(Array.from(sunday,x=>[x.source,x.income]),[['Factory Production',100]]);
+assert.equal(E.incomeBetween(incomeConfig,E.date('2026-12-05'),E.date('2026-12-06'))/7,100);
+assert.equal(E.incomeBetween(incomeConfig,E.date('2026-11-29'),E.date('2026-12-06'))/7,64700);
+assert.equal(incomePlan.end.crystals,64700);
+console.log('Sunday crystal income comes from factory production alone, including with older settings.');
 
 const bossRollover={...incomeConfig,weeks:4,nextSeasonDate:'2026-12-07',nextSeasonWeeklyBoss:9300};
 const rolloverPlan=E.plan(bossRollover);
@@ -32,9 +30,9 @@ assert.deepEqual(Array.from(bossRewards,row=>[row.date,row.income]),[
  ['2026-11-30',10000],['2026-12-07',9300],['2026-12-14',9300],
 ]);
 assert.equal(E.incomeUnits(bossRollover,E.date('2026-12-07'))/7,18400);
-assert.equal(E.incomeBetween(bossRollover,E.date('2026-12-04'),E.date('2026-12-08'))/7,40700);
+assert.equal(E.incomeBetween(bossRollover,E.date('2026-12-04'),E.date('2026-12-08'))/7,36700);
 const projectedIncome=E.incomeBetween(bossRollover,E.date('2026-11-29'),E.date('2026-12-20'))/7;
-assert.equal(projectedIncome,68700+68000*2);
+assert.equal(projectedIncome,64700+64000*2);
 assert.equal(rolloverPlan.rows.filter(row=>row.type==='income').reduce((sum,row)=>sum+row.income,0),projectedIncome);
 assert.equal(E.incomeUnits({...bossRollover,nextSeasonWeeklyBoss:0},E.date('2026-12-07'))/7,9100);
 console.log('Weekly Boss Damage changes across a known season boundary in daily and projected income.');

@@ -26,9 +26,7 @@ const dateCache=new Map(),isoCache=new Map();
 const date=s=>{if(dateCache.has(s))return dateCache.get(s);const d=new Date(s+'T00:00:00Z');if(!Number.isFinite(+d)||d.toISOString().slice(0,10)!==s)throw Error('Enter a valid calendar date.');if(dateCache.size>4096)dateCache.clear();dateCache.set(s,+d);return +d;};
 const iso=d=>{if(isoCache.has(d))return isoCache.get(d);const value=new Date(d).toISOString().slice(0,10);if(isoCache.size>4096)isoCache.clear();isoCache.set(d,value);return value;};
 const month=d=>iso(d).slice(0,7);
-function allianceCelebrationUnits(cfg,weekday){
- return weekday===0?(cfg.weeklyAllianceCelebration||0)*7:0;
-}
+const dailyVsChestUnits=6500*7,dailyAttackChestUnits=2500*7;
 function bossSeasonStart(cfg){
  return Number.isFinite(cfg.nextSeasonWeeklyBoss)&&cfg.nextSeasonDate&&cfg.nextSeasonDate!=='unknown'?date(cfg.nextSeasonDate):Infinity;
 }
@@ -40,13 +38,14 @@ function weeklyBossUnits(cfg,day,weekday){
 function incomeUnits(cfg,day){
  if(!cfg.sixDayIncome)return cfg.weekly;
  const weekday=new Date(day).getUTCDay();
- return cfg.factory+weeklyBossUnits(cfg,day,weekday)+(weekday===0?0:63000)+allianceCelebrationUnits(cfg,weekday);
+ return (cfg.factory||0)+weeklyBossUnits(cfg,day,weekday)+(weekday===0?0:dailyVsChestUnits+dailyAttackChestUnits);
 }
 function incomeBetween(cfg,from,to){
  const days=Math.max(0,Math.round((to-from)/DAY));
  if(!cfg.sixDayIncome)return days*(cfg.weekly||0);
  const fullWeeks=Math.floor(days/7),lastFullDay=from+fullWeeks*7*DAY;
- let total=fullWeeks*cfg.weekly*7;
+ const weeklyUnits=((cfg.factory||0)+(cfg.weeklyBoss||0))*7+(dailyVsChestUnits+dailyAttackChestUnits)*6;
+ let total=fullWeeks*weeklyUnits;
  const seasonStart=bossSeasonStart(cfg);
  if(fullWeeks&&seasonStart<=lastFullDay){
   // The weekly total already includes a current-season reward for each Monday.
@@ -394,13 +393,12 @@ function daily(s,day,cfg,first,event){
  if(!first){
   const weekday=new Date(day).getUTCDay();
   const dailySources=[
-   ['VS Chests',weekday!==0?6500*7:0],
-   ['Daily Attack Chest',weekday!==0?2500*7:0],
+   ['VS Chests',weekday!==0?dailyVsChestUnits:0],
+   ['Daily Attack Chest',weekday!==0?dailyAttackChestUnits:0],
    ['Factory Production',cfg.factory||0],
   ];
   const collections=cfg.sixDayIncome?[
    ['Weekly Boss Damage',weeklyBossUnits(cfg,day,weekday)],
-   ['Weekly Alliance Celebration',allianceCelebrationUnits(cfg,weekday)],
    [dailySources.filter(([,units])=>units).map(([name])=>name).join(' + '),dailySources.reduce((total,[,units])=>total+units,0)],
   ]:[['Projected Crystal Income',incomeUnits(cfg,day)]];
   for(const [source,units] of collections)if(units){

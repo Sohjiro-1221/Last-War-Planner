@@ -118,7 +118,6 @@ function restoreTimeline(){
 const today=new Date(),localDate=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
 form.elements.asOf.value=localDate(today);
 function migratePlannerSettings(settings){
- settings.weeklyAllianceCelebration??='0';
  const oldGlitterGoal=settings.glitterGoal??(settings.mr5?'5':settings.mr4?'4':settings.reward1000?'1000':'3');
  settings.glitterMilestoneGoal??=oldGlitterGoal==='1000'?'1000':'400';
  if(String(settings.glitterMilestoneGoal)==='0')settings.glitterMilestoneGoal='400';
@@ -198,7 +197,7 @@ function config(){
  c.tmMode=c.tmFunding;
  c.tmPacks=c.tmGoal/10;
  c.tmPackTargets=ShopData.mobilization.goldPacks.map((_,index)=>c['tmPack'+index]);
- c.monthlyEarly=false;c.glitterSix=c.glitterII===6;c.finished=c.currentEventStatus==='complete'?'yes':'no';for(const key of ['goldDailyBudget','goldWeeklyBudget','goldMonthlyBudget','goldDailyLeft','goldWeeklyLeft','goldMonthlyLeft'])c[key]=raw[key]===''?null:Number(raw[key]);c.useGold=true;c.allowExtraGold=c.goldMode==='gold';c.factory=(ShopData.factoryOutputPer3Hours[c.factoryLevel]||0)*56;c.weeklyBoss=ShopData.bossReward(c.weeklyBossDamage,c.timelineSeason);if(ShopData.bossDamageCap(c.timelineSeason+1))c.nextSeasonWeeklyBoss=ShopData.bossReward(c.weeklyBossDamage,c.timelineSeason+1);c.dailyBoss=2500*6;c.vs=6500*6;c.earlyPurchases=true;c.sixDayIncome=true;c.dailyAmmo=true;c.boundedForecast=true;c.flexiblePasses=true;c.singleEW=true;const dayMs=86400000,begin=CrystalEngine.date(c.asOf||localDate(today)),monday=begin-((new Date(begin).getUTCDay()+6)%7)*dayMs;if(c.phase==='season'){c.nextSeasonDate='unknown';c.weeks=13-c.seasonCurrentWeek;}else if(c.seasonTiming==='pre'){c.phaseWeek=Math.min(2,Math.max(1,Number(c.phaseWeek)));c.nextSeasonDate=CrystalEngine.iso(monday+(3-c.phaseWeek)*7*dayMs);c.weeks=15-c.phaseWeek;}else c.weeks=c.nextSeasonDate&&c.nextSeasonDate!=='unknown'?Math.round((CrystalEngine.date(c.nextSeasonDate)-monday)/(7*dayMs))+12:8;c.weaponSeason=c.timelineSeason===0?1:c.timelineSeason+(c.phase==='season'?0:1);c.weeks+=8;c.capSilver=50;c.capGold=24;c.capVoucher=20;c.remainingAmmo=110;c.remainingCoins=360;c.weekly=c.factory+c.dailyBoss+c.weeklyBoss+c.vs+c.weeklyAllianceCelebration;c.vipTargets={};for(const key of ['taylor','shirley'])if(raw['vipTarget_'+key]!=='')c.vipTargets[key]=Number(raw['vipTarget_'+key]);c.vipBought=Array.from({length:14},(_,i)=>i+1).filter(level=>c['vipBought'+level]);
+ c.monthlyEarly=false;c.glitterSix=c.glitterII===6;c.finished=c.currentEventStatus==='complete'?'yes':'no';for(const key of ['goldDailyBudget','goldWeeklyBudget','goldMonthlyBudget','goldDailyLeft','goldWeeklyLeft','goldMonthlyLeft'])c[key]=raw[key]===''?null:Number(raw[key]);c.useGold=true;c.allowExtraGold=c.goldMode==='gold';c.factory=(ShopData.factoryOutputPer3Hours[c.factoryLevel]||0)*56;c.weeklyBoss=ShopData.bossReward(c.weeklyBossDamage,c.timelineSeason);if(ShopData.bossDamageCap(c.timelineSeason+1))c.nextSeasonWeeklyBoss=ShopData.bossReward(c.weeklyBossDamage,c.timelineSeason+1);c.dailyBoss=2500*6;c.vs=6500*6;c.earlyPurchases=true;c.sixDayIncome=true;c.dailyAmmo=true;c.boundedForecast=true;c.flexiblePasses=true;c.singleEW=true;const dayMs=86400000,begin=CrystalEngine.date(c.asOf||localDate(today)),monday=begin-((new Date(begin).getUTCDay()+6)%7)*dayMs;if(c.phase==='season'){c.nextSeasonDate='unknown';c.weeks=13-c.seasonCurrentWeek;}else if(c.seasonTiming==='pre'){c.phaseWeek=Math.min(2,Math.max(1,Number(c.phaseWeek)));c.nextSeasonDate=CrystalEngine.iso(monday+(3-c.phaseWeek)*7*dayMs);c.weeks=15-c.phaseWeek;}else c.weeks=c.nextSeasonDate&&c.nextSeasonDate!=='unknown'?Math.round((CrystalEngine.date(c.nextSeasonDate)-monday)/(7*dayMs))+12:8;c.weaponSeason=c.timelineSeason===0?1:c.timelineSeason+(c.phase==='season'?0:1);c.weeks+=8;c.capSilver=50;c.capGold=24;c.capVoucher=20;c.remainingAmmo=110;c.remainingCoins=360;c.weekly=c.factory+c.dailyBoss+c.weeklyBoss+c.vs;c.vipTargets={};for(const key of ['taylor','shirley'])if(raw['vipTarget_'+key]!=='')c.vipTargets[key]=Number(raw['vipTarget_'+key]);c.vipBought=Array.from({length:14},(_,i)=>i+1).filter(level=>c['vipBought'+level]);
  if(raw.completedActions)c.completedActions=TimelineUpdate.readActivity(raw.completedActions,c.asOf);
  else delete c.completedActions;
  c.glitterBasePurchased=c.completedActions?.glitterBasesBought.includes(c.glitterPurchaseGoal)??false;
@@ -527,15 +526,6 @@ function compactRows(review=false,purchaseMatch){
   const r={...original,items:[],purchaseKinds:original.item?[original.item]:[]};if(review)r.reviewRows=[original];if(r.extraGold)r.items.push('Acquire '+fmt(r.extraGold)+' Gold');
   if(r.item){r.shopTotals={[r.item]:r.quantity};r.items.push(...shopItems(r.shopTotals));}
   const prev=out.at(-1);
-  if(r.type==='income'&&prev?.type==='income'&&r.date===prev.date&&prev.source==='Weekly Alliance Celebration'&&r.source==='Factory Production'){
-   prev.income+=r.income;
-   prev.source+=' + '+r.source;
-   prev.title='Collect '+fmt(prev.income)+' Crystals — '+prev.source;
-   prev.detail=prev.source+' collection.';
-   prev.balance=r.balance;
-   if(review)prev.reviewRows.push(original);
-   continue;
-  }
   if(r.type==='vip_pack'&&r.vipShards){
    const key=r.vipSurvivor;
    const before=survivorShards.get(key)??CrystalEngine.vipProgress(config(),key).shards;
@@ -841,7 +831,6 @@ seasonMenu.addEventListener('blur',closeSeasonMenu);
 
 function updateFactoryOutput(){
  const c=config();
- document.getElementById('allianceCelebrationOutput').textContent=fmt(c.weeklyAllianceCelebration);
  document.getElementById('bossRewardOutput').textContent=fmt(c.weeklyBoss);
  document.getElementById('incomeTotal').textContent=fmt(c.weekly);
  document.getElementById('factoryOutput').textContent=fmt(c.factory);
@@ -849,7 +838,7 @@ function updateFactoryOutput(){
  note.hidden=!cap||c.weeklyBossDamage<=cap;
  if(!note.hidden)note.textContent='Season '+c.timelineSeason+' boss rewards cap at '+cap+'G.';
 }
-for(const name of ['factoryLevel','weeklyBossDamage','weeklyAllianceCelebration']){form.elements[name].addEventListener('input',changed);form.elements[name].addEventListener('change',changed);}
+for(const name of ['factoryLevel','weeklyBossDamage']){form.elements[name].addEventListener('input',changed);form.elements[name].addEventListener('change',changed);}
 
 function updateVipControls(){
  const cfg=config();

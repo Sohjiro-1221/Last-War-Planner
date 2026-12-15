@@ -67,16 +67,6 @@ assert.equal(goldRows.length, 1);
 assert.equal(goldRows[0].type, 'shop', 'A Gold exchange does not turn a voucher-funded pass into a Gold purchase.');
 assert.deepEqual(Array.from(goldRows[0].items), ['1,000 Gold']);
 assert.equal(goldRows[0].spent, 10000);
-const sunday = compactRows([
- {type: 'income', date: '2026-12-06', source: 'Weekly Alliance Celebration', income: 4000, balance: {crystals: 4000}},
- {type: 'income', date: '2026-12-06', source: 'Factory Production', income: 100, balance: {crystals: 4100}},
- {type: 'income', date: '2026-12-07', source: 'Weekly Boss Damage', income: 9000, balance: {crystals: 13100}},
- {type: 'income', date: '2026-12-07', source: 'VS Chests + Daily Attack Chest + Factory Production', income: 9100, balance: {crystals: 22200}},
-]);
-assert.equal(sunday.length, 3);
-assert.equal(sunday[0].title, 'Collect 4,100 Crystals — Weekly Alliance Celebration + Factory Production');
-assert.equal(sunday[0].balance.crystals, 4100);
-assert.equal(sunday[1].source, 'Weekly Boss Damage');
 
 const vipPack = (date, vipSurvivor, vipShards) => ({type: 'vip_pack', date, vipSurvivor, vipShards});
 const upgrades = compactRows([
