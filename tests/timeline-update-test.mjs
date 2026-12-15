@@ -218,4 +218,24 @@ assert.equal(market.existingMythics,3);
 assert.equal(market.glitterPacks.valueII,0);
 assert.equal(market.coinsSpent,300);
 assert.equal(market.mr,1);
+const baseGoal={...active,coins:1500,currentEventStatus:'none',glitterPurchaseGoal:'enchantedFungus',completedActions:{}};
+const collectMarket={type:'event_purchase',event:'Glittering Market',date:baseGoal.asOf,start:'2026-12-01',status:'Purchased',
+ glitterPacks:{valueII:1},balance:{coins:1580}};
+const buyBase={type:'event',event:'Glittering Market',date:baseGoal.asOf,start:'2026-12-01',status:'Shortfall',
+ glitterBasePurchased:'enchantedFungus',coinsSpent:1500,balance:{coins:80}};
+const baseRows=[collectMarket,buyBase];
+const baseReview=update.reviewRows(baseGoal,baseRows,baseRows.map(row=>({...row,reviewRows:[row]})),baseGoal.asOf);
+const packsOnly=update.collectReview(baseGoal,baseReview,new Set([0]),baseGoal.asOf);
+assert.equal(packsOnly.values.coins,1580);
+assert.deepEqual(Array.from(packsOnly.glitterBasesBought),[]);
+assert.equal(packsOnly.carry.progress.glitterBasePurchased,undefined);
+const acquiredBase=update.collectReview(baseGoal,baseReview,new Set([0,1]),baseGoal.asOf);
+assert.equal(acquiredBase.values.coins,80);
+assert.deepEqual(Array.from(acquiredBase.glitterBasesBought),['enchantedFungus']);
+assert.equal(acquiredBase.carry.progress.coinsSpent,1500);
+const restoredBase=update.readActivity(JSON.stringify(acquiredBase.carry),baseGoal.asOf);
+assert.equal(restoredBase.progress.glitterBasePurchased,'enchantedFungus');
+const pastMarket=update.collectReview(baseGoal,baseReview,new Set([0,1]),'2026-12-07');
+assert.equal(pastMarket.carry.progress,null);
+assert.deepEqual(Array.from(pastMarket.glitterBasesBought),['enchantedFungus']);
 console.log('Today review applies only checked movements and carries over stock, budgets, passes, and event progress.');

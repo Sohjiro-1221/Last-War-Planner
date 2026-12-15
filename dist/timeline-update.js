@@ -23,6 +23,10 @@ const eventProgressFields={
  'Bullseye':{field:'bullCurrentRound',key:'roundsFinished',label:'Current Round',max:20,offset:1},
  'Total Mobilization':{field:'mobCurrentCouponsBought',key:'couponsBought',rowKey:'couponsPurchased',label:'Coupons Bought'},
 };
+const marketBases={
+ enchantedFungus:{field:'glitterEnchantedFungusOwned',label:'Enchanted Fungus Base'},
+ dualPropeller:{field:'glitterDualPropellerOwned',label:'Dual Propeller Base'},
+};
 const eventProgressLimit=999999;
 const progressFields=Object.values(eventProgressFields);
 const progressScope=position=>position.eventStart?position.event+'@'+position.eventStart:'';
@@ -141,6 +145,7 @@ function readActivity(value,day){
    projectBountyDay(event,day);
    if(progress.freeCoins==null)delete event.freeCoins;
    if(progress.roundsFinished==null)delete event.roundsFinished;
+   if(Object.hasOwn(marketBases,progress.glitterBasePurchased))event.glitterBasePurchased=progress.glitterBasePurchased;
    if(Array.isArray(progress.mobilizationPacks))event.mobilizationPacks=mobilizationPacks.map((pack,index)=>within(progress.mobilizationPacks[index],pack.limit));
    event.mobilizationVouchersUsed=within(progress.mobilizationVouchersUsed,mobilizationVoucherLimit);
   }
@@ -252,13 +257,16 @@ function collectReview(settings,review,selected,today){
    progress[activeProgress.key]=progressValue(activeProgress,entered);
   }
  }
- const vipBought=new Set(settings.vipBought||[]);
+ const vipBought=new Set(settings.vipBought||[]),glitterBasesBought=new Set();
  const paid={Daily:0,Weekly:0,Monthly:0};
  const entries=review.filter((group,index)=>group.automatic||(group.actionable&&selected.has(index))).flatMap(group=>group.entries);
  for(const {row,delta} of entries){
   for(const [field,[balance]] of Object.entries(inventory))values[field]+=delta[balance]||0;
   if(row.type==='shop'&&month(row.date)===month(today)&&shopFields[row.item])remaining[shopFields[row.item]]-=row.quantity||0;
   if(row.type==='vip_pack'&&row.vipLevel)vipBought.add(row.vipLevel);
+  const marketBase=row.type==='event'&&row.event==='Glittering Market'&&Object.hasOwn(marketBases,row.glitterBasePurchased)
+   ?row.glitterBasePurchased:null;
+  if(marketBase)glitterBasesBought.add(marketBase);
   if(row.paidGold){
    const paidOn=row.purchaseDate||row.date;
    if(energyWindow&&energyWindow<=paidOn&&paidOn<=today)carry.energyPaid[energyWindow]=(carry.energyPaid[energyWindow]||0)+row.paidGold;
@@ -305,6 +313,7 @@ function collectReview(settings,review,selected,today){
   if(row.event==='Glittering Market'){
    for(const [key,count] of Object.entries(row.glitterPacks||{}))progress[key]=(progress[key]||0)+count;
    progress.mythics=(progress.mythics||0)+(row.mr||0);
+   if(marketBase)progress.glitterBasePurchased=marketBase;
   }
   if(bounty)collectBountyProgress(progress,row,today);
   if(row.event==='Total Mobilization'){
@@ -334,8 +343,9 @@ function collectReview(settings,review,selected,today){
  const days=Object.fromEntries(Object.entries(expires).map(([id,end])=>[daysField(id),end>day?(end-day)/DAY-1:'']));
  const recorded=carry.progress?.[activeProgress?.key];
  const eventProgress=activeProgress?[{...activeProgress,value:recorded==null?'':Math.min(activeProgress.max??eventProgressLimit,recorded+(activeProgress.offset||0))}]:[];
- return {position,values,remaining,days,budgets,carry,eventProgress,currentEventStatus,vipBought:[...vipBought],isFinished:currentEventStatus==='complete',negative};
+ return {position,values,remaining,days,budgets,carry,eventProgress,currentEventStatus,vipBought:[...vipBought],
+  glitterBasesBought:[...glitterBasesBought],isFinished:currentEventStatus==='complete',negative};
 }
 
-root.TimelineUpdate={inventory,shop,passIds,weeklyPassIds,daysField,mallPassSelected,gameDate,nextGameReset,readActivity,reviewRows,collectReview,progressFields,progressScope,progressValue,eventPackLimit,eventPackValue,setEventPackValue,scheduleThrough};
+root.TimelineUpdate={inventory,shop,passIds,weeklyPassIds,daysField,mallPassSelected,gameDate,nextGameReset,readActivity,reviewRows,collectReview,progressFields,progressScope,progressValue,eventPackLimit,eventPackValue,setEventPackValue,scheduleThrough,marketBases};
 })(globalThis);

@@ -119,9 +119,20 @@ const today=new Date(),localDate=t=>t.getFullYear()+'-'+String(t.getMonth()+1).p
 form.elements.asOf.value=localDate(today);
 function migratePlannerSettings(settings){
  settings.weeklyAllianceCelebration??='0';
+ const oldGlitterGoal=settings.glitterGoal??(settings.mr5?'5':settings.mr4?'4':settings.reward1000?'1000':'3');
+ settings.glitterMilestoneGoal??=oldGlitterGoal==='1000'?'1000':'0';
+ settings.glitterPurchaseGoal??=oldGlitterGoal==='5'?'mythic5':oldGlitterGoal==='4'?'mythic4':'mythic3';
+ settings.glitterEnchantedFungusOwned??=false;
+ settings.glitterDualPropellerOwned??=false;
  let savedOrder;
  try{savedOrder=JSON.parse(settings.priorityOrder||'[]');}catch{}
- if(CrystalEngine.wasDefaultPriorityOrder(savedOrder))settings.priorityOrder='[]';
+ const previousMarketOrder=CrystalEngine.defaultPriorityOrder.filter(id=>id!=='glitterBase'&&!id.startsWith('glitterMilestone'));
+ const usedPreviousMarketDefault=Array.isArray(savedOrder)&&savedOrder.length===previousMarketOrder.length&&
+  previousMarketOrder.every((id,index)=>id===savedOrder[index]);
+ if(CrystalEngine.wasDefaultPriorityOrder(savedOrder)||usedPreviousMarketDefault)settings.priorityOrder='[]';
+ else if(oldGlitterGoal==='1000'&&Array.isArray(savedOrder)&&savedOrder.includes('glitter1000')){
+  settings.priorityOrder=JSON.stringify([...new Set(savedOrder.map(id=>id==='glitter1000'?'glitterMilestone1000':id))]);
+ }
  if(settings.bountyFunding==null)settings.bountyFunding=settings.bountyUseSavedGold===true?'gold':'silver';
  if(settings.glitterFunding==null)settings.glitterFunding=settings.glitterUseSavedGold===false?'silver':'gold';
  if(settings.hotDealsFunding==null)settings.hotDealsFunding=settings.hotDealsUseGold===false?'voucher':'either';
@@ -172,23 +183,36 @@ function config(){
  for(const el of fields)c[el.name]=el.type==='number'||el.name==='weeks'||el.name==='bountyGoal'?Number(raw[el.name]):raw[el.name];
  c.bountyUseSavedGold=c.bountyFunding==='gold';
  c.glitterUseSavedGold=c.glitterFunding==='gold';
- for(const key of Object.keys(raw))if(key==='monthlyDaysLeft'||key.startsWith('weeklyDays_'))c[key]=raw[key]===''?'':Number(raw[key]);if(c.seasonTiming==='pre1'||c.seasonTiming==='pre2'){c.phaseWeek=Number(c.seasonTiming.slice(3));c.seasonTiming='pre';}c.timelineSeason=Number(c.passSeason);if(c.timelineSeason===0&&!['pre','pre1','pre2'].includes(c.seasonTiming))c.seasonTiming='none';c.phase=c.seasonTiming.startsWith('week')?'season':'offseason';c.seasonCurrentWeek=c.phase==='season'?Number(c.seasonTiming.slice(4)):1;if(c.seasonTiming==='post')c.event=['Total Mobilization','Bounty Hunter','Glittering Market','Bullseye'][(Number(c.phaseWeek)-1)%4];try{c.priorityOrder=JSON.parse(c.priorityOrder||'[]');if(Array.isArray(c.priorityOrder))c.priorityOrder=c.priorityOrder.flatMap(id=>id==='bounty'?['bountyII','bountyIII']:id);if(!Array.isArray(c.priorityOrder))c.priorityOrder=[];}catch{c.priorityOrder=[];}c.shopTargets=Object.fromEntries(['s','g','v','pw','pa','pp','d'].map(k=>[k,c['target_'+k]||0]));c.glitterBuyGoal=c.glitterGoal==='buy'?c.glitterBuyCoins:0;c.glitterSaveGoal=c.glitterGoal==='save'?c.glitterSaveCoins:0;c.glitterCustomGoal=0;c.reward1000=!c.glitterSaveGoal&&!c.glitterBuyGoal&&c.glitterGoal!=='3'&&(!c.glitterCustomGoal||c.glitterCustomGoal>=1000);c.mr4=c.glitterGoal==='4'||c.glitterGoal==='5'||c.glitterCustomGoal>=1200;c.mr5=c.glitterGoal==='5'||c.glitterCustomGoal>=1500;c.glitterPackTargets={};for(const n of [200,500,1000]){c.glitterPackTargets['gold'+n]=c['glitterBuyGold'+n];c['glitterGold'+n]=c.glitterUseSavedGold?({200:5,500:2,1000:2}[n]):c['glitterBuyGold'+n];}c.glitterStoredGoldOnly=false;c.buy6=c.bountyII>0||c.bountyIII>0;
+ for(const key of Object.keys(raw))if(key==='monthlyDaysLeft'||key.startsWith('weeklyDays_'))c[key]=raw[key]===''?'':Number(raw[key]);if(c.seasonTiming==='pre1'||c.seasonTiming==='pre2'){c.phaseWeek=Number(c.seasonTiming.slice(3));c.seasonTiming='pre';}c.timelineSeason=Number(c.passSeason);if(c.timelineSeason===0&&!['pre','pre1','pre2'].includes(c.seasonTiming))c.seasonTiming='none';c.phase=c.seasonTiming.startsWith('week')?'season':'offseason';c.seasonCurrentWeek=c.phase==='season'?Number(c.seasonTiming.slice(4)):1;if(c.seasonTiming==='post')c.event=['Total Mobilization','Bounty Hunter','Glittering Market','Bullseye'][(Number(c.phaseWeek)-1)%4];try{c.priorityOrder=JSON.parse(c.priorityOrder||'[]');if(Array.isArray(c.priorityOrder))c.priorityOrder=c.priorityOrder.flatMap(id=>id==='bounty'?['bountyII','bountyIII']:id);if(!Array.isArray(c.priorityOrder))c.priorityOrder=[];}catch{c.priorityOrder=[];}c.shopTargets=Object.fromEntries(['s','g','v','pw','pa','pp','d'].map(k=>[k,c['target_'+k]||0]));
+ c.glitterMilestoneGoal=Number(c.glitterMilestoneGoal);
+ c.glitterBasePurchased=c.glitterPurchaseGoal==='enchantedFungus'?c.glitterEnchantedFungusOwned:
+  c.glitterPurchaseGoal==='dualPropeller'&&c.glitterDualPropellerOwned;
+ c.glitterPackTargets={};for(const n of [200,500,1000]){c.glitterPackTargets['gold'+n]=c['glitterBuyGold'+n];c['glitterGold'+n]=c.glitterUseSavedGold?({200:5,500:2,1000:2}[n]):c['glitterBuyGold'+n];}c.glitterStoredGoldOnly=false;c.buy6=c.bountyII>0||c.bountyIII>0;
  c.tmGoal=Number(c.tmGoal);
  c.tmMode=c.tmFunding;
  c.tmPacks=c.tmGoal/10;
  c.tmPackTargets=ShopData.mobilization.goldPacks.map((_,index)=>c['tmPack'+index]);
  c.monthlyEarly=false;c.glitterSix=c.glitterII===6;c.finished=c.currentEventStatus==='complete'?'yes':'no';for(const key of ['goldDailyBudget','goldWeeklyBudget','goldMonthlyBudget','goldDailyLeft','goldWeeklyLeft','goldMonthlyLeft'])c[key]=raw[key]===''?null:Number(raw[key]);c.useGold=true;c.allowExtraGold=c.goldMode==='gold';c.factory=(ShopData.factoryOutputPer3Hours[c.factoryLevel]||0)*56;c.weeklyBoss=ShopData.bossReward(c.weeklyBossDamage,c.timelineSeason);if(ShopData.bossDamageCap(c.timelineSeason+1))c.nextSeasonWeeklyBoss=ShopData.bossReward(c.weeklyBossDamage,c.timelineSeason+1);c.dailyBoss=2500*6;c.vs=6500*6;c.earlyPurchases=true;c.sixDayIncome=true;c.dailyAmmo=true;c.boundedForecast=true;c.flexiblePasses=true;c.singleEW=true;const dayMs=86400000,begin=CrystalEngine.date(c.asOf||localDate(today)),monday=begin-((new Date(begin).getUTCDay()+6)%7)*dayMs;if(c.phase==='season'){c.nextSeasonDate='unknown';c.weeks=13-c.seasonCurrentWeek;}else if(c.seasonTiming==='pre'){c.phaseWeek=Math.min(2,Math.max(1,Number(c.phaseWeek)));c.nextSeasonDate=CrystalEngine.iso(monday+(3-c.phaseWeek)*7*dayMs);c.weeks=15-c.phaseWeek;}else c.weeks=c.nextSeasonDate&&c.nextSeasonDate!=='unknown'?Math.round((CrystalEngine.date(c.nextSeasonDate)-monday)/(7*dayMs))+12:8;c.weaponSeason=c.timelineSeason===0?1:c.timelineSeason+(c.phase==='season'?0:1);c.weeks+=8;c.capSilver=50;c.capGold=24;c.capVoucher=20;c.remainingAmmo=110;c.remainingCoins=360;c.weekly=c.factory+c.dailyBoss+c.weeklyBoss+c.vs+c.weeklyAllianceCelebration;c.vipTargets={};for(const key of ['taylor','shirley'])if(raw['vipTarget_'+key]!=='')c.vipTargets[key]=Number(raw['vipTarget_'+key]);c.vipBought=Array.from({length:14},(_,i)=>i+1).filter(level=>c['vipBought'+level]);if(raw.completedActions)c.completedActions=TimelineUpdate.readActivity(raw.completedActions,c.asOf);else delete c.completedActions;for(const field of currentProgressInputs())if(c.currentEventStatus!=='partial'||raw[field.name]==='')delete c[field.name];delete c.eventProgressScope;return c;}
 function store(){try{const encoded=encodeURIComponent(JSON.stringify(state())),suffix='; Max-Age=31536000; Path=/; SameSite=Lax'+(location.protocol==='https:'?'; Secure':'');const pieces=encoded.match(/.{1,3500}/g)||[''];if(pieces.length>8)throw Error();if(pieces.length===1)document.cookie=cookieName+'='+encoded+suffix;else{for(let i=0;i<pieces.length;i++)document.cookie=cookieName+'_'+i+'='+pieces[i]+suffix;document.cookie=cookieName+'=parts:'+pieces.length+suffix;}const expected=pieces.length===1?encoded:'parts:'+pieces.length;const saved=document.cookie.split('; ').includes(cookieName+'='+expected)&&(pieces.length===1||pieces.every((p,i)=>document.cookie.split('; ').includes(cookieName+'_'+i+'='+p)));statusEl.textContent=saved?'Saved in this browser':'Cookies unavailable · inputs not saved';}catch{statusEl.textContent='Cookies unavailable · inputs not saved';}}
-function restore(){try{const raw=document.cookie.split('; ').find(x=>x.startsWith(cookieName+'='));if(!raw)return;let encoded=raw.slice(cookieName.length+1);if(encoded.startsWith('parts:')){const count=Number(encoded.slice(6));if(!Number.isInteger(count)||count<1||count>8)throw Error();encoded=Array.from({length:count},(_,i)=>{const part=document.cookie.split('; ').find(x=>x.startsWith(cookieName+'_'+i+'='));if(!part)throw Error();return part.slice((cookieName+'_'+i+'=').length);}).join('');}const data=JSON.parse(decodeURIComponent(encoded));migratePlannerSettings(data);if(data.glitterGoal==='custom'){data.glitterGoal='buy';data.glitterBuyCoins=data.glitterCustomCoins||'4000';}if(data.glitterFiller==='valor2')data.glitterFiller='luxury';if(!data.glitterGoal)data.glitterGoal=data.mr5?'5':data.mr4?'4':data.reward1000?'1000':'3';if(data.glitterII==null)data.glitterII=data.glitterSix===false?'0':'6';if(data.bountyII==null&&typeof data.buy6==='boolean')data.bountyII=data.buy6?'6':'0';if(data.seasonTiming==='pre')data.seasonTiming='pre'+(Number(data.phaseWeek)===2?2:1);for(const type of ['Tank','Air','Missile'])data['weapon'+type+'Premium']=!!(data['weapon'+type+'Premium']||data['weapon'+type+'Advanced']);if(!data.seasonTiming){data.seasonTiming=data.phase==='season'?'week'+(data.seasonCurrentWeek||1):'post';data.phaseWeek=String(Math.max(0,['Total Mobilization','Bounty Hunter','Glittering Market','Bullseye'].indexOf(data.event))+1);}for(const type of ['Tank','Air','Missile'])for(const tier of ['Advanced','Premium'])if(typeof data['weapon'+type+tier]!=='boolean'&&typeof data['pass_weapon'+tier]==='boolean')data['weapon'+type+tier]=data['pass_weapon'+tier];if(!data.factoryLevel&&data.factory){const level=ShopData.factoryOutputPer3Hours.findIndex(n=>n*56===Number(data.factory));if(level>0)data.factoryLevel=String(level);}if(typeof data.buy6!=='boolean'&&(typeof data.buy5==='boolean'||typeof data.extra6==='boolean'))data.buy6=!!(data.buy5||data.extra6);if(data.asOf){form.elements.asOf.value=data.asOf;}if(!data.seasonCurrentWeek&&data.seasonWeek){const elapsed=Math.floor((CrystalEngine.date(form.elements.asOf.value)-CrystalEngine.weekDate(data.seasonWeek))/(7*86400000))+1;if(elapsed>=1&&elapsed<=8)data.seasonCurrentWeek=String(elapsed);}if(!data.nextSeasonDate&&data.nextSeasonKnown==='known'&&data.nextSeasonWeek)data.nextSeasonDate=CrystalEngine.iso(CrystalEngine.weekDate(data.nextSeasonWeek));if(!['free','gold'].includes(data.goldMode))data.goldMode=data.goldMode==='extra'?'gold':'free';for(const el of fields){if(el.name==='nextSeasonDate')continue;if(el.type==='radio'){if(typeof data[el.name]==='string')el.checked=el.value===data[el.name];}else if(el.type==='checkbox'){if(typeof data[el.name]==='boolean')el.checked=data[el.name];}else if(typeof data[el.name]==='string'){const old=el.value;el.value=el.name==='remainingCoins'?String(Math.min(360,Number(data[el.name]))):data[el.name];if(!el.checkValidity()||(!el.value&&!['goldDailyBudget','goldWeeklyBudget','goldMonthlyBudget'].includes(el.name)))el.value=old;}}scheduleControls();const seasonDate=form.elements.nextSeasonDate;if(!seasonDate.disabled&&Array.from(seasonDate.options).some(o=>o.value===data.nextSeasonDate))seasonDate.value=data.nextSeasonDate;}catch{statusEl.textContent='Saved inputs could not be read';}}
+function restore(){try{const raw=document.cookie.split('; ').find(x=>x.startsWith(cookieName+'='));if(!raw)return;let encoded=raw.slice(cookieName.length+1);if(encoded.startsWith('parts:')){const count=Number(encoded.slice(6));if(!Number.isInteger(count)||count<1||count>8)throw Error();encoded=Array.from({length:count},(_,i)=>{const part=document.cookie.split('; ').find(x=>x.startsWith(cookieName+'_'+i+'='));if(!part)throw Error();return part.slice((cookieName+'_'+i+'=').length);}).join('');}const data=JSON.parse(decodeURIComponent(encoded));migratePlannerSettings(data);if(data.glitterII==null)data.glitterII=data.glitterSix===false?'0':'6';if(data.bountyII==null&&typeof data.buy6==='boolean')data.bountyII=data.buy6?'6':'0';if(data.seasonTiming==='pre')data.seasonTiming='pre'+(Number(data.phaseWeek)===2?2:1);for(const type of ['Tank','Air','Missile'])data['weapon'+type+'Premium']=!!(data['weapon'+type+'Premium']||data['weapon'+type+'Advanced']);if(!data.seasonTiming){data.seasonTiming=data.phase==='season'?'week'+(data.seasonCurrentWeek||1):'post';data.phaseWeek=String(Math.max(0,['Total Mobilization','Bounty Hunter','Glittering Market','Bullseye'].indexOf(data.event))+1);}for(const type of ['Tank','Air','Missile'])for(const tier of ['Advanced','Premium'])if(typeof data['weapon'+type+tier]!=='boolean'&&typeof data['pass_weapon'+tier]==='boolean')data['weapon'+type+tier]=data['pass_weapon'+tier];if(!data.factoryLevel&&data.factory){const level=ShopData.factoryOutputPer3Hours.findIndex(n=>n*56===Number(data.factory));if(level>0)data.factoryLevel=String(level);}if(typeof data.buy6!=='boolean'&&(typeof data.buy5==='boolean'||typeof data.extra6==='boolean'))data.buy6=!!(data.buy5||data.extra6);if(data.asOf){form.elements.asOf.value=data.asOf;}if(!data.seasonCurrentWeek&&data.seasonWeek){const elapsed=Math.floor((CrystalEngine.date(form.elements.asOf.value)-CrystalEngine.weekDate(data.seasonWeek))/(7*86400000))+1;if(elapsed>=1&&elapsed<=8)data.seasonCurrentWeek=String(elapsed);}if(!data.nextSeasonDate&&data.nextSeasonKnown==='known'&&data.nextSeasonWeek)data.nextSeasonDate=CrystalEngine.iso(CrystalEngine.weekDate(data.nextSeasonWeek));if(!['free','gold'].includes(data.goldMode))data.goldMode=data.goldMode==='extra'?'gold':'free';for(const el of fields){if(el.name==='nextSeasonDate')continue;if(el.type==='radio'){if(typeof data[el.name]==='string')el.checked=el.value===data[el.name];}else if(el.type==='checkbox'){if(typeof data[el.name]==='boolean')el.checked=data[el.name];}else if(typeof data[el.name]==='string'){const old=el.value;el.value=el.name==='remainingCoins'?String(Math.min(360,Number(data[el.name]))):data[el.name];if(!el.checkValidity()||(!el.value&&!['goldDailyBudget','goldWeeklyBudget','goldMonthlyBudget'].includes(el.name)))el.value=old;}}scheduleControls();const seasonDate=form.elements.nextSeasonDate;if(!seasonDate.disabled&&Array.from(seasonDate.options).some(o=>o.value===data.nextSeasonDate))seasonDate.value=data.nextSeasonDate;}catch{statusEl.textContent='Saved inputs could not be read';}}
 function changed(event){if(!saveCurrentProgressInput(event))return;
  const setting=event?.target?.name||'';
- if(/^tm(?:Goal|Funding|Pack[0-4])$/.test(setting)&&form.elements.eventProgressScope.value.startsWith('Total Mobilization@')&&form.elements.currentEventStatus.value==='complete'){
+ const scope=form.elements.eventProgressScope.value;
+ if(form.elements.currentEventStatus.value==='complete'&&(
+  (/^tm(?:Goal|Funding|Pack[0-4])$/.test(setting)&&scope.startsWith('Total Mobilization@'))||
+  (setting.startsWith('glitter')&&!setting.startsWith('glitterCurrent')&&scope.startsWith('Glittering Market@'))
+ )){
   form.elements.currentEventStatus.value='partial';
  }
  buildRevision++;clearSavedTimeline();normalizeGoldBudgets(event?.target?.name);if(/^seasonPack[1-4]$/.test(event?.target?.name||"")){const tier=Number(event.target.name.slice(10));for(let i=1;i<=4;i++){if(event.target.checked&&i<tier)form.elements["seasonPack"+i].checked=true;if(!event.target.checked&&i>tier)form.elements["seasonPack"+i].checked=false;}}document.getElementById("exportDebug").disabled=true;syncFundingMode();syncGlitterGoals();scheduleControls();updatePassControls();renderPriorities();updateFactoryOutput();updateVipControls();store();if(forecast){results.hidden=true;document.getElementById('timelineEmpty').hidden=false;forecast=null;}if(worker){worker.terminate();worker=null;}setBuildButtons();validation.textContent='';}
 document.querySelectorAll('.fundingCard').forEach(card=>card.addEventListener('click',event=>{if(event.target.closest('label,input'))return;const radio=card.querySelector('input[name="goldMode"]');if(!radio.checked){radio.checked=true;changed();}}));
 function syncFundingMode(){const gold=form.elements.goldMode.value==='gold';document.getElementById('goldBudgetFields').classList.toggle('inactive',form.elements.goldMode.value!=='gold');for(const key of ['goldDailyBudget','goldWeeklyBudget','goldMonthlyBudget','goldDailyLeft','goldWeeklyLeft','goldMonthlyLeft'])form.elements[key].disabled=form.elements.goldMode.value!=='gold';syncBudgetLeft();}
-function syncGlitterGoals(){const goal=form.elements.glitterGoal.value;form.elements.glitterBuyCoins.disabled=goal!=='buy';form.elements.glitterSaveCoins.disabled=goal!=='save';const disabled=['3','buy','save'].includes(goal);document.querySelector('.glitterFallback').disabled=disabled;document.querySelector('.glitterFallback').classList.toggle('inactive',disabled);const choice=form.querySelector('input[name="glitterFiller"]:checked')?.value||'luxury';const rewards={luxury:'1 × Luxury Choice Chest',ur2:'2 × Legendary Blueprints',urCore:'1 × Legendary Blueprint + 1 × Armament Core'};document.getElementById('glitterThousandReward').innerHTML=resourceText('3 Mythic Blueprints')+'<span class="goalFillerReward">'+resourceText(rewards[choice]).replace(' + ','<br>')+'</span>';}
+function syncGlitterGoals(){
+ const goal=form.elements.glitterPurchaseGoal.value;
+ for(const control of form.querySelectorAll('[data-glitter-base-owned]')){
+  control.hidden=control.dataset.glitterBaseOwned!==goal;
+ }
+}
 const currentProgressInputs=()=>[...form.querySelectorAll('[data-current-progress] input')];
 function syncCurrentGoalProgress(){
  const cfg=config();
@@ -462,6 +486,10 @@ function bountyRewards(rewards){
   .filter(([count])=>count>0).map(([count,name])=>fmt(count)+' '+name+(count===1?'':'s'));
 }
 
+function glitterItem(text,icon){
+ return '<span class="resourceMark coins"><img class="resourceIcon" src="assets/'+icon+'.png" alt="" width="20" height="20">'+esc(text)+'</span>';
+}
+
 function isGoldPurchase(row){
  if(row.type==='shop')return row.item==='gold';
  return row.type==='acquire_gold'||(['event','event_purchase','pass','vip_pack'].includes(row.type)&&row.gold>0);
@@ -473,7 +501,7 @@ function isCrystalPurchase(row){
  if(row.silver>0||row.vouchers>0||row.passVoucher)return true;
  // An event can spend its currency on a different day from the pack purchase.
  return !row.gold&&!row.paymentPlan?.some(payment=>payment.method==='cash')&&
-  Boolean(row.coinsSpent||row.ammoUsed||row.bountyBulletsShot||row.couponsSpent);
+  Boolean(row.coinsSpent||row.ammoUsed||row.bountyBulletsShot||row.couponsSpent||row.glitterMilestoneRewards?.length);
 }
 
 function compactRows(review=false,purchaseMatch){
@@ -536,6 +564,8 @@ function compactRows(review=false,purchaseMatch){
     if(r.weeklyCoverageUntil)r.items.push('Adds 7 days to each Weekly Pass');
     else if(r.coverageUntil)r.items.push('Until '+short(r.coverageUntil));
    if(r.vouchers)r.items.push('Use '+fmt(r.vouchers)+' vouchers');if(r.gold)r.items.push('Use '+fmt(r.gold)+' Gold');if(r.silver)r.items.push('Use '+fmt(r.silver)+' Silver');if(r.ammoUsed)r.items.push('Use '+r.ammoUsed+' ammo');if(r.coinsSpent)r.items.push('Spend '+fmt(r.coinsSpent)+' coins');if(r.mr||r.requestedMR)r.items.push('Earn '+r.mr+(r.requestedMR?' / '+r.requestedMR:'')+' MR');
+   if(r.glitterBasePurchased)r.items.push('Buy '+ShopData.glitter.purchases[r.glitterBasePurchased].name);
+   if(r.glitterMilestoneRewards?.length)r.items.push(...r.glitterMilestoneRewards.map(reward=>'Claim '+fmt(reward.amount)+' '+reward.name));
   }
    if((r.type==='pass'||r.type==='event'||r.type==='event_purchase'||r.type==='vip_pack')&&prev?.type==='shop'&&prev.date===r.date&&!prev.status&&(!purchaseMatch||purchaseMatch(r))){out.pop();r.pathItems=prev.items;r.spent=(r.spent||0)+(prev.spent||0);r.exchanges=(r.exchanges||0)+(prev.exchanges||0);r.detail=prev.detail+' '+r.detail;if(review)r.reviewRows.unshift(...prev.reviewRows);}
   if(r.type==='event'&&r.event==='Bounty Hunter'&&r.silver&&!r.bountyPacks&&!r.bountyVoucherPacks)r.title='Buy '+fmt(r.silver/5000)+' × Bounty Bullet Value Pack II';
@@ -545,13 +575,15 @@ function compactRows(review=false,purchaseMatch){
   }
   if(r.type==='event'&&r.event==='Glittering Market'&&r.status==='Shortfall'){
    const missing=[],totalMythics=(r.mr||0)+(r.existingMythics||0),totalSpend=(r.coinsSpent||0)+(r.existingCoinSpend||0);
+   if(r.glitterBaseGoal&&!r.glitterBasePurchased)missing.push(ShopData.glitter.purchases[r.glitterBaseGoal].name);
+   if(r.glitterMilestoneGoal>r.glitterMilestoneCoins)missing.push(fmt(r.glitterMilestoneGoal)+' Coins purchased');
    if(r.requestedMR&&totalMythics<3)missing.push('3 Mythic Blueprints');
    if(r.reward1000Goal&&totalSpend<1000)missing.push('1,000 Coins spent');
    if(r.requestedMR>=4&&totalMythics<4)missing.push('4th Mythic Blueprint');
    if(r.requestedMR>=5&&totalMythics<5)missing.push('5th Mythic Blueprint');
    if(r.coinBuyGoal&&(r.coinsAcquired||0)<r.coinBuyGoal)missing.push('Coin buying goal');
    const gap={...r,reviewRows:undefined,type:'goal_shortfall',title:(missing.join(' · ')||'Selected pack or spending goals')+' shortfall',missingCoins:r.coinBuyGoal?Math.max(0,r.coinBuyGoal-(r.coinsAcquired||0)):r.missingCoins};
-   if(r.coinsSpent||r.silver||r.gold||r.coinsAcquired||r.coinSaveGoal)out.push({...r,status:'Met',requestedMR:undefined});
+   if(r.coinsSpent||r.silver||r.gold||r.coinsAcquired||r.coinSaveGoal||r.glitterMilestoneRewards?.length)out.push({...r,status:'Met',requestedMR:undefined});
    out.push(gap);continue;
   }
   out.push(r);
@@ -599,7 +631,34 @@ function actionText(r,cost,funding){
     fmt(amount)+' '+name+'</span></span>').join('');
  }
  if(r.type==='bounty_income')return '<span class="actionEvent">Hot Deals · Bounty Hunter</span>'+r.items.map(item=>'<span class="actionStep">'+resourceText(item)+'</span>').join('');
- if(r.type==='goal_shortfall'){const parts=[];if(r.missingSpend)parts.push('Spend '+fmt(r.missingSpend)+' more Coins to reach 1,000');if(r.missingCoins)parts.push('Need '+fmt(r.missingCoins)+' more coins');if(r.missingCoins>0&&r.glitterPacks){let remaining=r.missingCoins;const ii=Math.min(Math.max(0,6-(r.glitterPacks.valueII||0)-(r.existingGlitterPacks?.valueII||0)),Math.ceil(remaining/80));remaining=Math.max(0,remaining-ii*80);const iii=Math.min(Math.max(0,15-(r.glitterPacks.valueIII||0)-(r.existingGlitterPacks?.valueIII||0)),Math.ceil(remaining/100));if(ii)parts.push('Unfunded: '+ii+' Glitter Coin Value Pack II using '+fmt(ii*5000)+' Silver');if(iii)parts.push('Unfunded: '+iii+' Glitter Coin Value Pack III using '+fmt(iii*10000)+' Silver');if(remaining>iii*100)parts.push('Silver coin-pack limits cannot cover the remaining '+fmt(remaining-iii*100)+' Coins');}else if(r.extraSilver!=null&&r.extraSilver>0)parts.push(fmt(r.extraSilver)+' additional Silver for coin packs');return '<span class="actionEvent">Hot Deals · Glittering Market</span><span class="actionStep"><strong>'+resourceText(r.title.replace(/\bMR\b/g,'Mythic Blueprints'))+'</strong></span>'+parts.map(text=>'<span class="actionStep">'+resourceText(text)+'</span>').join('');}
+ if(r.type==='goal_shortfall'){
+  const parts=[];
+  const base=ShopData.glitter.purchases[r.glitterBaseGoal];
+  if(r.glitterMilestoneGoal>r.glitterMilestoneCoins){
+   parts.push(resourceText('Buy '+fmt(r.glitterMilestoneGoal-r.glitterMilestoneCoins)+' more Coins to reach the '+fmt(r.glitterMilestoneGoal)+'-Coin milestone'));
+  }
+  if(r.missingSpend)parts.push(resourceText('Spend '+fmt(r.missingSpend)+' more Coins to reach 1,000'));
+  if(r.missingCoins){
+   const purpose=base?' for '+glitterItem(base.name,base.icon):r.requestedMR?' for the Mythic Blueprint goal':'';
+   parts.push(resourceText('Need '+fmt(r.missingCoins)+' more Coins')+purpose);
+  }
+  if(r.glitterMilestoneCoins!=null){
+   const missing=CrystalEngine.eventProgressPacks['Glittering Market'].filter(pack=>r.glitterPackMissing?.[pack.id]);
+   if(missing.length)parts.push('Unfunded pack targets · '+missing.map(pack=>resourceText(fmt(r.glitterPackMissing[pack.id])+' '+pack.label)).join(' · '));
+  }else if(r.missingCoins>0&&r.glitterPacks){
+   let remaining=r.missingCoins;
+   const ii=Math.min(Math.max(0,6-(r.glitterPacks.valueII||0)-(r.existingGlitterPacks?.valueII||0)),Math.ceil(remaining/80));
+   remaining=Math.max(0,remaining-ii*80);
+   const iii=Math.min(Math.max(0,15-(r.glitterPacks.valueIII||0)-(r.existingGlitterPacks?.valueIII||0)),Math.ceil(remaining/100));
+   if(ii)parts.push(resourceText('Unfunded: '+ii+' Glitter Coin Value Pack II using '+fmt(ii*5000)+' Silver'));
+   if(iii)parts.push(resourceText('Unfunded: '+iii+' Glitter Coin Value Pack III using '+fmt(iii*10000)+' Silver'));
+   if(remaining>iii*100)parts.push(resourceText('Silver coin-pack limits cannot cover the remaining '+fmt(remaining-iii*100)+' Coins'));
+  }else if(r.extraSilver>0)parts.push(resourceText(fmt(r.extraSilver)+' additional Silver for coin packs'));
+  let heading=resourceText(r.title);
+  if(base)heading=heading.replace(esc(base.name),glitterItem(base.name,base.icon));
+  return '<span class="actionEvent">Hot Deals · Glittering Market</span><span class="actionStep"><strong>'+heading+
+   '</strong></span>'+parts.map(content=>'<span class="actionStep">'+content+'</span>').join('');
+ }
 
  if(r.type==='acquire_gold'&&r.fundingGoal)return '<span class="actionEvent">Gold Store · Real Money</span><span class="actionStep"><strong>'+resourceText(r.title)+'</strong> · '+resourceText('Receive '+fmt(r.extraGold)+' Gold; Save for '+r.fundingGoal)+'. ('+esc(short(r.neededBy))+')</span>';
  if((r.type==='acquire_gold'||r.type==='cash_purchase'))return '<span class="actionEvent">'+(r.type==='cash_purchase'?'Direct Purchase · Real Money':'Gold Store · Real Money')+'</span><span class="actionStep"><strong>'+resourceText(r.title)+'</strong></span><span class="actionStep">'+resourceText(r.detail)+'</span>';
@@ -665,8 +724,19 @@ function actionText(r,cost,funding){
  }else if(!r.title.startsWith('Use saved resources'))lines.push('<strong>'+resourceText(r.title)+'</strong>'+(using.length?(r.event==='Total Mobilization'?'<span class="mobilizationPayment">Using '+using.map(resourceText).join(' + ')+'</span>':' using '+using.map(resourceText).join(' + ')):'')+passUntil);
  }
  const reward=(r.mr||r.requestedMR)?(r.event==='Glittering Market'?'Buy ':'Earn ')+fmt(r.mr||0)+' MR blueprints':'';
+ const base=ShopData.glitter.purchases[r.glitterBasePurchased];
  if(r.ammoUsed)lines.push(resourceText('Use '+fmt(r.ammoUsed)+' ammo'+(reward?' · '+reward:'')));
+ else if(base)lines.push('Buy '+glitterItem(base.name,base.icon)+' using '+resourceText(fmt(base.coins)+' Coins'));
  else if(r.coinsSpent)lines.push(resourceText(r.event==='Glittering Market'&&r.mr?'Buy '+fmt(r.mr)+' MR blueprints using '+fmt(r.mr*300)+' coins'+'':'Spend '+fmt(r.coinsSpent)+' coins'+(reward?' · '+reward:'')));else if(reward)lines.push(resourceText(reward));
+ if(r.glitterMilestoneRewards?.length){
+  lines.push('Milestone rewards · '+resourceText(fmt(r.glitterMilestoneCoins)+' Coins')+' purchased this event');
+  lines.push('Claim '+r.glitterMilestoneRewards.map(({name,amount,icon})=>glitterItem(fmt(amount)+' '+name,icon)).join(' · '));
+ }
+ if(r.type==='event'&&r.glitterBaseGoal&&!base){
+  const target=ShopData.glitter.purchases[r.glitterBaseGoal];
+  lines.push('Save for '+glitterItem(target.name,target.icon)+' · '+resourceText(fmt(r.balance.coins)+' Coins')+' of '+fmt(target.coins));
+ }
+ if(r.type==='event'&&r.glitterMilestoneCoins!=null&&!lines.length)lines.push('Selected Market goals already reached');
  if(r.event==='Bullseye'&&r.status==='Met'&&!r.ammoUsed&&(r.roundsFinished>=20||r.ammoTotal>0))lines.push('Estimated Ammo goal already reached');
  if(r.event==='Total Mobilization'){
   if(r.mobilizationPurchaseProgress){
@@ -839,8 +909,10 @@ function priorityIcon(id,cfg){
  const weeklyPass=ShopData.passes.find(pass=>pass.frequency==='Weekly'&&'pass_'+pass.id===id);
  const mallIcon=weeklyPass?mallPassDisplay(weeklyPass.id,cfg.timelineSeason).icon:null;
  const shardIcon=id.startsWith('vip_')?ShopData.vipSurvivors[id.split('_')[1]]?.shardIcon:null;
+ const marketIcon=id==='glitterBase'?ShopData.glitter.purchases[cfg.glitterPurchaseGoal]?.icon:
+  ShopData.glitter.milestones.find(milestone=>id==='glitterMilestone'+milestone.coins)?.icon;
  const key=id==='bull'?'ammo':['tm','tmPackTargets'].includes(id)?'mobilizationVoucher':id==='bountyVoucherPacks'?'bountyVoucher':id.startsWith('bounty')?'bountyBullet':id.startsWith('glitter')?'glitterCoin':id==='shopMonthly'?'crystal':id==='seasonPacks'?(ShopData.seasons[cfg.weaponSeason]?.icon||'premiumPass'):id.includes('hero')?'heroChoice':id.includes('overlord')?'bondBadge':id.includes('drone')?'droneChipChoiceUR':id.includes('Advanced')?'advancedPass':id.includes('Premium')||id.includes('Luxury')?'premiumPass':id==='pass_monthly'?'monthlyPass':'weeklyTakeAll';
- return '<img class="priorityIcon" src="'+(mallIcon||shardIcon||'assets/'+key+'.png')+'" alt="" width="22" height="22">';
+ return '<img class="priorityIcon" src="'+(mallIcon||shardIcon||'assets/'+(marketIcon||key)+'.png')+'" alt="" width="22" height="22">';
 }
 function renderPriorities(){
  const c=config(),goals=CrystalEngine.priorityGoals(c),byId=new Map(goals.map(g=>[g.id,g]));

@@ -189,19 +189,87 @@
 </div>
 <div class="eventPanel" id="event-glitter-panel" role="tabpanel" aria-labelledby="event-glitter-tab" tabindex="0" hidden>
 <div class="goals hotDealGoal"><fieldset class="goal glitter"><legend class="hotDealTitle"><a class="storeGuideLink" href="https://cpt-hedge.com/guides/stores/glittering-market" target="_blank" rel="noopener noreferrer"><img class="goalIcon" src="assets/glitterCoin.png" alt="" width="32" height="32"> Glittering Market</a></legend>
-<fieldset class="spendingGoal glitterSpending"><legend><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> Spending Goals</legend>
-<p class="hint goalSectionHint">Choose how many Glitter Coins to spend on rewards in each event.</p>
-<label class="check"><input name="glitterGoal" type="radio" value="3" checked><span><span class="choiceCoinCost"><span class="resourceMark coins"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="Coins" width="22" height="22">900</span></span><small><span class="resourceMark mr"><img class="packMetaIcon" src="assets/mythicBlueprint.png" alt="" width="22" height="22">3 Mythic Blueprints</span></small></span></label><label class="check"><input name="glitterGoal" type="radio" value="1000"><span><span class="choiceCoinCost"><span class="resourceMark coins"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="Coins" width="22" height="22">1,000</span></span><small id="glitterThousandReward"><span class="resourceMark mr"><img class="packMetaIcon" src="assets/mythicBlueprint.png" alt="" width="22" height="22">3 Mythic Blueprints</span></small></span></label><label class="check"><input name="glitterGoal" type="radio" value="4"><span><span class="choiceCoinCost"><span class="resourceMark coins"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="Coins" width="22" height="22">1,200</span></span><small><span class="resourceMark mr"><img class="packMetaIcon" src="assets/mythicBlueprint.png" alt="" width="22" height="22">4 Mythic Blueprints</span></small></span></label><label class="check"><input name="glitterGoal" type="radio" value="5"><span><span class="choiceCoinCost"><span class="resourceMark coins"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="Coins" width="22" height="22">1,500</span></span><small><span class="resourceMark mr"><img class="packMetaIcon" src="assets/mythicBlueprint.png" alt="" width="22" height="22">5 Mythic Blueprints</span></small></span></label></fieldset>
-<fieldset class="spendingGoal glitterBuying"><legend><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> Saving Goal</legend>
-<p class="hint goalSectionHint">Keep your coins and build toward this inventory total across events.</p>
-<label class="check spendingOption customCoinChoice"><input name="glitterGoal" type="radio" value="save" aria-label="Saving Goal"><span><span class="customCoinInput"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="Coins" width="22" height="22"><input name="glitterSaveCoins" aria-label="Glitter Coins to save in inventory" type="number" min="100" max="1000000" step="100" value="4000" required></span></span></label></fieldset>
-<fieldset class="spendingGoal glitterBuying"><legend><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> Buying Goal</legend>
-<p class="hint goalSectionHint">Counts Gold Pack Coins, Silver Pack Coins, and Daily Free Coins</p>
-<label class="check spendingOption customCoinChoice"><input name="glitterGoal" type="radio" value="buy" aria-label="Buying Goal"><span><span class="customCoinInput"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="Coins" width="22" height="22"><input name="glitterBuyCoins" aria-label="Coins to buy each Glittering Market" type="number" min="100" max="1000000" step="100" value="4000" required></span></span></label></fieldset>
-<fieldset class="spendingGoal glitterFallback"><legend><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> 1,000-Coin Planning</legend><p class="hint">Used to reach the 1,000 Coins spending goal when a 4th or 5th Mythic Blueprint are not bought.</p><div class="glitterFillers"><label class="check fillerOption"><input name="glitterFiller" type="radio" value="luxury" checked><span class="fillerChoice"><span class="fillerItemLine"><span class="resourceMark luxuryChest"><img class="packMetaIcon" src="assets/luxuryChest.png" alt="" width="22" height="22">1 Luxury Choice Chest</span><span class="choiceCoinCost"><span class="resourceMark coins"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="Coins" width="22" height="22">100</span></span></span></span></label><label class="check fillerOption"><input name="glitterFiller" type="radio" value="ur2"><span class="fillerChoice"><span class="fillerItemLine"><span class="resourceMark urBlueprint"><img class="packMetaIcon" src="assets/legendaryBlueprint.png" alt="" width="22" height="22">2 Legendary Blueprints</span><span class="choiceCoinCost"><span class="resourceMark coins"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="Coins" width="22" height="22">120</span></span></span></span></label><label class="check fillerOption"><input name="glitterFiller" type="radio" value="urCore"><span class="fillerChoice"><span class="fillerItemLine fillerPair"><span><span class="resourceMark urBlueprint"><img class="packMetaIcon" src="assets/legendaryBlueprint.png" alt="" width="22" height="22"> 1 Legendary Blueprint</span><br><span class="resourceMark coreReward"><img class="packMetaIcon" src="assets/armamentCore.png" alt="" width="22" height="22"> 1 Armament Core</span></span><span class="choiceCoinCost"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="Coins" width="22" height="22"> 100</span></span></span></label></div></fieldset>
+<fieldset class="spendingGoal glitterMilestones">
+ <legend><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> Milestone Rewards</legend>
+ <p class="hint goalSectionHint">Earn cumulative rewards by acquiring Glitter Coins during the event. Coins from packs and daily Diamond purchases count toward these milestones.</p>
+ <label class="check glitterNoMilestone"><input name="glitterMilestoneGoal" type="radio" value="0" checked><span>No milestone target</span></label>
+ <div class="glitterMilestoneGrid">
+  <label class="check glitterChoice"><input name="glitterMilestoneGoal" type="radio" value="400">
+   <span class="glitterChoiceBody"><strong><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> 400 Coins Bought</strong>
+    <span class="glitterLootList" role="list">
+     <span role="listitem"><img class="packMetaIcon" src="assets/heroChoice.png" alt="" width="18" height="18"> 10 Hero Choice Chests</span>
+     <span role="listitem"><img class="packMetaIcon" src="assets/decorationChestUR.png" alt="" width="18" height="18"> 1 UR Decoration Chest</span>
+    </span>
+   </span>
+  </label>
+  <label class="check glitterChoice"><input name="glitterMilestoneGoal" type="radio" value="1000">
+   <span class="glitterChoiceBody"><strong><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> 1,000 Coins Bought</strong>
+    <span class="glitterLootList" role="list">
+     <span role="listitem"><img class="packMetaIcon" src="assets/heroChoice.png" alt="" width="18" height="18"> 10 Hero Choice Chests</span>
+     <span role="listitem"><img class="packMetaIcon" src="assets/decorationChestUR.png" alt="" width="18" height="18"> 1 UR Decoration Chest</span>
+     <span role="listitem"><img class="packMetaIcon" src="assets/droneComponentChoice5.png" alt="" width="18" height="18"> 1 Lv. 5 Drone Component Choice Chest</span>
+    </span>
+   </span>
+  </label>
+  <label class="check glitterChoice"><input name="glitterMilestoneGoal" type="radio" value="2500">
+   <span class="glitterChoiceBody"><strong><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> 2,500 Coins Bought</strong>
+    <span class="glitterLootList" role="list">
+     <span role="listitem"><img class="packMetaIcon" src="assets/heroChoice.png" alt="" width="18" height="18"> 10 Hero Choice Chests</span>
+     <span role="listitem"><img class="packMetaIcon" src="assets/decorationChestUR.png" alt="" width="18" height="18"> 1 UR Decoration Chest</span>
+     <span role="listitem"><img class="packMetaIcon" src="assets/droneComponentChoice5.png" alt="" width="18" height="18"> 1 Lv. 5 Drone Component Choice Chest</span>
+     <span role="listitem"><img class="packMetaIcon" src="assets/droneParts.png" alt="" width="18" height="18"> 150 Drone Parts</span>
+    </span>
+   </span>
+  </label>
+  <label class="check glitterChoice"><input name="glitterMilestoneGoal" type="radio" value="4000">
+   <span class="glitterChoiceBody"><strong><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> 4,000 Coins Bought</strong>
+    <span class="glitterLootList" role="list">
+     <span role="listitem"><img class="packMetaIcon" src="assets/heroChoice.png" alt="" width="18" height="18"> 10 Hero Choice Chests</span>
+     <span role="listitem"><img class="packMetaIcon" src="assets/decorationChestUR.png" alt="" width="18" height="18"> 1 UR Decoration Chest</span>
+     <span role="listitem"><img class="packMetaIcon" src="assets/droneComponentChoice5.png" alt="" width="18" height="18"> 1 Lv. 5 Drone Component Choice Chest</span>
+     <span role="listitem"><img class="packMetaIcon" src="assets/droneParts.png" alt="" width="18" height="18"> 150 Drone Parts</span>
+     <span role="listitem"><img class="packMetaIcon" src="assets/universalDecorComponent.png" alt="" width="18" height="18"> 1,000 Universal Decor Components</span>
+    </span>
+   </span>
+  </label>
+ </div>
+</fieldset>
+<fieldset class="spendingGoal glitterBuying">
+ <legend><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> Buying Goal</legend>
+ <p class="hint goalSectionHint">Choose what to spend your Coins on. After you buy your selected base, the plan switches to 5 Mythic Blueprints in later events.</p>
+ <div class="glitterPurchaseGrid">
+  <label class="check glitterChoice"><input name="glitterPurchaseGoal" type="radio" value="mythic3" checked>
+   <span class="glitterChoiceBody"><strong><img class="packMetaIcon" src="assets/mythicBlueprint.png" alt="" width="22" height="22"> 3 Mythic Blueprints</strong>
+    <span class="glitterCoinPrice"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="18" height="18"> 900 Coins</span>
+   </span>
+  </label>
+  <label class="check glitterChoice"><input name="glitterPurchaseGoal" type="radio" value="mythic4">
+   <span class="glitterChoiceBody"><strong><img class="packMetaIcon" src="assets/mythicBlueprint.png" alt="" width="22" height="22"> 4 Mythic Blueprints</strong>
+    <span class="glitterCoinPrice"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="18" height="18"> 1,200 Coins</span>
+   </span>
+  </label>
+  <label class="check glitterChoice"><input name="glitterPurchaseGoal" type="radio" value="mythic5">
+   <span class="glitterChoiceBody"><strong><img class="packMetaIcon" src="assets/mythicBlueprint.png" alt="" width="22" height="22"> 5 Mythic Blueprints</strong>
+    <span class="glitterCoinPrice"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="18" height="18"> 1,500 Coins</span>
+   </span>
+  </label>
+  <label class="check glitterChoice"><input name="glitterPurchaseGoal" type="radio" value="enchantedFungus">
+   <span class="glitterChoiceBody"><strong><img class="packMetaIcon" src="assets/enchantedFungusBase.png" alt="" width="22" height="22"> Enchanted Fungus Base</strong>
+    <span class="glitterCoinPrice"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="18" height="18"> 1,500 Coins</span>
+   </span>
+  </label>
+  <label class="check glitterChoice"><input name="glitterPurchaseGoal" type="radio" value="dualPropeller">
+   <span class="glitterChoiceBody"><strong><img class="packMetaIcon" src="assets/dualPropellerBase.png" alt="" width="22" height="22"> Dual Propeller Base</strong>
+    <span class="glitterCoinPrice"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="18" height="18"> 4,000 Coins</span>
+   </span>
+  </label>
+ </div>
+ <div data-glitter-base-owned="enchantedFungus" hidden><label class="check glitterBaseOwned"><input name="glitterEnchantedFungusOwned" type="checkbox"><span>Already own Enchanted Fungus Base</span></label></div>
+ <div data-glitter-base-owned="dualPropeller" hidden><label class="check glitterBaseOwned"><input name="glitterDualPropellerOwned" type="checkbox"><span>Already own Dual Propeller Base</span></label></div>
+</fieldset>
 <fieldset class="spendingGoal eventFunding">
  <legend><img class="packMetaIcon" src="assets/gold.png" alt="" width="22" height="22"> Funding</legend>
- <p class="hint goalSectionHint">Choose how to cover shortfalls for your Spending, Saving, or Buying Goal. Pack Targets use the quantities you enter below.</p>
+ <p class="hint goalSectionHint">Choose how to cover shortfalls for your milestone and buying goals. Pack Targets use the quantities you enter below.</p>
  <div class="eventFundingChoices">
   <label class="check"><input name="glitterFunding" type="radio" value="silver"><span>Use Only Silver for Shortfalls</span></label>
   <label class="check"><input name="glitterFunding" type="radio" value="gold" checked><span>Allow Gold for Shortfalls</span></label>
@@ -418,7 +486,7 @@
 <p>When you come back, use <strong>Sync Calendar &amp; Inventory</strong> to review completed actions and estimate your current balances.</p></div>
 </section>
 <p>An unofficial resource and event planner for Last War: Survival. Your calculations run in this browser.</p>
-<details class="rules" open><summary>How this plan works</summary><div class="settingsBody"><ol class="planningSteps"><li><strong>Start with your inventory</strong><p>Your inventory and current date are the starting point. Counts include rewards collected today. Season timing determines which events and passes are available.</p></li><li><strong>Build the schedule</strong><p>Known season dates determine the forecast. Bounty Hunter, Glittering Market and Total Mobilization run Tuesday–Sunday; Bullseye runs Tuesday–Saturday. Passes follow their own dates. Before S1, unknown events are not invented.</p></li><li><strong>Add income on its collection day</strong><p>Factory production arrives daily. Attack and VS Chests arrive Monday–Saturday. The full boss reward is counted on Monday. The Alliance Celebration amount you enter is counted on Sunday. Glittering adds 60 Coins daily for six days; Bullseye adds 22 Ammo daily for five days. These continue after the event is marked complete.</p></li><li><strong>Compare goals in priority order</strong><p>The planner compares spending and saving paths. Each funding decision protects higher priorities due in the following eight weeks. After that window, later goals cannot displace it. Earlier occurrences take precedence over saving for the same goal later.</p></li><li><strong>Fund purchases and monthly minimums</strong><p>Monthly shop minimums share one priority and count purchases already made and purchases used for goals. Stock resets monthly. Buyouts are planned only for months whose last day is in the forecast. Vouchers, pack limits and sequential season tiers are respected. Glittering Buying Goal counts coins acquired each event. Saving Goal builds your inventory across events, counting carryover and daily coins.</p></li><li><strong>Apply Gold budgets</strong><p>Free-to-Play uses existing resources and income. Gold Tier can buy whole packs directly or approved Gold bundles with bonuses. Current budget-left values restrict only the current day, week or month; regular limits resume after each reset. A blank budget-left field uses the regular budget. Owned Gold cannot partially pay for a direct cash purchase.</p></li><li><strong>Move safe purchases earlier and show shortfalls</strong><p>Only Crystal Shop quantities needed for monthly minimums are bought early; additional shop resources are bought when needed. Other funded purchases are brought forward only when intermediate balances stay sufficient and future funded goals are preserved. Unmet goals remain visible as shortfalls. This bounded search compares practical alternatives; it does not guarantee the mathematical optimum.</p></li></ol></div></details>
+<details class="rules" open><summary>How this plan works</summary><div class="settingsBody"><ol class="planningSteps"><li><strong>Start with your inventory</strong><p>Your inventory and current date are the starting point. Counts include rewards collected today. Season timing determines which events and passes are available.</p></li><li><strong>Build the schedule</strong><p>Known season dates determine the forecast. Bounty Hunter, Glittering Market and Total Mobilization run Tuesday–Sunday; Bullseye runs Tuesday–Saturday. Passes follow their own dates. Before S1, unknown events are not invented.</p></li><li><strong>Add income on its collection day</strong><p>Factory production arrives daily. Attack and VS Chests arrive Monday–Saturday. The full boss reward is counted on Monday. The Alliance Celebration amount you enter is counted on Sunday. Glittering adds 60 Coins daily for six days; Bullseye adds 22 Ammo daily for five days. These continue after the event is marked complete.</p></li><li><strong>Compare goals in priority order</strong><p>The planner compares spending and saving paths. Each funding decision protects higher priorities due in the following eight weeks. After that window, later goals cannot displace it. Earlier occurrences take precedence over saving for the same goal later.</p></li><li><strong>Fund purchases and monthly minimums</strong><p>Monthly shop minimums share one priority and count purchases already made and purchases used for goals. Stock resets monthly. Buyouts are planned only for months whose last day is in the forecast. Vouchers, pack limits and sequential season tiers are respected. Glittering milestones count Coins acquired during the event. The Buying Goal spends Coins from your inventory, and you can save across events for a base.</p></li><li><strong>Apply Gold budgets</strong><p>Free-to-Play uses existing resources and income. Gold Tier can buy whole packs directly or approved Gold bundles with bonuses. Current budget-left values restrict only the current day, week or month; regular limits resume after each reset. A blank budget-left field uses the regular budget. Owned Gold cannot partially pay for a direct cash purchase.</p></li><li><strong>Move safe purchases earlier and show shortfalls</strong><p>Only Crystal Shop quantities needed for monthly minimums are bought early; additional shop resources are bought when needed. Other funded purchases are brought forward only when intermediate balances stay sufficient and future funded goals are preserved. Unmet goals remain visible as shortfalls. This bounded search compares practical alternatives; it does not guarantee the mathematical optimum.</p></li></ol></div></details>
 <section class="aboutSupport"><div class="sectionHead"><div><h2>Support the Planner</h2><p>Help support ongoing development on GitHub Sponsors.</p></div></div><div class="creatorBadge"><a class="creatorBadgeIdentity" href="https://github.com/Sohjiro-1221" target="_blank" rel="noopener noreferrer"><img src="https://github.com/Sohjiro-1221.png?size=160" referrerpolicy="no-referrer" alt="" width="40" height="40"><span><strong>Sohjiro</strong><small>4FAM · 1221</small></span></a><a class="creatorBadgeDonate" href="https://github.com/sponsors/Sohjiro-1221" target="_blank" rel="noopener noreferrer"><span>Enjoying the planner?</span><strong>♡ Support my work</strong></a></div></section>
 </div>
 </dialog>

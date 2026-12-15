@@ -109,7 +109,7 @@ input[type=radio]{width:18px;height:18px;min-height:18px;flex:0 0 18px;padding:0
 
 .timelineIncomeSplit{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:stretch}.timelineIncomeSplit .incomePanel{width:auto;min-width:0;margin:0 0 24px;padding:24px;border:1px solid var(--line);border-radius:12px}.timelineIncomeSplit .timelineSelectors{grid-template-columns:repeat(2,minmax(0,1fr))}.timelineIncomeSplit .timelineSelectors #phaseWeekControl{grid-column:1}.timelineIncomeSplit .timelineSelectors #offseasonControls{grid-column:2}.factoryIcon{object-fit:contain;vertical-align:middle;margin-right:8px}.goalsSubheading{margin:18px 0 10px;color:#c7cfe0;font-size:1rem}.mallStore .passChoice>span{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:8px;align-items:center}.mallStore .passRewardIcon{float:none;margin:0;grid-row:1 / span 2}.mallStore .passChoice>span>small{grid-column:2}#chart{margin-bottom:16px}@media(max-width:900px){.timelineIncomeSplit{grid-template-columns:1fr}}@media(max-width:700px){.planTable tr.seasonStart>td,.planTable tr.seasonStart>th{border:0!important}.planTable tr.seasonStart{border-top:1px solid #9b81d6;border-bottom:1px solid #9b81d6}.mobileBalances .balanceLabel{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.planTable .mobileBalances{gap:8px}.mobileBalances>div{display:flex;align-items:center;gap:5px}.mobileBalances dd{margin:0;font-size:.85rem}.timelineIncomeSplit .incomePanel{padding:16px}.mallWeeklyGrid{grid-template-columns:1fr}}
 
-.heroTagline{font-size:1.25rem;color:#c1b3e6;margin:12px 0}.incomePanel{position:relative;overflow:hidden}.factoryAccent{position:absolute;right:12px;top:8px;width:140px;height:140px;object-fit:contain;opacity:.26;pointer-events:none}.incomePanel>.incomeHeading,.incomePanel>.incomeInputs,.incomePanel>.incomeBreakdown,.incomePanel>.incomeGrandTotal{position:relative}.timelineIncomeSplit .timelineSelectors #phaseWeekControl{grid-column:2}.goals .check:not(.customCoinChoice):has(input:disabled),.goals .customCoinChoice:has(input[type=radio]:disabled){opacity:.45}.goals label small{display:block}.goals .resourceMark{line-height:1.4}.statusCheck{margin-top:18px}
+.heroTagline{font-size:1.25rem;color:#c1b3e6;margin:12px 0}.incomePanel{position:relative;overflow:hidden}.factoryAccent{position:absolute;right:12px;top:8px;width:140px;height:140px;object-fit:contain;opacity:.26;pointer-events:none}.incomePanel>.incomeHeading,.incomePanel>.incomeInputs,.incomePanel>.incomeBreakdown,.incomePanel>.incomeGrandTotal{position:relative}.timelineIncomeSplit .timelineSelectors #phaseWeekControl{grid-column:2}.goals .check:has(input:disabled){opacity:.45}.goals label small{display:block}.goals .resourceMark{line-height:1.4}.statusCheck{margin-top:18px}
 
 .check input[type=radio]{width:16px;height:16px;min-width:16px;flex:0 0 16px;padding:0;margin:3px 0 0;accent-color:#90d3ad}
 
@@ -117,35 +117,34 @@ input[type=radio]{width:18px;height:18px;min-height:18px;flex:0 0 18px;padding:0
 
 .timelineIncomeSplit .timelineSelectors #seasonTimingControls{grid-column:1;grid-row:2}.timelineIncomeSplit .timelineSelectors #phaseWeekControl,.timelineIncomeSplit .timelineSelectors #offseasonControls{grid-column:2;grid-row:2}.timelineIncomeSplit .timelineSelectors .timelineFieldRow>div:first-child:not(#offseasonControls){grid-column:1;grid-row:1}
 
-.eventPack{margin:12px 0;padding:12px;border:1px solid color-mix(in srgb,var(--accent) 35%,#303344);border-radius:8px;background:#080d1666}.eventPack>label{margin:0}.eventPack small{font-size:.75rem;margin-top:6px;color:#b4bfd2}.spendingGoal{margin:16px 0 0;padding:10px 0 0;border:0;border-top:1px solid #384357;min-width:0}.spendingGoal legend{font-size:.9rem;font-weight:600;padding-right:8px}.glitterFillers{padding:4px 0 8px 22px}.glitterFillers .check{font-size:.72rem;gap:7px;margin:6px 0;line-height:1.35}.glitterFillers.inactive{opacity:.5}.resetShop{padding:8px 12px;font-size:.8rem;white-space:nowrap}.timelineIncomeSplit,.inventoryColumns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.timelineIncomeSplit>.timelinePosition{width:100%;min-width:0}.timelineIncomeSplit>.incomePanel{min-width:0}.timelinePosition .sectionHead{flex-wrap:wrap}.timelinePosition .dateLabel{flex-wrap:wrap}@media(max-width:900px){.timelineIncomeSplit,.inventoryColumns{grid-template-columns:1fr}}
+.eventPack{margin:12px 0;padding:12px;border:1px solid color-mix(in srgb,var(--accent) 35%,#303344);border-radius:8px;background:#080d1666}.eventPack>label{margin:0}.eventPack small{font-size:.75rem;margin-top:6px;color:#b4bfd2}.spendingGoal{margin:16px 0 0;padding:10px 0 0;border:0;border-top:1px solid #384357;min-width:0}.spendingGoal legend{font-size:.9rem;font-weight:600;padding-right:8px}.resetShop{padding:8px 12px;font-size:.8rem;white-space:nowrap}.timelineIncomeSplit,.inventoryColumns{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.timelineIncomeSplit>.timelinePosition{width:100%;min-width:0}.timelineIncomeSplit>.incomePanel{min-width:0}.timelinePosition .sectionHead{flex-wrap:wrap}.timelinePosition .dateLabel{flex-wrap:wrap}@media(max-width:900px){.timelineIncomeSplit,.inventoryColumns{grid-template-columns:1fr}}
 
-fieldset.eventPack{min-width:0;padding:10px 12px;margin:12px 0}fieldset.eventPack legend{padding:0 5px;font-size:.8rem;max-width:100%;font-weight:600}.packQuantity{position:relative}.packQuantity input{width:100%;padding-right:60px}.packQuantity>span{position:absolute;right:30px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:.85rem;color:#aeb8ca}.packMeta{display:flex!important;align-items:center;gap:5px;margin-top:7px!important}.packMetaIcon{object-fit:contain;vertical-align:middle;flex-shrink:0}.glitterFillers{padding:0 0 5px 18px}.glitterFillers .check{margin:2px 0;gap:5px;font-size:.68rem;line-height:1.2}.glitterFillers .check input[type=radio]{width:11px;height:11px;min-width:11px;flex-basis:11px;margin-top:4px}.glitterFillers .packMetaIcon{width:18px;height:18px}.resourceMark.luxuryChest,.resourceMark.valorBadge,.resourceMark.decorationChestUR{background:#705a22;color:#fff0b5}
+fieldset.eventPack{min-width:0;padding:10px 12px;margin:12px 0}fieldset.eventPack legend{padding:0 5px;font-size:.8rem;max-width:100%;font-weight:600}.packQuantity{position:relative}.packQuantity input{width:100%;padding-right:60px}.packQuantity>span{position:absolute;right:30px;top:50%;transform:translateY(-50%);pointer-events:none;font-size:.85rem;color:#aeb8ca}.packMeta{display:flex!important;align-items:center;gap:5px;margin-top:7px!important}.packMetaIcon{object-fit:contain;vertical-align:middle;flex-shrink:0}.resourceMark.luxuryChest,.resourceMark.valorBadge,.resourceMark.decorationChestUR{background:#705a22;color:#fff0b5}
 
-.goals .glitterFillers .check{display:flex;grid-template-rows:none;min-height:0;height:auto;padding:0;margin:3px 0!important;align-items:flex-start;gap:5px}.goals .glitterFillers .check>span{min-height:0;display:block;line-height:1.25;padding:0}.goals .glitterFillers{display:flex;flex-direction:column;gap:0;padding:0 0 5px 18px}.goals .glitterFillers input[type=radio]{margin:3px 0 0!important}.spendingGoal .check>span{min-height:0}.spendingGoal .packMetaIcon{vertical-align:middle}.eventPack legend>.packMetaIcon{width:26px;height:26px}.goal.bull label>.packMetaIcon{display:inline-block}
+.spendingGoal .check>span{min-height:0}.spendingGoal .packMetaIcon{vertical-align:middle}.eventPack legend>.packMetaIcon{width:26px;height:26px}.goal.bull label>.packMetaIcon{display:inline-block}
 
 .brandCrystal{width:28px;height:28px;object-fit:contain;vertical-align:middle}.titleCrystal{width:clamp(38px,5vw,60px);height:auto;object-fit:contain;vertical-align:middle;margin-right:12px;filter:drop-shadow(0 3px 10px #b56be355)}
 
-.estimatedAmmo{max-width:200px}.estimatedAmmo legend{white-space:nowrap}.estimatedAmmo input[type=number]{width:100%}.glitterFallback.inactive{opacity:.45}.goals .glitterFallback .glitterFillers{padding-left:0}.glitterFallback .hint{margin:4px 0 8px}
+.estimatedAmmo{max-width:200px}.estimatedAmmo legend{white-space:nowrap}.estimatedAmmo input[type=number]{width:100%}
 
-.goals .estimatedAmmo{max-width:none;width:100%;box-sizing:border-box}.estimatedAmmo .hint{margin:8px 0 0}.goals .glitterFillers .check>span.fillerBundle{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1}.fillerBundleItems{display:flex;flex-direction:column;gap:5px}.fillerBundleTotal{display:inline-flex;align-items:center;white-space:nowrap;flex-shrink:0}
+.goals .estimatedAmmo{max-width:none;width:100%;box-sizing:border-box}.estimatedAmmo .hint{margin:8px 0 0}
 
-.glitterSpending .choiceCoinCost{font-weight:600}.glitterSpending small{margin-top:4px}.goalFillerReward{display:block;margin-top:3px}.choiceCoinCost{display:inline-flex;align-items:center;justify-content:flex-end;gap:3px;white-space:nowrap;font-variant-numeric:tabular-nums}.goals .glitterFillers{font-size:.78rem}.goals .glitterFillers .check{align-items:center;margin:5px 0!important}.goals .glitterFillers .check>span.fillerChoice{display:grid;grid-template-columns:minmax(0,1fr) 49px;gap:7px;flex:1;min-width:0}.fillerItemLines{display:grid;gap:5px}.fillerItemLine{display:grid;grid-template-columns:minmax(0,1fr) 49px;align-items:center;gap:5px}.fillerItem{line-height:1.4}.fillerTotal{align-self:center;text-align:right}.fillerTotalLabel{display:block;font-size:.65rem;color:#b8c4d8}.goals .glitterFillers .packMetaIcon{width:20px;height:20px}.glitterFillers .resourceMark{padding:2px 3px}
+.fillerItem{line-height:1.4}.fillerTotal{align-self:center;text-align:right}.fillerTotalLabel{display:block;font-size:.65rem;color:#b8c4d8}
 
-.goals .glitterFillers{gap:7px}.goals .glitterFillers .fillerOption{padding:8px!important;margin:0!important;border:1px solid #36495a;border-radius:7px;background:#121c29;gap:7px;align-items:center}.glitterFillers .fillerOption:has(input:checked){border-color:#79b9d5;background:#192c3c}.goals .glitterFillers .check>span.fillerChoice{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1}.fillerChoice .fillerItemLine{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px;align-items:center}.fillerChoice .resourceMark{font-size:.76rem;line-height:1.45;justify-self:start}.fillerCombinedTotal{display:flex;justify-content:flex-end;align-items:center;gap:8px;border-top:1px solid #36495a;padding-top:5px;font-size:.72rem;color:#bddcec}.fillerChoice .choiceCoinCost{font-size:.76rem}
+.fillerCombinedTotal{display:flex;justify-content:flex-end;align-items:center;gap:8px;border-top:1px solid #36495a;padding-top:5px;font-size:.72rem;color:#bddcec}
 
-.goals .glitterSpending>.check{padding:9px!important;margin:7px 0!important;border:1px solid #36495a;border-radius:7px;background:#121c29;align-items:center;gap:8px}.glitterSpending>.check:has(input:checked){border-color:#79b9d5;background:#192c3c}.glitterSpending .choiceCoinCost{background:#214b65;color:#bceaff;border-radius:4px;padding:2px 5px}.glitterSpending small{line-height:1.6}.glitterSpending .resourceMark{margin-top:2px}
 
 .timelineFilters{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;margin:8px 0}.timelineFilters .check{min-height:30px;margin:0;gap:7px}.timelineFilters small{color:#a8b6cc;font-size:.75rem}.timelineFilters label[hidden]{display:none}#timelineFilterCount:empty{display:none}
 
 .goldPackOptions{border:1px solid #38536a;border-radius:7px;padding:9px;margin:10px 0}.goldPackOptions summary{cursor:pointer;color:#bceaff;font-weight:600}.goldPackOptions .eventPack{margin-top:10px}
 
 /* Plain item text and retained icons within pack costs and Glittering controls. */
-.goals .eventPack .packMeta .resourceMark,.goals .goal.glitter .resourceMark{background:transparent;color:inherit;padding:0;border-radius:0}.goals .goal.glitter .choiceCoinCost{background:transparent;color:inherit;padding:0;border-radius:0}
+.goals .eventPack .packMeta .resourceMark,.goals .goal.glitter .resourceMark{background:transparent;color:inherit;padding:0;border-radius:0}
 
 /* Keep option cards simple and pack names emphasized. */
-.goals .goal.glitter .eventPack legend .resourceMark{background:#214b65;color:#bceaff;padding:1px 4px;border-radius:4px}.packMeta .packDailyLimit{margin-left:auto;text-align:right;white-space:nowrap;font-size:.68rem;color:#aab8c9}.eventPack .packMeta:has(.packDailyLimit){display:flex;align-items:center;gap:5px;flex-wrap:wrap}.goal.glitter img{margin-left:3px;margin-right:4px}.goal.glitter .fillerChoice .fillerItemLine:not(:has(.choiceCoinCost)){grid-template-columns:1fr}
+.goals .goal.glitter .eventPack legend .resourceMark{background:#214b65;color:#bceaff;padding:1px 4px;border-radius:4px}.packMeta .packDailyLimit{margin-left:auto;text-align:right;white-space:nowrap;font-size:.68rem;color:#aab8c9}.eventPack .packMeta:has(.packDailyLimit){display:flex;align-items:center;gap:5px;flex-wrap:wrap}.goal.glitter img{margin-left:3px;margin-right:4px}
 
-.estimatedAmmo{border:0;border-top:1px solid #394555;border-radius:0;padding:10px 0 0;margin-top:14px}.estimatedAmmo legend{padding:0 8px 0 0}.goldPackOptions .eventPack{border:0;border-top:1px solid #394555;border-radius:0;padding:10px 0 0}.goldPackOptions .eventPack legend{padding:0 6px 0 0}.fillerPair>.choiceCoinCost{align-self:center}#goldBudgetFields{margin-top:12px;max-width:600px}#goldBudgetFields[hidden]{display:none}
+.estimatedAmmo{border:0;border-top:1px solid #394555;border-radius:0;padding:10px 0 0;margin-top:14px}.estimatedAmmo legend{padding:0 8px 0 0}.goldPackOptions .eventPack{border:0;border-top:1px solid #394555;border-radius:0;padding:10px 0 0}.goldPackOptions .eventPack legend{padding:0 6px 0 0}#goldBudgetFields{margin-top:12px;max-width:600px}#goldBudgetFields[hidden]{display:none}
 
 .fundingCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.fundingCard{padding:16px;border:1px solid #3b465c;border-radius:10px;background:#111a28;cursor:pointer}.fundingCard:has(input[name="goldMode"]:checked){border-color:#b59cf6;background:#232039;box-shadow:inset 0 0 0 1px #b59cf6}.fundingCard:focus-within{outline:2px solid #c9baff;outline-offset:3px}.fundingCard .fundingCardChoice{display:flex;align-items:flex-start;gap:10px;margin:0;cursor:pointer}.fundingCardChoice>input{width:16px;height:16px;min-height:0;flex:0 0 16px;margin:4px 0 0;padding:0;accent-color:#b59cf6}.fundingCardChoice>span{display:flex;flex-direction:column;gap:10px}.fundingCardChoice strong{font-size:1.1rem}.fundingCardChoice>span>span{font-size:.9rem;line-height:1.5;color:#d3daea}.fundingCardChoice small{font-size:.8rem;color:#aabbd2}.fundingCard #goldBudgetFields{margin:15px 0 0 26px;max-width:none;border-top:1px solid #41435b;padding-top:12px}.fundingCard #goldBudgetFields.inactive{opacity:.5}.fundingCard #goldBudgetFields input{max-width:220px}@media(max-width:650px){.fundingCards{grid-template-columns:1fr}}
 
@@ -155,20 +154,13 @@ footer strong{display:inline-block;margin-top:6px;color:#cbb5ff}
 
 .seasonPackGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.seasonResourcePacks{border:1px solid #a891d7;border-radius:12px;padding:16px;margin-bottom:20px}.creatorIdentity{display:flex;align-items:center;gap:12px;text-decoration:none}.creatorIdentity img{border-radius:50%}.supportLinks,.plannerSupport{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.plannerSupport{justify-content:space-between;padding:16px 0;color:var(--muted)}.supportLinks a,.plannerSupport a{color:#c9adff}.seasonResourcePacks[disabled]{opacity:.5}@media(max-width:700px){.seasonPackGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-.customCoinInput{display:flex;align-items:center;gap:6px;margin-top:7px}.customCoinInput input{min-width:0;width:100%;max-width:150px}.goals .glitterFillers .fillerChoice{width:100%}.goals .glitterFillers .fillerItemLine,.goal.glitter .fillerChoice .fillerItemLine:not(:has(.choiceCoinCost)){grid-template-columns:minmax(0,1fr) auto;gap:8px;width:100%}.glitterFillers .choiceCoinCost{justify-self:end;margin-left:auto}.glitterFillers .choiceCoinCost .resourceMark{display:inline-flex;align-items:center;white-space:nowrap}
 
-.glitterFillers .choiceCoinCost,.glitterFillers .choiceCoinCost .resourceMark{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:30px}.glitterFillers .choiceCoinCost img{margin:0}.glitterFillers .fillerItemLine{grid-template-columns:minmax(0,1fr) 32px!important}
 
-.resourceMark.diamonds,.swatch.diamonds{background:#733743;color:#ffe0e5}.shopTargetLabel{font-size:.75rem;color:#bac7df;margin-top:8px}.shopInventory label>input{width:100%}.glitterBuying .customCoinChoice{align-items:center}
+.resourceMark.diamonds,.swatch.diamonds{background:#733743;color:#ffe0e5}.shopTargetLabel{font-size:.75rem;color:#bac7df;margin-top:8px}.shopInventory label>input{width:100%}
 
-.glitterBuying .customCoinChoice{border:1px solid #405466;border-radius:8px;padding:12px;margin:6px 0;display:flex;align-items:center}.glitterBuying .customCoinChoice>span{flex:1}.glitterBuying .customCoinInput{margin:0}
 
 .priorityName{display:flex;align-items:center;gap:6px}.priorityIcon{flex:none;object-fit:contain}.topDonate{margin-left:auto;margin-right:18px;color:#d9c3ff;font-size:.85rem}.seasonResourcePacks{border:1px solid #534267;border-top:3px solid #bba0de;background:linear-gradient(180deg,#30253e,#171822 170px);padding:12px;border-radius:9px}.seasonResourcePacks>legend{color:#e6d3ff;background:#2a2235;border:1px solid #635077;border-radius:6px;padding:5px 10px}.seasonPackGrid>.check{border:1px solid #524264;border-top:2px solid #bba0de;border-radius:8px;background:linear-gradient(180deg,#34283f,#1e1b29 130px);padding:12px}.inventoryColumns .shopInventory{display:flex;flex-direction:column;gap:0}.shopColumnHeaders,.shopItemRow{display:grid;grid-template-columns:minmax(0,1fr) 88px 88px;gap:12px;align-items:center}.shopColumnHeaders{font-size:.75rem;color:var(--muted);padding:0 0 8px;text-align:center}.shopColumnHeaders>span:first-child{text-align:left}.shopItemRow{padding:9px 0;border-top:1px solid var(--line)}.shopItemName>span{display:flex;gap:6px;align-items:center;line-height:1.3}.shopItemName small{display:block;font-size:.72rem;color:var(--muted);margin-top:4px}.shopItemRow input{width:100%;min-width:0}.shopItemName .inventoryIcon{flex:none}.shopItemName .resourceMark{font-size:.82rem}@media(max-width:420px){.shopColumnHeaders,.shopItemRow{grid-template-columns:minmax(0,1fr) 64px 64px;gap:6px}.topDonate{font-size:.72rem;margin-right:8px}}
 
-.goals .glitterBuying .customCoinChoice{background:#192634;border-color:#49677d;cursor:pointer}
-.goals .glitterBuying .customCoinChoice:hover{background:#213346;border-color:#6d9ab7}
-.goals .glitterBuying .customCoinChoice:has(input[type=radio]:checked){background:#21445a;border-color:#79b9d5}
-.glitterBuying .customCoinInput input:disabled{color:#bac7d9;opacity:1;pointer-events:none}
 
 .seasonStore{--season-accent:#bba0de;--season-text:color-mix(in srgb,var(--season-accent) 55%,white);border-top:3px solid var(--season-accent)}.seasonStore .sectionHead h2,.seasonStore legend,.seasonStore .heroPassSection .tierPair legend{color:var(--season-text)}.seasonStore .heroPassSection,.seasonStore .seasonResourcePacks{border-color:color-mix(in srgb,var(--season-accent) 55%,#303344);border-top-color:var(--season-accent);background:linear-gradient(180deg,color-mix(in srgb,var(--season-accent) 18%,#171822),#171822 170px)}.seasonStore .heroPassSection>legend,.seasonStore .seasonResourcePacks>legend{color:var(--season-text);border-color:color-mix(in srgb,var(--season-accent) 55%,#303344);background:color-mix(in srgb,var(--season-accent) 20%,#171822)}.seasonStore .heroPassSection .tierPair,.seasonStore .seasonPackGrid>.check{border-color:color-mix(in srgb,var(--season-accent) 50%,#303344);border-top-color:var(--season-accent);background:linear-gradient(180deg,color-mix(in srgb,var(--season-accent) 15%,#171822),#171822 130px)}.seasonStore .check small{color:color-mix(in srgb,var(--season-accent) 25%,#d0cfdb)}
 
@@ -512,9 +504,7 @@ footer .creatorBadge strong{color:inherit}
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:10px;
  }
- .hotDealGoal>.glitter>.glitterSpending{grid-row:span 2}
- .hotDealGoal>.glitter>.glitterFallback{grid-column:1/-1}
- .hotDealGoal>.goal>:is(.bountySpending,.estimatedAmmo,.tmMilestones,.eventFunding){grid-column:1/-1}
+ .hotDealGoal>.goal>:is(.bountySpending,.estimatedAmmo,.tmMilestones,.glitterMilestones,.glitterBuying,.eventFunding){grid-column:1/-1}
  .bountySpending{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px}
  .bountySpending>.goalSectionHint{grid-column:1/-1}
  .goals .goal.bounty .bountySpending>.bountySpendChoice{margin:0}
@@ -522,6 +512,48 @@ footer .creatorBadge strong{color:inherit}
 
 .packTargets .packTargetHint{margin:0 0 10px}
 .spendingGoal>.goalSectionHint{margin:0 0 10px}
+.glitterMilestoneGrid,.glitterPurchaseGrid{
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+}
+@media(max-width:540px){
+ .glitterMilestoneGrid,.glitterPurchaseGrid{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:760px){
+ .glitterPurchaseGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1040px){
+ .glitterMilestoneGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .glitterPurchaseGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+.goal.glitter .glitterChoice{
+ margin:0;
+ padding:9px;
+ align-items:flex-start;
+ gap:7px;
+ min-width:0;
+ border:1px solid #36495a;
+ border-radius:7px;
+ background:#121c29;
+}
+.goal.glitter .glitterChoice:has(input:checked){
+ border-color:#79b9d5;
+ background:#192c3c;
+}
+.glitter .glitterChoice input[type=radio]{accent-color:#79b9d5}
+.glitter .glitterChoice img{margin:0;flex:none}
+.glitterChoiceBody,.glitterLootList{display:grid;gap:5px;min-width:0}
+.glitterChoiceBody>strong,.glitterCoinPrice,.glitterLootList>[role=listitem]{
+ display:flex;
+ align-items:flex-start;
+ gap:5px;
+ min-width:0;
+}
+.glitterChoiceBody>strong{color:var(--accent)}
+.glitterCoinPrice,.glitterLootList{color:#c5d3e6;font-size:.8rem}
+.glitterNoMilestone{margin-bottom:6px}
+.glitterBaseOwned{margin-top:8px}
 .estimatedAmmo input[type=number]{max-width:12rem}
 
 .aboutDialog{
@@ -706,9 +738,6 @@ footer .creatorBadge strong{color:inherit}
 @media(min-width:721px){
  .heroPassSection>.passFundingControls{grid-column:1;grid-row:2;margin:0}
  .heroPassSection>#weaponPassFundingControls{grid-column:2}
-}
-@media(min-width:900px){
- .goals .glitterFillers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-inline:0}
 }
 
 

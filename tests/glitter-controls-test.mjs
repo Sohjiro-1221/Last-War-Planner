@@ -56,3 +56,63 @@ const paidSaving=c.CrystalEngine.plan({...saving,weeks:1,coins:0,silver:0,goldMo
 assert.equal(markets(paidSaving)[0].coinsBought,200,'Gold Tier can buy partial progress within the set budgets');
 assert.equal(paidSaving.paidGold,2000);
 console.log('Cumulative Glittering Market savings, current-event collections, purchase cutoff, priorities and Gold budgets passed.');
+
+const marketSettings={
+ ...base,shopTargets:{},silver:0,gold:0,coins:0,glitterII:0,glitterIII:0,glitterMilestoneGoal:1000,
+ glitterPurchaseGoal:'mythic5',glitterGold200:0,glitterGold500:0,glitterGold1000:0,
+ priorityOrder:['glitterMilestone1000','glitter3','glitter4','glitter5'],
+};
+const fromBalance=markets(c.CrystalEngine.plan({...marketSettings,coins:4000}))[0];
+assert.equal(fromBalance.coinsSpent,1500);
+assert.equal(fromBalance.glitterMilestoneCoins,360,'Spending saved Coins does not unlock purchase milestones.');
+assert.deepEqual(Array.from(fromBalance.glitterMilestoneRewards, entry=>entry.coins),[100]);
+
+const buyWithoutSpending=markets(c.CrystalEngine.plan({...marketSettings,silver:5000,glitterMilestoneGoal:400}))[0];
+assert.equal(buyWithoutSpending.coinsSpent,0);
+assert.equal(buyWithoutSpending.glitterMilestoneCoins,440);
+assert.deepEqual(Array.from(buyWithoutSpending.glitterMilestoneRewards, entry=>entry.coins),[100,400]);
+
+const continued=markets(c.CrystalEngine.plan({...marketSettings,asOf:'2026-12-04',silver:0,glitterMilestoneGoal:400,
+ completedActions:{progress:{start:'2026-12-01',freeCoins:240,valueII:2}}}))[0];
+assert.equal(continued.glitterMilestoneCoins,520);
+assert.equal(continued.glitterMilestoneRewards.length,0,'Only newly reached milestones produce reward instructions.');
+
+const highestMilestone=markets(c.CrystalEngine.plan({...marketSettings,glitterMilestoneGoal:4000,
+ silver:180000,gold:40000,glitterGold200:5,glitterGold500:2,glitterGold1000:2,
+ priorityOrder:['glitterMilestone4000','glitter5'],
+}))[0];
+assert(highestMilestone.glitterMilestoneCoins>=4000);
+assert.deepEqual(Array.from(highestMilestone.glitterMilestoneRewards, entry=>[entry.coins,entry.amount]),
+ [[100,10],[400,1],[1000,1],[2500,150],[4000,1000]]);
+const silverFunding=markets(c.CrystalEngine.plan({...marketSettings,glitterMilestoneGoal:4000,
+ silver:180000,gold:40000,glitterFunding:'silver',glitterGold200:5,glitterPackTargets:{gold200:1},
+ priorityOrder:['glitterMilestone4000','glitterPack_gold200','glitter5'],
+}))[0];
+assert.equal(silverFunding.gold,2000,'Silver-only milestone funding still allows explicit Gold pack targets.');
+assert(silverFunding.glitterMilestoneCoins<4000);
+
+const bases=c.CrystalEngine.plan({...marketSettings,weeks:13,glitterPurchaseGoal:'dualPropeller',glitterMilestoneGoal:400,
+ silver:540000,earlyPurchases:true,priorityOrder:['glitterBase','glitterMilestone400','glitter5']});
+const baseIndex=markets(bases).findIndex(row=>row.glitterBasePurchased==='dualPropeller');
+assert(baseIndex>0&&baseIndex<markets(bases).length-1,'Bank Coins over multiple markets before switching to Mythics.');
+const baseRow=markets(bases)[baseIndex];
+assert.equal(baseRow.coinsSpent,4000);
+assert.equal(baseRow.mr,0);
+assert.equal(markets(bases).filter(row=>row.glitterBasePurchased).length,1);
+assert(markets(bases).slice(0,baseIndex).every(row=>row.coinsSpent===0));
+assert(markets(bases).slice(baseIndex+1).every(row=>row.mr===5));
+assert(bases.rows.filter(row=>row.type==='event_purchase').every(row=>!row.glitterBasePurchased&&!row.glitterMilestoneRewards));
+assert(bases.rows.every(row=>row.balance.coins>=0));
+
+const affordableNow=markets(c.CrystalEngine.plan({...marketSettings,weeks:5,silver:100000,ammo:1000,
+ glitterMilestoneGoal:0,glitterPurchaseGoal:'enchantedFungus',priorityOrder:[],
+}));
+assert.equal(affordableNow[0].glitterBasePurchased,'enchantedFungus','Do not defer an affordable base to avoid later Mythic shortfalls.');
+
+const synced=markets(c.CrystalEngine.plan({...marketSettings,weeks:5,asOf:'2026-12-04',coins:4000,
+ glitterPurchaseGoal:'enchantedFungus',glitterBasePurchased:true,glitterMilestoneGoal:400,
+ completedActions:{progress:{start:'2026-12-01',glitterBasePurchased:'enchantedFungus'}}}));
+assert.equal(synced[0].coinsSpent,0,'Skip Mythics in the market where the base was already bought.');
+assert.equal(synced[1].mr,5);
+assert(synced.every(row=>!row.glitterBasePurchased));
+console.log('Coin acquisition milestones, base saving and one-time purchase, and next-event Mythics passed.');

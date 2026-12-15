@@ -90,32 +90,19 @@
       "note": "Diamond cost retained from earlier reference; user confirmed Diamonds are deliberately excluded from planning."
     },
     "milestones": [
-      {
-        "spend": 100,
-        "reward": "UR Hero Universal Shard",
-        "quantity": 10
-      },
-      {
-        "spend": 400,
-        "reward": "Decoration Chest (UR)",
-        "quantity": 1
-      },
-      {
-        "spend": 1000,
-        "reward": "Lv 5 Drone Component Choice Chest",
-        "quantity": 1
-      },
-      {
-        "spend": 4000,
-        "reward": "Drone Parts",
-        "quantity": 200
-      },
-      {
-        "spend": 6000,
-        "reward": "Universal Decor Component",
-        "quantity": 1000
-      }
-    ]
+      {"coins": 100, "name": "Hero Choice Chests", "amount": 10, "icon": "heroChoice"},
+      {"coins": 400, "name": "UR Decoration Chest", "amount": 1, "icon": "decorationChestUR"},
+      {"coins": 1000, "name": "Lv. 5 Drone Component Choice Chest", "amount": 1, "icon": "droneComponentChoice5"},
+      {"coins": 2500, "name": "Drone Parts", "amount": 150, "icon": "droneParts"},
+      {"coins": 4000, "name": "Universal Decor Components", "amount": 1000, "icon": "universalDecorComponent"}
+    ],
+    "purchases": {
+      "mythic3": {"name": "3 Mythic Blueprints", "coins": 900, "icon": "mythicBlueprint", "mythics": 3},
+      "mythic4": {"name": "4 Mythic Blueprints", "coins": 1200, "icon": "mythicBlueprint", "mythics": 4},
+      "mythic5": {"name": "5 Mythic Blueprints", "coins": 1500, "icon": "mythicBlueprint", "mythics": 5},
+      "enchantedFungus": {"name": "Enchanted Fungus Base", "coins": 1500, "icon": "enchantedFungusBase"},
+      "dualPropeller": {"name": "Dual Propeller Base", "coins": 4000, "icon": "dualPropellerBase"}
+    }
   },
   "bounty": {
     "dailyFree": {
