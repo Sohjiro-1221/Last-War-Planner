@@ -175,7 +175,7 @@ function reviewInventory(){
  if(negative.length)messages.push('Some checked actions need resources from unchecked rows. Review '+negative.join(', ')+' before confirming.');
  const newPacks=vipBought.filter(level=>!draft.settings.vipBought.includes(level)).length;
  if(newPacks)messages.push(newPacks+' VIP '+(newPacks===1?'pack will':'packs will')+' be marked as purchased.');
- for(const base of glitterBasesBought)messages.push(update.marketBases[base].label+' will be marked as purchased.');
+ for(const base of glitterBasesBought)messages.push(update.marketBases[base].name+' will be marked as purchased.');
  reviewNote.textContent=messages.join(' ');
  reviewNote.hidden=!messages.length;
  showStep(true);
@@ -198,7 +198,7 @@ reviewForm.addEventListener('change',event=>{
 reviewForm.addEventListener('submit',event=>{
  event.preventDefault();
  if(!draft?.summary||refreshDraftDate())return;
- const {days,budgets,position,vipBought,glitterBasesBought,carry,eventProgress}=draft.summary;
+ const {days,budgets,position,vipBought,carry,eventProgress}=draft.summary;
  for(const field of [...Object.keys(update.inventory),...Object.keys(update.shop),...Object.keys(days)]){
   form.elements[field].value=reviewForm.elements[field]?.value??days[field];
  }
@@ -208,7 +208,6 @@ reviewForm.addEventListener('submit',event=>{
  form.elements.currentEventStatus.value=currentEventStatus;
  if(currentEventStatus==='complete'&&position.event==='Total Mobilization'&&draft.settings.tmMode==='save')carry.tmLastEvent=position.eventStart;
  for(const level of vipBought)form.elements['vipBought'+level].checked=true;
- for(const base of glitterBasesBought)form.elements[update.marketBases[base].field].checked=true;
  for(const item of update.progressFields){
   const input=form.elements[item.field];
   if(input)input.value='';

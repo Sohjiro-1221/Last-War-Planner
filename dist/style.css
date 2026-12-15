@@ -525,7 +525,6 @@ footer .creatorBadge strong{color:inherit}
 }
 @media(min-width:1040px){
  .glitterMilestoneGrid{grid-template-columns:repeat(4,minmax(0,1fr))}
- .glitterPurchaseGrid{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
 .goal.glitter .glitterChoice{
  margin:0;
@@ -552,8 +551,6 @@ footer .creatorBadge strong{color:inherit}
 }
 .glitterChoiceBody>strong{color:var(--accent)}
 .glitterCoinPrice,.glitterLootList{color:#c5d3e6;font-size:.8rem}
-.glitterNoMilestone{margin-bottom:6px}
-.glitterBaseOwned{margin-top:8px}
 .estimatedAmmo input[type=number]{max-width:12rem}
 
 .aboutDialog{

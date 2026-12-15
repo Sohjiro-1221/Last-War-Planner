@@ -228,6 +228,7 @@ const baseReview=update.reviewRows(baseGoal,baseRows,baseRows.map(row=>({...row,
 const packsOnly=update.collectReview(baseGoal,baseReview,new Set([0]),baseGoal.asOf);
 assert.equal(packsOnly.values.coins,1580);
 assert.deepEqual(Array.from(packsOnly.glitterBasesBought),[]);
+assert.deepEqual(Array.from(packsOnly.carry.glitterBasesBought),[]);
 assert.equal(packsOnly.carry.progress.glitterBasePurchased,undefined);
 const acquiredBase=update.collectReview(baseGoal,baseReview,new Set([0,1]),baseGoal.asOf);
 assert.equal(acquiredBase.values.coins,80);
@@ -235,7 +236,12 @@ assert.deepEqual(Array.from(acquiredBase.glitterBasesBought),['enchantedFungus']
 assert.equal(acquiredBase.carry.progress.coinsSpent,1500);
 const restoredBase=update.readActivity(JSON.stringify(acquiredBase.carry),baseGoal.asOf);
 assert.equal(restoredBase.progress.glitterBasePurchased,'enchantedFungus');
+assert.deepEqual(Array.from(restoredBase.glitterBasesBought),['enchantedFungus']);
 const pastMarket=update.collectReview(baseGoal,baseReview,new Set([0,1]),'2026-12-07');
 assert.equal(pastMarket.carry.progress,null);
 assert.deepEqual(Array.from(pastMarket.glitterBasesBought),['enchantedFungus']);
+const switchedGoal=update.collectReview({...baseGoal,glitterPurchaseGoal:'dualPropeller',completedActions:restoredBase},[],new Set(),'2026-12-07');
+assert.equal(switchedGoal.carry.progress,null);
+assert.deepEqual(Array.from(switchedGoal.glitterBasesBought),[]);
+assert.deepEqual(Array.from(switchedGoal.carry.glitterBasesBought),['enchantedFungus']);
 console.log('Today review applies only checked movements and carries over stock, budgets, passes, and event progress.');

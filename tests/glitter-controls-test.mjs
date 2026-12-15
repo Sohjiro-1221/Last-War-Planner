@@ -72,6 +72,13 @@ assert.equal(buyWithoutSpending.coinsSpent,0);
 assert.equal(buyWithoutSpending.glitterMilestoneCoins,440);
 assert.deepEqual(Array.from(buyWithoutSpending.glitterMilestoneRewards, entry=>entry.coins),[100,400]);
 
+const noBuyingSettings={...marketSettings,silver:5000,coins:1500,glitterMilestoneGoal:undefined,glitterPurchaseGoal:'none'};
+const noBuying=c.CrystalEngine.plan(noBuyingSettings);
+assert.equal(markets(noBuying)[0].coinsSpent,0,'No buying goal keeps Glitter Coins in inventory.');
+assert.equal(markets(noBuying)[0].balance.coins,1940);
+assert.equal(markets(noBuying)[0].glitterMilestoneGoal,400);
+assert.deepEqual(Array.from(noBuying.priorityOrder).filter(id=>id.startsWith('glitter')),['glitterMilestone400']);
+
 const continued=markets(c.CrystalEngine.plan({...marketSettings,asOf:'2026-12-04',silver:0,glitterMilestoneGoal:400,
  completedActions:{progress:{start:'2026-12-01',freeCoins:240,valueII:2}}}))[0];
 assert.equal(continued.glitterMilestoneCoins,520);
@@ -93,6 +100,12 @@ assert(silverFunding.glitterMilestoneCoins<4000);
 
 const bases=c.CrystalEngine.plan({...marketSettings,weeks:13,glitterPurchaseGoal:'dualPropeller',glitterMilestoneGoal:400,
  silver:540000,earlyPurchases:true,priorityOrder:['glitterBase','glitterMilestone400','glitter5']});
+const baseGoals=Array.from(c.CrystalEngine.priorityGoals({...marketSettings,glitterPurchaseGoal:'dualPropeller'}))
+ .filter(({id})=>/^glitter(?:Base|[345])$/.test(id));
+assert.deepEqual(baseGoals.map(({id})=>id),['glitterBase','glitter3','glitter4','glitter5']);
+assert.equal(baseGoals[0].label,'Glittering Market — Dual Propeller Base');
+assert.deepEqual(Array.from(bases.priorityOrder).filter(id=>/^glitter(?:Base|[345])$/.test(id)),
+ ['glitterBase','glitter5','glitter3','glitter4'],'Each priority honors its custom rank.');
 const baseIndex=markets(bases).findIndex(row=>row.glitterBasePurchased==='dualPropeller');
 assert(baseIndex>0&&baseIndex<markets(bases).length-1,'Bank Coins over multiple markets before switching to Mythics.');
 const baseRow=markets(bases)[baseIndex];
@@ -104,10 +117,15 @@ assert(markets(bases).slice(baseIndex+1).every(row=>row.mr===5));
 assert(bases.rows.filter(row=>row.type==='event_purchase').every(row=>!row.glitterBasePurchased&&!row.glitterMilestoneRewards));
 assert(bases.rows.every(row=>row.balance.coins>=0));
 
-const affordableNow=markets(c.CrystalEngine.plan({...marketSettings,weeks:5,silver:100000,ammo:1000,
- glitterMilestoneGoal:0,glitterPurchaseGoal:'enchantedFungus',priorityOrder:[],
-}));
-assert.equal(affordableNow[0].glitterBasePurchased,'enchantedFungus','Do not defer an affordable base to avoid later Mythic shortfalls.');
+for(const priorityOrder of [[],['glitter5','glitter4','glitter3','glitterBase']]){
+ const affordableNow=markets(c.CrystalEngine.plan({...marketSettings,weeks:5,silver:100000,ammo:1000,
+  glitterMilestoneGoal:0,glitterPurchaseGoal:'enchantedFungus',priorityOrder,
+ }));
+ assert.equal(affordableNow[0].glitterBasePurchased,'enchantedFungus','Do not defer an affordable base to avoid later Mythic shortfalls.');
+ assert.equal(affordableNow[0].status,'Met','The base event does not show a Mythic shortfall.');
+ assert.equal(affordableNow[0].requestedMR,0);
+ assert.equal(affordableNow[1].requestedMR,5);
+}
 
 const synced=markets(c.CrystalEngine.plan({...marketSettings,weeks:5,asOf:'2026-12-04',coins:4000,
  glitterPurchaseGoal:'enchantedFungus',glitterBasePurchased:true,glitterMilestoneGoal:400,

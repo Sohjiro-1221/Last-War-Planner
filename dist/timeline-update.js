@@ -23,10 +23,8 @@ const eventProgressFields={
  'Bullseye':{field:'bullCurrentRound',key:'roundsFinished',label:'Current Round',max:20,offset:1},
  'Total Mobilization':{field:'mobCurrentCouponsBought',key:'couponsBought',rowKey:'couponsPurchased',label:'Coupons Bought'},
 };
-const marketBases={
- enchantedFungus:{field:'glitterEnchantedFungusOwned',label:'Enchanted Fungus Base'},
- dualPropeller:{field:'glitterDualPropellerOwned',label:'Dual Propeller Base'},
-};
+const marketBases=Object.fromEntries(['enchantedFungus','dualPropeller']
+ .map(id=>[id,root.ShopData.glitter.purchases[id]]));
 const eventProgressLimit=999999;
 const progressFields=Object.values(eventProgressFields);
 const progressScope=position=>position.eventStart?position.event+'@'+position.eventStart:'';
@@ -153,8 +151,11 @@ function readActivity(value,day){
   const tmLastEvent=typeof saved.tmLastEvent==='string'&&datePattern.test(saved.tmLastEvent)?saved.tmLastEvent:null;
   const energyPaid=Object.fromEntries(Object.entries(saved.energyPaid||{}).filter(([key])=>datePattern.test(key))
    .map(([key,paid])=>[key,within(paid,10000000)]).filter(([,paid])=>paid>0));
-  return {passes,progress:event,tmLastMonth,tmLastEvent,energyPaid};
- }catch{return {passes:{},progress:null,tmLastMonth:null,tmLastEvent:null,energyPaid:{}};}
+  const glitterBasesBought=Array.isArray(saved.glitterBasesBought)?
+   [...new Set(saved.glitterBasesBought.filter(id=>typeof id==='string'&&Object.hasOwn(marketBases,id)))]:[];
+  if(event?.glitterBasePurchased&&!glitterBasesBought.includes(event.glitterBasePurchased))glitterBasesBought.push(event.glitterBasePurchased);
+  return {passes,progress:event,tmLastMonth,tmLastEvent,energyPaid,glitterBasesBought};
+ }catch{return {passes:{},progress:null,tmLastMonth:null,tmLastEvent:null,energyPaid:{},glitterBasesBought:[]};}
 }
 
 function reviewRows(settings,rows,display,today){
@@ -257,7 +258,7 @@ function collectReview(settings,review,selected,today){
    progress[activeProgress.key]=progressValue(activeProgress,entered);
   }
  }
- const vipBought=new Set(settings.vipBought||[]),glitterBasesBought=new Set();
+ const vipBought=new Set(settings.vipBought||[]),glitterBasesBought=[];
  const paid={Daily:0,Weekly:0,Monthly:0};
  const entries=review.filter((group,index)=>group.automatic||(group.actionable&&selected.has(index))).flatMap(group=>group.entries);
  for(const {row,delta} of entries){
@@ -266,7 +267,10 @@ function collectReview(settings,review,selected,today){
   if(row.type==='vip_pack'&&row.vipLevel)vipBought.add(row.vipLevel);
   const marketBase=row.type==='event'&&row.event==='Glittering Market'&&Object.hasOwn(marketBases,row.glitterBasePurchased)
    ?row.glitterBasePurchased:null;
-  if(marketBase)glitterBasesBought.add(marketBase);
+  if(marketBase&&!carry.glitterBasesBought.includes(marketBase)){
+   carry.glitterBasesBought.push(marketBase);
+   glitterBasesBought.push(marketBase);
+  }
   if(row.paidGold){
    const paidOn=row.purchaseDate||row.date;
    if(energyWindow&&energyWindow<=paidOn&&paidOn<=today)carry.energyPaid[energyWindow]=(carry.energyPaid[energyWindow]||0)+row.paidGold;
@@ -344,7 +348,7 @@ function collectReview(settings,review,selected,today){
  const recorded=carry.progress?.[activeProgress?.key];
  const eventProgress=activeProgress?[{...activeProgress,value:recorded==null?'':Math.min(activeProgress.max??eventProgressLimit,recorded+(activeProgress.offset||0))}]:[];
  return {position,values,remaining,days,budgets,carry,eventProgress,currentEventStatus,vipBought:[...vipBought],
-  glitterBasesBought:[...glitterBasesBought],isFinished:currentEventStatus==='complete',negative};
+  glitterBasesBought,isFinished:currentEventStatus==='complete',negative};
 }
 
 root.TimelineUpdate={inventory,shop,passIds,weeklyPassIds,daysField,mallPassSelected,gameDate,nextGameReset,readActivity,reviewRows,collectReview,progressFields,progressScope,progressValue,eventPackLimit,eventPackValue,setEventPackValue,scheduleThrough,marketBases};

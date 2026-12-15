@@ -102,18 +102,21 @@ const bountyDaysLeft=(event,day)=>Math.max(0,Math.round((event.end-Math.max(day,
 
 const survivorStarShards=[10,35,85,185,335,585];
 const glitterMilestoneTargets=shopData.glitter.milestones.slice(1).map(reward=>reward.coins);
+const defaultGlitterMilestone=glitterMilestoneTargets[0];
 const glitterMilestoneId=amount=>'glitterMilestone'+amount;
-const selectedGlitterMilestones=cfg=>glitterMilestoneTargets.filter(amount=>amount<=cfg.glitterMilestoneGoal);
+const selectedGlitterMilestones=cfg=>glitterMilestoneTargets.filter(amount=>amount<=(cfg.glitterMilestoneGoal??defaultGlitterMilestone));
 const vipPriorityIds=Object.fromEntries(Object.keys(shopData.vipSurvivors).map(key=>[key,survivorStarShards.map((_,star)=>'vip_'+key+'_'+star)]));
 const defaultPriorityOrder=[
- 'shopMonthly','tm','tmPackTargets','bull','glitterSix','glitter3','bountyII','glitter1000','glitterMilestone400','glitterMilestone1000',
+ 'shopMonthly','tm','tmPackTargets','bull','glitterSix','glitterBase','glitter3','bountyII','glitter1000','glitterMilestone400','glitterMilestone1000',
  'bountyIII','bounty1000','bounty1400','bounty2000',
  'pass_seasonLuxury','weaponTankPremium','weaponAirPremium','weaponMissilePremium','pass_seasonAdvanced','seasonPacks',
  'pass_core','pass_components','pass_parts','glitterIII','glitterPack_gold200','glitterPack_gold500','glitterPack_gold1000',
- 'glitter4','glitter5','glitterMilestone2500','glitterMilestone4000','glitterBase','glitterSave','glitterBuy','bountyGoldPremium','bountyGoldLuxury','bounty3000',
+ 'glitter4','glitter5','glitterMilestone2500','glitterMilestone4000','glitterSave','glitterBuy','bountyGoldPremium','bountyGoldLuxury','bounty3000',
  'pass_dronePremium','pass_droneAdvanced','pass_overlordPremium','pass_overlordAdvanced','pass_heroPremium','pass_heroAdvanced',
  'pass_monthly','pass_takeAll','pass_coin','pass_exp',...vipPriorityIds.taylor,...vipPriorityIds.shirley,
 ];
+const previousMarketPriorityOrder=defaultPriorityOrder.filter(id=>id!=='glitterBase');
+previousMarketPriorityOrder.splice(previousMarketPriorityOrder.indexOf('glitterSave'),0,'glitterBase');
 const previousDefaultPriorityOrder=[
  'shopMonthly','tm','tmPackTargets','bull','glitterSix','glitter3','bountyII',
  'pass_seasonLuxury','weaponTankPremium','weaponAirPremium','weaponMissilePremium','pass_seasonAdvanced','seasonPacks',
@@ -125,7 +128,8 @@ const previousDefaultPriorityOrder=[
  ...vipPriorityIds.taylor,...vipPriorityIds.shirley,
 ];
 function wasDefaultPriorityOrder(order){
- return Array.isArray(order)&&order.length===previousDefaultPriorityOrder.length&&previousDefaultPriorityOrder.every((id,index)=>id===order[index]);
+ return Array.isArray(order)&&[previousDefaultPriorityOrder,previousMarketPriorityOrder]
+  .some(previous=>order.length===previous.length&&previous.every((id,index)=>id===order[index]));
 }
 function normalizePriorities(order){
  return order.flatMap(id=>{
@@ -152,10 +156,8 @@ function priorityGoals(cfg){
    result.push({id:glitterMilestoneId(amount),label:'Glittering Market — Buy '+amount.toLocaleString('en-US')+' Coins'});
   }
   const purchase=shopData.glitter.purchases[cfg.glitterPurchaseGoal];
-  if(purchase&&!purchase.mythics&&!cfg.glitterBasePurchased){
-   result.splice(result.findIndex(g=>g.id==='glitter3'),1);
-   result.push({id:'glitterBase',label:'Glittering Market — '+purchase.name+', then 5 Mythic Blueprints'});
-  }else if(purchase){
+  if(purchase){
+   if(!purchase.mythics&&!cfg.glitterBasePurchased)result.push({id:'glitterBase',label:'Glittering Market — '+purchase.name});
    if((purchase.mythics||5)>=4)result.push({id:'glitter4',label:'Glittering Market — 4th Mythic Blueprint'});
    if((purchase.mythics||5)>=5)result.push({id:'glitter5',label:'Glittering Market — 5th Mythic Blueprint'});
   }else result.splice(result.findIndex(g=>g.id==='glitter3'),1);
@@ -633,8 +635,9 @@ function marketOptions(state,event,cfg,progress,dailyCoins,push){
  const projectPurchases=!projection||projection==='glitterBase'||mythicProjection;
  const base=projectPurchases&&selectedBase&&!state.glitterBasePurchased?selectedBase:null;
  const baseKey=base?cfg.glitterPurchaseGoal:undefined;
- const requestedMR=(!projectPurchases||base||progress.glitterBasePurchased)?0:
-  mythicProjection?Number(mythicProjection[1]):selected?(selected.mythics||5):0;
+ const targetMythics=(!selected||!projectPurchases||projection==='glitterBase'||progress.glitterBasePurchased)?0:
+  mythicProjection?Number(mythicProjection[1]):selected.mythics||5;
+ const requestedMR=base?0:targetMythics;
  const priorMythics=progress.mythics||0;
  const mythicCosts=[0,3,4,5].filter(count=>count<=requestedMR).map(count=>Math.max(0,count-priorMythics)*300);
  const spendOptions=[...new Set(base?[0,base.coins]:mythicCosts)];
@@ -670,12 +673,10 @@ function marketOptions(state,event,cfg,progress,dailyCoins,push){
     if(baseBought)t.glitterBasePurchased=true;
     t.savingProgress=[...state.savingProgress,{day:event.deadline,coins:baseBought?base.coins:Math.min(base.coins,t.k)}];
     recordPriority(t,cfg,'glitterBase',purchaseMet);
-   }else if(selectedBase&&requestedMR>0&&!cfg.glitterBasePurchased){
-    // During this forecast, the one-time base priority becomes the recurring purchase.
-    recordPriority(t,cfg,'glitterBase',purchaseMet);
    }
    for(const amount of milestoneGoals)recordPriority(t,cfg,glitterMilestoneId(amount),acquired>=amount);
-   for(const count of [3,4,5])if(count<=requestedMR)recordPriority(t,cfg,'glitter'+count,priorMythics+mr>=count);
+   // Rank locked Mythic goals as unavailable so delaying the prerequisite cannot improve their score.
+   for(const count of [3,4,5])if(count<=targetMythics)recordPriority(t,cfg,'glitter'+count,!base&&priorMythics+mr>=count);
    recordPriority(t,cfg,'glitterSix',!missingPacks.valueII);
    recordPriority(t,cfg,'glitterIII',!missingPacks.valueIII);
    for(const key of ['gold200','gold500','gold1000'])recordPriority(t,cfg,'glitterPack_'+key,!missingPacks[key]);
@@ -1516,8 +1517,8 @@ function plan(cfg,onProgress){
  }
  cfg={...cfg};
  if(cfg.glitterPurchaseGoal!=null){
-  if(!Object.hasOwn(shopData.glitter.purchases,cfg.glitterPurchaseGoal))throw Error('Choose a Glittering Market buying goal.');
-  cfg.glitterMilestoneGoal=Number(cfg.glitterMilestoneGoal)||0;
+  if(cfg.glitterPurchaseGoal!=='none'&&!Object.hasOwn(shopData.glitter.purchases,cfg.glitterPurchaseGoal))throw Error('Choose a Glittering Market buying goal.');
+  cfg.glitterMilestoneGoal=Number(cfg.glitterMilestoneGoal??defaultGlitterMilestone)||0;
   if(cfg.glitterMilestoneGoal&&!glitterMilestoneTargets.includes(cfg.glitterMilestoneGoal))throw Error('Choose a Glittering Market coin milestone.');
   cfg.glitterSaveGoal=cfg.glitterBuyGoal=cfg.glitterCustomGoal=0;
   cfg.reward1000=cfg.mr4=cfg.mr5=false;
@@ -1755,6 +1756,7 @@ function plan(cfg,onProgress){
     }
    if(cfg.allowExtraGold&&cfg.goldMode!=='gold'&&((id==='tm'&&cfg.tmMode!=='save')||id.startsWith('pass_')||id.startsWith('weapon')))continue;
    if(cfg.bountyGoal!=null&&(id==='bountyVoucherPacks'||id.startsWith('bountyGold')||(pending.bounty&&id.startsWith('bounty'))))continue;
+   if(id==='glitterBase'&&s.glitterBasePurchased)continue;
    const name=id==='tm'||id==='tmPackTargets'?'Total Mobilization':id==='bull'?'Bullseye':id.startsWith('bounty')&&!id.startsWith('bountyGold')?'Bounty Hunter':id.startsWith('glitter')?'Glittering Market':null;
    const jobs=name?events.filter(ev=>ev.name===name&&!ev.skip&&(ev.deadline>day||ev===pending.event)&&ev.deadline<=limit).map(ev=>({day:ev.deadline,ev})):passes.items.filter(p=>(p.priorityKey||'pass_'+p.id)===id&&(p.day>day||pending.passes?.includes(p))&&p.day<=limit).map(p=>({day:p.day,p}));
    if(!jobs.length)continue;let t=copy(s),last=day;const pc={...cfg,priorityOrder:[id]};
@@ -1807,6 +1809,7 @@ function plan(cfg,onProgress){
     if(job.ev&&name==='Glittering Market')t.k+=futureCoins(job.ev,last);
     if(job.ev&&cfg.dailyAmmo&&name==='Bullseye')t.a+=futureAmmo(job.ev,last);
     const choices=job.ev?options(t,job.ev,pc):job.p.frequency==='30 days'&&t.monthlyPrepaid===job.day?[t]:passOptions(t,job.p,pc);choices.sort(compare);t=choices[0];last=job.day;
+     if(id==='glitterBase'&&t.glitterBasePurchased)break;
    }
     const index=cfg.priorityOrder.indexOf(id);result.priorityMiss[index]+=(t.priorityMiss[0]||0);result.priorityMissDates[index].push(...(t.priorityMissDates[0]||[]));if(id==='glitterSave'||id==='glitterBase')result.savingProgress=[...s.savingProgress,...t.savingProgress];if(++checkedPriorities>=3)break;
   }

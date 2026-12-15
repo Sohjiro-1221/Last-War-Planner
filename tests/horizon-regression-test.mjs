@@ -12,11 +12,11 @@ const vipOrder = ['taylor', 'shirley'].flatMap(survivor =>
   Array.from({ length: 6 }, (_, star) => 'vip_' + survivor + '_' + star)
 );
 assert.deepEqual(Array.from(planner.defaultPriorityOrder), [
-  'shopMonthly', 'tm', 'tmPackTargets', 'bull', 'glitterSix', 'glitter3', 'bountyII', 'glitter1000', 'glitterMilestone400', 'glitterMilestone1000',
+  'shopMonthly', 'tm', 'tmPackTargets', 'bull', 'glitterSix', 'glitterBase', 'glitter3', 'bountyII', 'glitter1000', 'glitterMilestone400', 'glitterMilestone1000',
   'bountyIII', 'bounty1000', 'bounty1400', 'bounty2000',
   'pass_seasonLuxury', 'weaponTankPremium', 'weaponAirPremium', 'weaponMissilePremium', 'pass_seasonAdvanced', 'seasonPacks',
   'pass_core', 'pass_components', 'pass_parts', 'glitterIII', 'glitterPack_gold200', 'glitterPack_gold500', 'glitterPack_gold1000',
-  'glitter4', 'glitter5', 'glitterMilestone2500', 'glitterMilestone4000', 'glitterBase', 'glitterSave', 'glitterBuy', 'bountyGoldPremium', 'bountyGoldLuxury', 'bounty3000',
+  'glitter4', 'glitter5', 'glitterMilestone2500', 'glitterMilestone4000', 'glitterSave', 'glitterBuy', 'bountyGoldPremium', 'bountyGoldLuxury', 'bounty3000',
   'pass_dronePremium', 'pass_droneAdvanced', 'pass_overlordPremium', 'pass_overlordAdvanced', 'pass_heroPremium', 'pass_heroAdvanced',
   'pass_monthly', 'pass_takeAll', 'pass_coin', 'pass_exp', ...vipOrder,
 ]);
@@ -33,6 +33,10 @@ assert.equal(planner.wasDefaultPriorityOrder(previousDefaultOrder), true);
 assert.equal(planner.wasDefaultPriorityOrder(previousDefaultOrder.slice(0, -1)), false);
 assert.equal(planner.wasDefaultPriorityOrder(previousDefaultOrder.toSpliced(0, 2, 'tm', 'shopMonthly')), false);
 assert.equal(planner.wasDefaultPriorityOrder(planner.defaultPriorityOrder), false);
+const previousMarketOrder = Array.from(planner.defaultPriorityOrder).filter(id => id !== 'glitterBase');
+previousMarketOrder.splice(previousMarketOrder.indexOf('glitterSave'), 0, 'glitterBase');
+assert.equal(planner.wasDefaultPriorityOrder(previousMarketOrder), true);
+assert.equal(planner.wasDefaultPriorityOrder(previousMarketOrder.toSpliced(0, 2, 'tm', 'shopMonthly')), false);
 
 const settings = {
   asOf: '2026-11-30',
