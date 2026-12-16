@@ -694,6 +694,10 @@ footer .creatorBadge strong{color:inherit}
 .goals .goal.bounty .bountySpendChoice:has(input:checked){border-color:var(--bounty-pink);background:#392033}
 .bountySpendChoice input{accent-color:var(--bounty-pink)}
 .bountyShotTarget{display:inline-flex;align-items:center;gap:4px;font-weight:650;color:var(--bounty-pink)}
+.bountyMilestoneContent{flex:1;min-width:0}
+.bountyMilestoneHeading{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.bountyMilestoneHeading>.bountyMilestoneNote{display:inline-flex;align-items:center;gap:4px;margin:0;color:#eac777;font-size:.72rem;line-height:1.3;text-align:right}
+.bountyMilestoneNote img{flex:none;object-fit:contain}
 .check .bountyRewardTotals{display:grid;gap:3px;margin-top:4px;color:#e1c9dc}
 .bountyRewardTotals span{display:inline-flex;align-items:center;gap:3px}
 .bountyRewardTotals .packMetaIcon{width:18px;height:18px}
