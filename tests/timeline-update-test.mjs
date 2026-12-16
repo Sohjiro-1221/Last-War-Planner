@@ -220,9 +220,9 @@ assert.equal(market.coinsSpent,300);
 assert.equal(market.mr,1);
 const baseGoal={...active,coins:1500,currentEventStatus:'none',glitterPurchaseGoal:'enchantedFungus',completedActions:{}};
 const collectMarket={type:'event_purchase',event:'Glittering Market',date:baseGoal.asOf,start:'2026-12-01',status:'Purchased',
- glitterPacks:{valueII:1},balance:{coins:1580}};
+ glitterPacks:{valueII:1},coinsBought:80,balance:{coins:1580}};
 const buyBase={type:'event',event:'Glittering Market',date:baseGoal.asOf,start:'2026-12-01',status:'Shortfall',
- glitterBasePurchased:'enchantedFungus',coinsSpent:1500,balance:{coins:80}};
+ glitterBasePurchased:'enchantedFungus',coinsBought:80,coinsSpent:1500,balance:{coins:80}};
 const baseRows=[collectMarket,buyBase];
 const baseReview=update.reviewRows(baseGoal,baseRows,baseRows.map(row=>({...row,reviewRows:[row]})),baseGoal.asOf);
 const packsOnly=update.collectReview(baseGoal,baseReview,new Set([0]),baseGoal.asOf);
@@ -230,10 +230,19 @@ assert.equal(packsOnly.values.coins,1580);
 assert.deepEqual(Array.from(packsOnly.glitterBasesBought),[]);
 assert.deepEqual(Array.from(packsOnly.carry.glitterBasesBought),[]);
 assert.equal(packsOnly.carry.progress.glitterBasePurchased,undefined);
+assert.equal(packsOnly.eventProgress[0].field,'glitterCurrentCoinsBought');
+assert.equal(packsOnly.eventProgress[0].label,'Glitter Coins Bought');
+assert.equal(packsOnly.eventProgress[0].value,440);
+const spentOnly=update.collectReview(baseGoal,baseReview,new Set([1]),baseGoal.asOf);
+assert.equal(spentOnly.eventProgress[0].value,360,'Unchecked packs add nothing to the acquisition total.');
 const acquiredBase=update.collectReview(baseGoal,baseReview,new Set([0,1]),baseGoal.asOf);
 assert.equal(acquiredBase.values.coins,80);
 assert.deepEqual(Array.from(acquiredBase.glitterBasesBought),['enchantedFungus']);
 assert.equal(acquiredBase.carry.progress.coinsSpent,1500);
+assert.equal(acquiredBase.eventProgress[0].value,440,'Spending coins leaves the acquisition total unchanged.');
+const mergedReview=update.reviewRows(baseGoal,baseRows,[{...buyBase,reviewRows:baseRows}],baseGoal.asOf);
+const mergedPurchase=update.collectReview(baseGoal,mergedReview,new Set([0]),baseGoal.asOf);
+assert.equal(mergedPurchase.eventProgress[0].value,440,'A merged market row counts each pack purchase once.');
 const restoredBase=update.readActivity(JSON.stringify(acquiredBase.carry),baseGoal.asOf);
 assert.equal(restoredBase.progress.glitterBasePurchased,'enchantedFungus');
 assert.deepEqual(Array.from(restoredBase.glitterBasesBought),['enchantedFungus']);
@@ -244,4 +253,18 @@ const switchedGoal=update.collectReview({...baseGoal,glitterPurchaseGoal:'dualPr
 assert.equal(switchedGoal.carry.progress,null);
 assert.deepEqual(Array.from(switchedGoal.glitterBasesBought),[]);
 assert.deepEqual(Array.from(switchedGoal.carry.glitterBasesBought),['enchantedFungus']);
+
+const midMarket={...baseGoal,asOf:'2026-12-02',currentEventStatus:'partial',glitterCurrentCoinsBought:0,
+ completedActions:{progress:{start:'2026-12-01',coinsSpent:300,valueII:1}}};
+const diamondPack={type:'coin_income',date:'2026-12-03',balance:{coins:1560}};
+const diamondReview=update.reviewRows(midMarket,[diamondPack],[{...diamondPack,reviewRows:[diamondPack]}],diamondPack.date);
+const nextMarketDay=update.collectReview(midMarket,diamondReview,new Set(),diamondPack.date);
+assert.equal(nextMarketDay.eventProgress[0].value,60,'An explicit zero acquisition tally advances by newly collected Diamond coins.');
+assert.equal(nextMarketDay.carry.progress.coinsSpent,300);
+assert.equal(update.readActivity(JSON.stringify(nextMarketDay.carry)).progress.coinsBought,60);
+assert.equal(update.readActivity(JSON.stringify(midMarket.completedActions)).progress.coinsBought,undefined);
+const marketBeforeSpending=update.collectReview({...midMarket,currentEventStatus:'none',
+ completedActions:{progress:{start:'2026-12-01',coinsBought:290}}},diamondReview,new Set(),diamondPack.date);
+assert.equal(marketBeforeSpending.eventProgress[0].value,350);
+assert.equal(marketBeforeSpending.carry.progress.coinsBought,350);
 console.log('Today review applies only checked movements and carries over stock, budgets, passes, and event progress.');

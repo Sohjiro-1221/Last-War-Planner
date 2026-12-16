@@ -148,7 +148,7 @@ const reviewRow={type:'event',date:'2027-03-07',start:'2027-03-02',end:'2027-03-
 const marketReview={...glitter,currentEventStatus:'partial',completedActions:{progress:{start:'2027-03-02',mythics:2}}};
 const reviewed=update.collectReview(marketReview,[{actionable:true,entries:[{row:reviewRow,delta:{coins:-600}}]}],new Set([0]),'2027-03-07');
 assert.deepEqual(Array.from(reviewed.eventProgress,item=>[item.field,item.value]),[
- ['glitterCurrentProgress',1200],
+ ['glitterCurrentCoinsBought',240],
 ]);
 assert.equal(reviewed.carry.progress.coinsSpent,1200);
 assert.equal(reviewed.carry.progress.mythics,4);

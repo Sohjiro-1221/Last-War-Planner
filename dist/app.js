@@ -117,11 +117,18 @@ function restoreTimeline(){
 
 const today=new Date(),localDate=t=>t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
 form.elements.asOf.value=localDate(today);
+const bossDamageInput=form.elements.weeklyBossDamage;
+const bossDamageFormat=new Intl.NumberFormat('en-US',{useGrouping:false,maximumFractionDigits:2});
+function roundBossDamage(value){
+ if(typeof value!=='string'||value.trim()===''||!Number.isFinite(Number(value)))return value;
+ return bossDamageFormat.format(Number(value));
+}
 function migratePlannerSettings(settings){
- const oldGlitterGoal=settings.glitterGoal??(settings.mr5?'5':settings.mr4?'4':settings.reward1000?'1000':'3');
- settings.glitterMilestoneGoal??=oldGlitterGoal==='1000'?'1000':'400';
- if(String(settings.glitterMilestoneGoal)==='0')settings.glitterMilestoneGoal='400';
- settings.glitterPurchaseGoal??=oldGlitterGoal==='5'?'mythic5':oldGlitterGoal==='4'?'mythic4':'mythic3';
+ if(typeof settings.weeklyBossDamage==='string')settings.weeklyBossDamage=roundBossDamage(settings.weeklyBossDamage);
+ const hadGlitterBooleans=['mr4','mr5','reward1000'].some(key=>typeof settings[key]==='boolean');
+ const oldGlitterGoal=settings.glitterGoal??(settings.mr5?'5':settings.mr4?'4':settings.reward1000?'1000':hadGlitterBooleans?'3':null);
+ if(settings.glitterMilestoneGoal==null||String(settings.glitterMilestoneGoal)==='0')settings.glitterMilestoneGoal='1000';
+ settings.glitterPurchaseGoal??=oldGlitterGoal==='4'?'mythic4':oldGlitterGoal==='5'||oldGlitterGoal==null?'mythic5':'mythic3';
  const ownedBases=[
   settings.glitterEnchantedFungusOwned===true?'enchantedFungus':null,
   settings.glitterDualPropellerOwned===true?'dualPropeller':null,
@@ -141,10 +148,10 @@ function migratePlannerSettings(settings){
   settings.priorityOrder=JSON.stringify([...new Set(savedOrder.map(id=>id==='glitter1000'?'glitterMilestone1000':id))]);
  }
  if(settings.bountyFunding==null)settings.bountyFunding=settings.bountyUseSavedGold===true?'gold':'silver';
- if(settings.glitterFunding==null)settings.glitterFunding=settings.glitterUseSavedGold===false?'silver':'gold';
- if(settings.hotDealsFunding==null)settings.hotDealsFunding=settings.hotDealsUseGold===false?'voucher':'either';
- if(settings.seasonPassFunding==null)settings.seasonPassFunding=settings.seasonPassUseGold===false?'voucher':'either';
- if(settings.weaponPassFunding==null)settings.weaponPassFunding=settings.weaponPassUseGold===false?'voucher':'either';
+ settings.glitterFunding??=settings.glitterUseSavedGold===true?'gold':'silver';
+ settings.hotDealsFunding??=settings.hotDealsUseGold===true?'either':'voucher';
+ settings.seasonPassFunding??=settings.seasonPassUseGold===true?'either':'voucher';
+ settings.weaponPassFunding??=settings.weaponPassUseGold===true?'either':'voucher';
  if(settings.tmGoal==null)settings.tmGoal=['600','all'].includes(settings.tmMode)?'600':'400';
  if(settings.tmFunding==null)settings.tmFunding=settings.tmMode==='save'?'save':'gold';
  for(const [index,pack] of ShopData.mobilization.goldPacks.entries()){
@@ -158,7 +165,7 @@ function migratePlannerSettings(settings){
    if(days==null||days===''||Number(days)<oldCoverage)settings[key]=String(oldCoverage);
   }
  }
- if(settings.bountyGoal==null||settings.bountyGoal==='0')settings.bountyGoal='1000';
+ if(settings.bountyGoal==null||String(settings.bountyGoal)==='0')settings.bountyGoal='2000';
  const finishedRounds=Number(settings.bullCurrentRounds);
  if(settings.bullCurrentRound==null&&settings.bullCurrentRounds!=null&&settings.bullCurrentRounds!==''&&Number.isInteger(finishedRounds)&&finishedRounds>=0&&finishedRounds<=20){
   settings.bullCurrentRound=String(Math.min(20,finishedRounds+1));
@@ -180,11 +187,11 @@ function migratePlannerSettings(settings){
   saved.progress={...(saved.progress?.start===start?saved.progress:{start}),...progress};
   settings.completedActions=JSON.stringify(saved);
  }
- const hasProgress=Number(settings.bountyCurrentProgress)>0||Number(settings.glitterCurrentProgress)>0||
+ const hasProgress=[settings.bountyCurrentProgress,settings.glitterCurrentCoinsBought,settings.glitterCurrentProgress].some(value=>Number(value)>0)||
   (saved.progress&&(!start||saved.progress.start===start)&&Object.entries(saved.progress).some(([key,value])=>key!=='freeCoins'&&typeof value==='number'&&value>0));
  settings.currentEventStatus=settings.isFinished===true?'complete':hasProgress?'partial':'none';
 }
-function state(){return {bountyGoal:'1000',currentEventStatus:'none',...Object.fromEntries(fields.filter(el=>el.type!=='radio'||el.checked).map(el=>[el.name,el.type==='checkbox'?el.checked:el.value]))};}
+function state(){return {bountyGoal:'2000',currentEventStatus:'none',...Object.fromEntries(fields.filter(el=>el.type!=='radio'||el.checked).map(el=>[el.name,el.type==='checkbox'?el.checked:el.value]))};}
 function config(){
  const raw=state(),c={};
  for(const el of fields)c[el.name]=el.type==='number'||el.name==='weeks'||el.name==='bountyGoal'?Number(raw[el.name]):raw[el.name];
@@ -343,13 +350,20 @@ function syncCurrentMallProgress(cfg){
 }
 
 function saveCurrentProgressInput(event){
- const input=event?.target,hasPack=input?.dataset?.eventPackId!=null;
- if(!hasPack&&!input?.dataset?.currentPassKey)return true;
+ const input=event?.target,hasPack=input?.dataset?.eventPackId!=null,hasGlitterTally=input?.name==='glitterCurrentCoinsBought';
+ if(!hasPack&&!hasGlitterTally&&!input?.dataset?.currentPassKey)return true;
+ if(hasGlitterTally&&!input.validity.valid)return false;
  if(hasPack&&event.type==='input'&&!input.validity.valid)return false;
  if(hasPack&&event.type==='change')input.value=goalPackQuantity(input);
  const field=form.elements.completedActions,activity=TimelineUpdate.readActivity(field.value);
- const start=form.elements.eventProgressScope.value.split('@')[1];
- if(!updateGoalPurchase(input,activity,start,form.elements.asOf.value))return false;
+ const [eventName,start]=form.elements.eventProgressScope.value.split('@');
+ if(hasGlitterTally){
+  if(eventName!=='Glittering Market'||!start)return false;
+  const progress=activity.progress?.start===start?activity.progress:null;
+  if(input.value===''){
+   if(progress)delete progress.coinsBought;
+  }else activity.progress={...(progress||{start}),coinsBought:input.valueAsNumber};
+ }else if(!updateGoalPurchase(input,activity,start,form.elements.asOf.value))return false;
  field.value=JSON.stringify(activity);
  return true;
 }
@@ -830,6 +844,8 @@ seasonMenu.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault(
 seasonMenu.addEventListener('blur',closeSeasonMenu);
 
 function updateFactoryOutput(){
+ bossDamageInput.disabled=form.elements.passSeason.value==='0';
+ if(bossDamageInput.disabled)bossDamageInput.value='';
  const c=config();
  document.getElementById('bossRewardOutput').textContent=fmt(c.weeklyBoss);
  document.getElementById('incomeTotal').textContent=fmt(c.weekly);
@@ -838,7 +854,15 @@ function updateFactoryOutput(){
  note.hidden=!cap||c.weeklyBossDamage<=cap;
  if(!note.hidden)note.textContent='Season '+c.timelineSeason+' boss rewards cap at '+cap+'G.';
 }
-for(const name of ['factoryLevel','weeklyBossDamage']){form.elements[name].addEventListener('input',changed);form.elements[name].addEventListener('change',changed);}
+for(const type of ['input','change']){
+ form.elements.factoryLevel.addEventListener(type,changed);
+ bossDamageInput.addEventListener(type,event=>{
+  if(bossDamageInput.validity.stepMismatch||/\.\d{3}/.test(bossDamageInput.value)){
+   bossDamageInput.value=roundBossDamage(bossDamageInput.value);
+  }
+  changed(event);
+ });
+}
 
 function updateVipControls(){
  const cfg=config();

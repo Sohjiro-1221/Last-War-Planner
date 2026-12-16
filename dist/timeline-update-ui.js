@@ -112,6 +112,7 @@ function reviewEventProgress(summary){
  for(const wrapper of wrappers)if(wrapper!==active)wrapper.remove();
  const input=active.querySelector('input');
  input.value=item.value;
+ if(item.key==='coinsBought'&&summary.carry.progress?.coinsBought==null)input.dataset.inferredGlitterCoins='';
  const radios=[...layout.querySelectorAll('input[name="currentEventStatus"]')];
  for(const radio of radios)radio.checked=radio.value===summary.currentEventStatus;
  function syncSelection(){
@@ -186,9 +187,12 @@ function updateDraftPurchase(input){
  if(!draft?.summary||!input.validity?.valid)return;
  const {carry,position}=draft.summary;
  updateGoalPurchase(input,carry,position.eventStart,draft.today);
+ const glitterProgress=reviewForm.elements.glitterCurrentCoinsBought;
+ if(glitterProgress?.dataset.inferredGlitterCoins!=null)glitterProgress.value=update.glitterCoinsBought(carry.progress);
 }
 
 reviewForm.addEventListener('input',event=>{
+ if(event.target.name==='glitterCurrentCoinsBought')delete event.target.dataset.inferredGlitterCoins;
  if(event.target.dataset.eventPackId!=null)updateDraftPurchase(event.target);
 });
 reviewForm.addEventListener('change',event=>{
@@ -216,11 +220,14 @@ reviewForm.addEventListener('submit',event=>{
   const reviewed=reviewForm.elements[item.field];
   if(!reviewed)continue;
   const value=currentEventStatus==='partial'?reviewed.value:'';
-  form.elements[item.field].value=value;
+  const recordedCoins=item.key==='coinsBought'&&currentEventStatus!=='partial'?carry.progress?.coinsBought:undefined;
+  form.elements[item.field].value=recordedCoins??value;
   if(value!==''){
    carry.progress??={start:position.eventStart};
    carry.progress[item.key]=update.progressValue(item,value);
-  }else if(carry.progress&&currentEventStatus!=='complete')delete carry.progress[item.key];
+  }else if(carry.progress&&currentEventStatus!=='complete'&&(currentEventStatus==='partial'||item.key!=='coinsBought')){
+   delete carry.progress[item.key];
+  }
  }
  form.elements.eventProgressScope.value=eventProgress.length?update.progressScope(position):'';
  form.elements.completedActions.value=JSON.stringify(carry);

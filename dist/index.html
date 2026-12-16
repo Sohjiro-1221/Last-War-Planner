@@ -60,7 +60,7 @@
 <div class="seasonLookup"><a class="serverLookupButton" href="https://cpt-hedge.com/servers" target="_blank" rel="noopener noreferrer"><img src="assets/cpt-hedge.png" alt="" width="34" height="27">CPT Hedge</a><p>Find your server, then enter the season and timing shown there.</p></div><div class="timelineSelectors"><div class="timelineFieldRow"><div><label>Season<select name="passSeason"><option value="0">Season 0</option><option value="1">Season 1</option><option value="2">Season 2</option><option value="3">Season 3</option><option value="4">Season 4</option><option value="5">Season 5</option><option value="6">Season 6</option><option value="7">Season 7</option></select></label></div><div id="seasonTimingControls"><label>Season Timing<select name="seasonTiming"><option value="none">None</option><option value="week1">Season Week 1</option><option value="week2">Season Week 2</option><option value="week3">Season Week 3</option><option value="week4">Season Week 4</option><option value="week5">Season Week 5</option><option value="week6">Season Week 6</option><option value="week7">Season Week 7</option><option value="week8">Season Week 8</option><option value="post">Post-Season (Week #)</option><option value="pre1">Pre-Season · Week 1</option><option value="pre2">Pre-Season · Week 2</option></select></label></div></div><div class="timelineFieldRow timelineDetailRow"><label id="phaseWeekControl"><span id="phaseWeekLabel">Post-Season week</span><input name="phaseWeek" type="number" min="1" max="999" step="1" value="1" required></label><div id="offseasonControls" hidden><label>Current event<select name="event"><option>Bullseye</option><option>Total Mobilization</option><option>Bounty Hunter</option><option>Glittering Market</option></select></label></div></div>
 </div>
 <label class="nextSeasonLabel"><span id="seasonDateLabel">Next season starts</span><span class="seasonDropdown"><select name="nextSeasonDate" aria-label="Next season starts"><option value="unknown">Unknown</option></select></span></label>
-<p class="hint" id="scheduleHint" hidden></p></section><div class="incomePanel"><img class="factoryAccent" src="assets/crystalFactory.png" alt="" width="160" height="160"><div class="incomeHeading"><h2>Crystal Income</h2><span>Weekly projection</span></div><div class="incomeInputs"><label><span>Weekly Crystal Boss Damage</span><span class="damageField"><input form="planner" name="weeklyBossDamage" aria-label="Best single Crystal Boss hit of the week in billions" type="number" min="0" max="1000000" step="0.001" value="0" required><span class="damageUnit" aria-hidden="true">G</span></span></label><label><span>Crystal Factory Level</span><input form="planner" name="factoryLevel" type="number" min="1" max="25" step="1" value="1" required></label></div><dl class="incomeBreakdown" aria-live="polite"><div><dt>Factory Production</dt><dd id="factoryOutput">8,232</dd></div><div><dt>Weekly Boss Damage</dt><dd id="bossRewardOutput">12,480</dd></div><div><dt>Daily Attack Chest <small>Mon–Sat</small></dt><dd>15,000</dd></div><div><dt>VS Chests <small>Mon–Sat</small></dt><dd>39,000</dd></div></dl><div class="incomeGrandTotal"><span>Total crystals <small>per week</small></span><strong id="incomeTotal" aria-live="polite">78,712</strong></div><small id="bossCapNote" hidden></small></div></div>
+<p class="hint" id="scheduleHint" hidden></p></section><div class="incomePanel"><img class="factoryAccent" src="assets/crystalFactory.png" alt="" width="160" height="160"><div class="incomeHeading"><h2>Crystal Income</h2><span>Weekly projection</span></div><div class="incomeInputs"><label><span>Weekly Crystal Boss Damage</span><span class="damageField"><input form="planner" name="weeklyBossDamage" aria-label="Best single Crystal Boss hit of the week in billions" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" value="" disabled><span class="damageUnit" aria-hidden="true">G</span></span></label><label><span>Crystal Factory Level</span><input form="planner" name="factoryLevel" type="number" min="1" max="25" step="1" value="1" required></label></div><dl class="incomeBreakdown" aria-live="polite"><div><dt>Factory Production</dt><dd id="factoryOutput">8,232</dd></div><div><dt>Weekly Boss Damage</dt><dd id="bossRewardOutput">12,480</dd></div><div><dt>Daily Attack Chest <small>Mon–Sat</small></dt><dd>15,000</dd></div><div><dt>VS Chests <small>Mon–Sat</small></dt><dd>39,000</dd></div></dl><div class="incomeGrandTotal"><span>Total crystals <small>per week</small></span><strong id="incomeTotal" aria-live="polite">78,712</strong></div><small id="bossCapNote" hidden></small></div></div>
 <div class="plannerPageActions"><button type="button" class="pageBack" data-back-panel="planner-timeline-panel">Back: Timeline</button><button type="button" class="pageNext" data-next-panel="planner-inventory-panel">Next: Inventory</button><button type="submit" form="planner" class="pageBuild" data-build-timeline>Finish &amp; Build My Timeline</button></div>
 </div>
 <div class="plannerPanel" id="planner-inventory-panel" role="tabpanel" aria-labelledby="planner-inventory-tab" tabindex="0" hidden>
@@ -90,7 +90,7 @@
   <label><span class="current-progress-item"><img class="packMetaIcon" src="assets/bountyBullet.png" alt="" width="20" height="20"> Bounty Bullets Used</span><input name="bountyCurrentProgress" type="number" min="0" max="999999" step="1" placeholder="0"></label>
  </div>
  <div class="currentEventProgress" data-current-progress="Glittering Market" hidden>
-  <label><span class="current-progress-item"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="20" height="20"> Glitter Coins Spent</span><input name="glitterCurrentProgress" type="number" min="0" max="999999" step="1" placeholder="0"></label>
+   <label><span class="current-progress-item"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="20" height="20"> Glitter Coins Bought</span><input name="glitterCurrentCoinsBought" type="number" min="0" max="999999" step="1" placeholder="0"></label>
  </div>
  <div class="currentEventProgress" data-current-progress="Bullseye" hidden>
   <label><span class="current-progress-item"><img class="packMetaIcon" src="assets/ammo.png" alt="" width="20" height="20"> Current Round</span><input name="bullCurrentRound" type="number" min="1" max="20" step="1" placeholder="1"></label>
@@ -156,7 +156,7 @@
 <fieldset class="spendingGoal bountySpending">
 <legend><img class="packMetaIcon" src="assets/bountyBullet.png" alt="" width="22" height="22"> Milestone Goals</legend>
 <p class="hint goalSectionHint">Set how many Bounty Bullets you plan to fire. Rewards include every milestone up to your goal.</p>
-<label class="check bountySpendChoice"><input name="bountyGoal" type="radio" value="1000" checked><span>
+<label class="check bountySpendChoice"><input name="bountyGoal" type="radio" value="1000"><span>
 <span class="bountyShotTarget"><img class="packMetaIcon" src="assets/bountyBullet.png" alt="" width="22" height="22"> 1,000 Bounty Bullets</span>
 <small class="bountyRewardTotals"><span><img class="packMetaIcon" src="assets/decorationChestUR.png" alt="" width="22" height="22"> 2 Decoration Chests</span><span><img class="packMetaIcon" src="assets/luxuryChest.png" alt="" width="22" height="22"> 1 Luxury Choice Chest</span></small>
 </span></label>
@@ -164,7 +164,7 @@
 <span class="bountyShotTarget"><img class="packMetaIcon" src="assets/bountyBullet.png" alt="" width="22" height="22"> 1,400 Bounty Bullets</span>
 <small class="bountyRewardTotals"><span><img class="packMetaIcon" src="assets/decorationChestUR.png" alt="" width="22" height="22"> 2 Decoration Chests</span><span><img class="packMetaIcon" src="assets/luxuryChest.png" alt="" width="22" height="22"> 4 Luxury Choice Chests</span></small>
 </span></label>
-<label class="check bountySpendChoice"><input name="bountyGoal" type="radio" value="2000"><span>
+<label class="check bountySpendChoice"><input name="bountyGoal" type="radio" value="2000" checked><span>
 <span class="bountyShotTarget"><img class="packMetaIcon" src="assets/bountyBullet.png" alt="" width="22" height="22"> 2,000 Bounty Bullets</span>
 <small class="bountyRewardTotals"><span><img class="packMetaIcon" src="assets/decorationChestUR.png" alt="" width="22" height="22"> 6 Decoration Chests</span><span><img class="packMetaIcon" src="assets/luxuryChest.png" alt="" width="22" height="22"> 4 Luxury Choice Chests</span></small>
 </span></label>
@@ -193,7 +193,7 @@
  <legend><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> Milestone Rewards</legend>
  <p class="hint goalSectionHint">Earn cumulative rewards by acquiring Glitter Coins during the event. Coins from packs and daily Diamond purchases count toward these milestones.</p>
  <div class="glitterMilestoneGrid">
-  <label class="check glitterChoice"><input name="glitterMilestoneGoal" type="radio" value="400" checked>
+   <label class="check glitterChoice"><input name="glitterMilestoneGoal" type="radio" value="400">
    <span class="glitterChoiceBody"><strong><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> 400 Glitter Coins</strong>
     <span class="glitterLootList" role="list">
      <span role="listitem"><img class="packMetaIcon" src="assets/heroChoice.png" alt="" width="18" height="18"> 10 Hero Choice Chests</span>
@@ -201,7 +201,7 @@
     </span>
    </span>
   </label>
-  <label class="check glitterChoice"><input name="glitterMilestoneGoal" type="radio" value="1000">
+   <label class="check glitterChoice"><input name="glitterMilestoneGoal" type="radio" value="1000" checked>
    <span class="glitterChoiceBody"><strong><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> 1,000 Glitter Coins</strong>
     <span class="glitterLootList" role="list">
      <span role="listitem"><img class="packMetaIcon" src="assets/heroChoice.png" alt="" width="18" height="18"> 10 Hero Choice Chests</span>
@@ -237,7 +237,7 @@
  <legend><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> Buying Goal</legend>
  <p class="hint goalSectionHint">Choose a purchase or save your Coins for later. After you buy your selected base, the plan switches to 5 Mythic Blueprints in later events.</p>
  <div class="glitterPurchaseGrid">
-  <label class="check glitterChoice"><input name="glitterPurchaseGoal" type="radio" value="mythic3" checked>
+   <label class="check glitterChoice"><input name="glitterPurchaseGoal" type="radio" value="mythic3">
    <span class="glitterChoiceBody"><strong><img class="packMetaIcon" src="assets/mythicBlueprint.png" alt="" width="22" height="22"> 3 Mythic Blueprints</strong>
     <span class="glitterCoinPrice"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="18" height="18"> 900 Coins</span>
    </span>
@@ -247,7 +247,7 @@
     <span class="glitterCoinPrice"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="18" height="18"> 1,200 Coins</span>
    </span>
   </label>
-  <label class="check glitterChoice"><input name="glitterPurchaseGoal" type="radio" value="mythic5">
+   <label class="check glitterChoice"><input name="glitterPurchaseGoal" type="radio" value="mythic5" checked>
    <span class="glitterChoiceBody"><strong><img class="packMetaIcon" src="assets/mythicBlueprint.png" alt="" width="22" height="22"> 5 Mythic Blueprints</strong>
     <span class="glitterCoinPrice"><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="18" height="18"> 1,500 Coins</span>
    </span>
@@ -271,8 +271,8 @@
  <legend><img class="packMetaIcon" src="assets/gold.png" alt="" width="22" height="22"> Funding</legend>
  <p class="hint goalSectionHint">Choose how to cover shortfalls for your milestone and buying goals. Pack Targets use the quantities you enter below.</p>
  <div class="eventFundingChoices">
-  <label class="check"><input name="glitterFunding" type="radio" value="silver"><span>Use Only Silver for Shortfalls</span></label>
-  <label class="check"><input name="glitterFunding" type="radio" value="gold" checked><span>Allow Gold for Shortfalls</span></label>
+   <label class="check"><input name="glitterFunding" type="radio" value="silver" checked><span>Use Only Silver for Shortfalls</span></label>
+   <label class="check"><input name="glitterFunding" type="radio" value="gold"><span>Allow Gold for Shortfalls</span></label>
  </div>
 </fieldset>
 <fieldset class="spendingGoal packTargets"><legend><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> Pack Targets</legend>
@@ -379,9 +379,9 @@
 <fieldset class="passFundingControls" id="hotDealsFundingControls" aria-label="Battle pass funding">
  <legend>Funding</legend>
  <div class="passFundingChoices">
-  <label class="check"><input name="hotDealsFunding" type="radio" value="either" checked><span><img src="assets/premiumPass.png" alt="" width="18" height="18"> Pass Vouchers or <img src="assets/gold.png" alt="" width="18" height="18"> Gold</span></label>
-  <label class="check"><input name="hotDealsFunding" type="radio" value="voucher"><span><img src="assets/premiumPass.png" alt="" width="18" height="18"> Only Pass Vouchers</span></label>
+   <label class="check"><input name="hotDealsFunding" type="radio" value="voucher" checked><span><img src="assets/premiumPass.png" alt="" width="18" height="18"> Only Pass Vouchers</span></label>
   <label class="check"><input name="hotDealsFunding" type="radio" value="gold"><span><img src="assets/gold.png" alt="" width="18" height="18"> Only Gold</span></label>
+   <label class="check"><input name="hotDealsFunding" type="radio" value="either"><span><img src="assets/premiumPass.png" alt="" width="18" height="18"> Pass Vouchers or <img src="assets/gold.png" alt="" width="18" height="18"> Gold</span></label>
  </div>
 </fieldset>
 </fieldset>
@@ -398,18 +398,18 @@
 <fieldset class="passFundingControls" id="seasonPassFundingControls">
  <legend>Season Pass Funding</legend>
  <div class="passFundingChoices">
-  <label class="check"><input name="seasonPassFunding" type="radio" value="either" checked><span><img src="assets/premiumPass.png" alt="" width="18" height="18"> Pass Vouchers or <img src="assets/gold.png" alt="" width="18" height="18"> Gold</span></label>
-  <label class="check"><input name="seasonPassFunding" type="radio" value="voucher"><span><img src="assets/premiumPass.png" alt="" width="18" height="18"> Only Pass Vouchers</span></label>
+   <label class="check"><input name="seasonPassFunding" type="radio" value="voucher" checked><span><img src="assets/premiumPass.png" alt="" width="18" height="18"> Only Pass Vouchers</span></label>
   <label class="check"><input name="seasonPassFunding" type="radio" value="gold"><span><img src="assets/gold.png" alt="" width="18" height="18"> Only Gold</span></label>
+   <label class="check"><input name="seasonPassFunding" type="radio" value="either"><span><img src="assets/premiumPass.png" alt="" width="18" height="18"> Pass Vouchers or <img src="assets/gold.png" alt="" width="18" height="18"> Gold</span></label>
  </div>
 </fieldset>
 <fieldset class="weaponChoices" id="weaponChoices"><legend>Exclusive Weapon Passes · S1–S5</legend><fieldset class="tierPair"><legend id="weaponLabelTank">Tank</legend><label class="check"><input name="weaponTankPremium" type="checkbox"><span>Exclusive Weapon Pass<small class="passFundingCost"><span class="passPayment"><span class="passCost"><img class="packMetaIcon" src="assets/premiumPass.png" alt="Premium Battle Pass Voucher I" title="Premium Battle Pass Voucher I" width="18" height="18"> 1</span> <span class="passCostOr">or</span> <span class="passCost"><img class="packMetaIcon" src="assets/gold.png" alt="Gold" title="Gold" width="18" height="18"> 2,000</span></span></small></span></label></fieldset><fieldset class="tierPair"><legend id="weaponLabelAir">Air</legend><label class="check"><input name="weaponAirPremium" type="checkbox"><span>Exclusive Weapon Pass<small class="passFundingCost"><span class="passPayment"><span class="passCost"><img class="packMetaIcon" src="assets/premiumPass.png" alt="Premium Battle Pass Voucher I" title="Premium Battle Pass Voucher I" width="18" height="18"> 1</span> <span class="passCostOr">or</span> <span class="passCost"><img class="packMetaIcon" src="assets/gold.png" alt="Gold" title="Gold" width="18" height="18"> 2,000</span></span></small></span></label></fieldset><fieldset class="tierPair"><legend id="weaponLabelMissile">Missile</legend><label class="check"><input name="weaponMissilePremium" type="checkbox"><span>Exclusive Weapon Pass<small class="passFundingCost"><span class="passPayment"><span class="passCost"><img class="packMetaIcon" src="assets/premiumPass.png" alt="Premium Battle Pass Voucher I" title="Premium Battle Pass Voucher I" width="18" height="18"> 1</span> <span class="passCostOr">or</span> <span class="passCost"><img class="packMetaIcon" src="assets/gold.png" alt="Gold" title="Gold" width="18" height="18"> 2,000</span></span></small></span></label></fieldset></fieldset>
 <fieldset class="passFundingControls" id="weaponPassFundingControls">
  <legend>Exclusive Weapon Pass Funding</legend>
  <div class="passFundingChoices">
-  <label class="check"><input name="weaponPassFunding" type="radio" value="either" checked><span><img src="assets/premiumPass.png" alt="" width="18" height="18"> Pass Vouchers or <img src="assets/gold.png" alt="" width="18" height="18"> Gold</span></label>
-  <label class="check"><input name="weaponPassFunding" type="radio" value="voucher"><span><img src="assets/premiumPass.png" alt="" width="18" height="18"> Only Pass Vouchers</span></label>
+   <label class="check"><input name="weaponPassFunding" type="radio" value="voucher" checked><span><img src="assets/premiumPass.png" alt="" width="18" height="18"> Only Pass Vouchers</span></label>
   <label class="check"><input name="weaponPassFunding" type="radio" value="gold"><span><img src="assets/gold.png" alt="" width="18" height="18"> Only Gold</span></label>
+   <label class="check"><input name="weaponPassFunding" type="radio" value="either"><span><img src="assets/premiumPass.png" alt="" width="18" height="18"> Pass Vouchers or <img src="assets/gold.png" alt="" width="18" height="18"> Gold</span></label>
  </div>
 </fieldset>
 </fieldset></section>

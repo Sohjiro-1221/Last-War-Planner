@@ -76,13 +76,24 @@ const noBuyingSettings={...marketSettings,silver:5000,coins:1500,glitterMileston
 const noBuying=c.CrystalEngine.plan(noBuyingSettings);
 assert.equal(markets(noBuying)[0].coinsSpent,0,'No buying goal keeps Glitter Coins in inventory.');
 assert.equal(markets(noBuying)[0].balance.coins,1940);
-assert.equal(markets(noBuying)[0].glitterMilestoneGoal,400);
-assert.deepEqual(Array.from(noBuying.priorityOrder).filter(id=>id.startsWith('glitter')),['glitterMilestone400']);
+assert.equal(markets(noBuying)[0].glitterMilestoneGoal,1000);
+assert.deepEqual(Array.from(noBuying.priorityOrder).filter(id=>id.startsWith('glitter')),['glitterMilestone1000','glitterMilestone400']);
 
 const continued=markets(c.CrystalEngine.plan({...marketSettings,asOf:'2026-12-04',silver:0,glitterMilestoneGoal:400,
  completedActions:{progress:{start:'2026-12-01',freeCoins:240,valueII:2}}}))[0];
 assert.equal(continued.glitterMilestoneCoins,520);
 assert.equal(continued.glitterMilestoneRewards.length,0,'Only newly reached milestones produce reward instructions.');
+
+const inProgress={...marketSettings,asOf:'2026-12-04',glitterPurchaseGoal:'none',currentEventStatus:'partial',
+ completedActions:{progress:{start:'2026-12-01',freeCoins:240,valueII:2,coinsBought:880}}};
+const recordedPurchases=markets(c.CrystalEngine.plan(inProgress))[0];
+assert.equal(recordedPurchases.glitterMilestoneCoins,1000,'Add future daily pickups to recorded purchases once.');
+assert.equal(recordedPurchases.balance.coins,120,'Historical acquisition does not refill the current balance.');
+assert.deepEqual(Array.from(recordedPurchases.glitterMilestoneRewards, entry=>entry.coins),[1000]);
+const editedPurchases=markets(c.CrystalEngine.plan({...inProgress,glitterCurrentCoinsBought:0,coins:4000}))[0];
+assert.equal(editedPurchases.glitterMilestoneCoins,120,'An entered tally can correct past assumed daily purchases.');
+assert.equal(editedPurchases.balance.coins,4120,'Carried Coins do not contribute to purchase progress.');
+assert.deepEqual(Array.from(editedPurchases.glitterMilestoneRewards, entry=>entry.coins),[100]);
 
 const highestMilestone=markets(c.CrystalEngine.plan({...marketSettings,glitterMilestoneGoal:4000,
  silver:180000,gold:40000,glitterGold200:5,glitterGold500:2,glitterGold1000:2,

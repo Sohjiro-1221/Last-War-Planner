@@ -101,7 +101,7 @@ const bountyDaysLeft=(event,day)=>Math.max(0,Math.round((event.end-Math.max(day,
 
 const survivorStarShards=[10,35,85,185,335,585];
 const glitterMilestoneTargets=shopData.glitter.milestones.slice(1).map(reward=>reward.coins);
-const defaultGlitterMilestone=glitterMilestoneTargets[0];
+const defaultGlitterMilestone=1000;
 const glitterMilestoneId=amount=>'glitterMilestone'+amount;
 const selectedGlitterMilestones=cfg=>glitterMilestoneTargets.filter(amount=>amount<=(cfg.glitterMilestoneGoal??defaultGlitterMilestone));
 const vipPriorityIds=Object.fromEntries(Object.keys(shopData.vipSurvivors).map(key=>[key,survivorStarShards.map((_,star)=>'vip_'+key+'_'+star)]));
@@ -641,8 +641,10 @@ function marketOptions(state,event,cfg,progress,dailyCoins,push){
  const spendOptions=[...new Set(base?[0,base.coins]:mythicCosts)];
  const previousPackCoins=(progress.valueII||0)*80+(progress.valueIII||0)*100+
   (progress.gold200||0)*200+(progress.gold500||0)*500+(progress.gold1000||0)*1000;
- const baselineBought=previousPackCoins+dailyCoins;
- const previouslyBought=baselineBought-futureCoins(event,date(cfg.asOf));
+ const remainingDailyCoins=futureCoins(event,date(cfg.asOf));
+ const previouslyBought=progress.coinsBought??(previousPackCoins+dailyCoins-remainingDailyCoins);
+ const baselineBought=previouslyBought+remainingDailyCoins;
+ const countedDailyCoins=progress.coinsBought==null?dailyCoins:remainingDailyCoins;
  const requestedCoins=base?.coins||Math.max(0,requestedMR-priorMythics)*300;
  const remaining=Math.max(0,requestedCoins-state.k);
  const needs=[0,...milestoneGoals.map(amount=>Math.max(0,amount-baselineBought)),
@@ -682,7 +684,8 @@ function marketOptions(state,event,cfg,progress,dailyCoins,push){
    if(status==='Met')t.goals++;
    else t.miss++;
    const detail=[
-    acquired.toLocaleString('en-US')+' Coins bought this event, including '+dailyCoins.toLocaleString('en-US')+' from daily Diamond packs.',
+    acquired.toLocaleString('en-US')+' Coins bought this event.'+
+     (countedDailyCoins?' Includes '+countedDailyCoins.toLocaleString('en-US')+' from '+(progress.coinsBought==null?'':'remaining ')+'daily Diamond packs.':''),
     base?(baseBought?'Buy '+base.name+' for '+spend.toLocaleString('en-US')+' Coins.':'Save '+t.k.toLocaleString('en-US')+' Coins toward '+base.name+'.'):
      spend?'Buy '+mr+' Mythic Blueprint'+(mr===1?'':'s')+' for '+spend.toLocaleString('en-US')+' Coins.':'',
    ].filter(Boolean).join(' ');
@@ -694,7 +697,7 @@ function marketOptions(state,event,cfg,progress,dailyCoins,push){
     glitterMilestoneGoal:cfg.glitterMilestoneGoal||0,glitterMilestoneCoins:acquired,glitterMilestoneRewards:rewards,
     glitterBaseGoal:baseKey,glitterBasePurchased:baseBought?baseKey:undefined,
     glitterBaseName:base?.name,glitterBaseIcon:base?.icon,glitterBaseCost:base?.coins,
-    coinsBought:route.coins,coinsAcquired:acquired,coinsSpent:spend,dailyCoins,mr,requestedMR,requestedCoins,missingCoins,
+    coinsBought:route.coins,coinsAcquired:acquired,coinsSpent:spend,dailyCoins:countedDailyCoins,mr,requestedMR,requestedCoins,missingCoins,
     existingMythics:priorMythics,existingCoinSpend:progress.coinsSpent||0,
     additionalMythics,goldPerMythic:additionalMythics?route.gold/additionalMythics:null,
    });
@@ -888,13 +891,13 @@ function weekDate(value){
 }
 const eventProgressInputs={
  'Bounty Hunter':{bountyCurrentProgress:'bountyShots'},
- 'Glittering Market':{glitterCurrentProgress:'coinsSpent',glitterCurrentMythics:'mythics'},
+ 'Glittering Market':{glitterCurrentProgress:'coinsSpent',glitterCurrentCoinsBought:'coinsBought',glitterCurrentMythics:'mythics'},
  Bullseye:{bullCurrentProgress:'ammoUsed',bullCurrentRounds:'roundsFinished'},
  'Total Mobilization':{mobCurrentProgress:'couponsSpent',mobCurrentCoupons:'couponsOnHand',mobCurrentCouponsBought:'couponsBought'},
 };
 const eventPurchaseHistory={
  'Bounty Hunter': ['bountyPacksDate','bountyPacksToday'],
- 'Glittering Market': ['freeCoins','glitterBasePurchased'],
+ 'Glittering Market': ['freeCoins','coinsBought','glitterBasePurchased'],
  'Total Mobilization': ['mobilizationPacks','mobilizationVouchersUsed'],
 };
 function currentEventProgress(cfg,name,start,end,day){
@@ -904,7 +907,10 @@ function currentEventProgress(cfg,name,start,end,day){
  if(cfg.currentEventStatus==='none'){
   // Store limits still apply when the player has not started the reward goal.
   const purchaseKeys=new Set([...eventProgressPacks[name].map(pack=>pack.id),...(eventPurchaseHistory[name]||[])]);
-  for(const key of Object.keys(progress))if(key!=='start'&&(!purchaseKeys.has(key)||(!progress[key]&&key!=='freeCoins')))delete progress[key];
+  for(const key of Object.keys(progress)){
+   const keepZero=key==='freeCoins'||key==='coinsBought';
+   if(key!=='start'&&(!purchaseKeys.has(key)||(!progress[key]&&!keepZero)))delete progress[key];
+  }
   return Object.keys(progress).length>1?progress:undefined;
  }
  for(const [field,key] of Object.entries(eventProgressInputs[name]||{})){
