@@ -569,6 +569,7 @@ function compactRows(review=false,purchaseMatch){
    if(r.bountyBulletsShot)r.items.push('Shoot '+fmt(r.bountyBulletsShot)+' Bounty Bullets');
    if(r.bountyVoucherCount)r.items.push('Receive '+fmt(r.bountyVoucherCount)+' Bounty Vouchers');
    r.items.push(...bountyRewards(r.bountyRewards).map(reward=>'Earn '+reward));
+   if(r.bountySaving)r.items.push('Save '+fmt(r.bountySaving.bullets)+' Bounty Bullets for '+short(r.bountySaving.date));
   }
   if(r.type==='event'||r.type==='pass'){
     if(r.passVoucher)r.items.push('Use '+(r.passVoucherCount||1)+' '+r.passVoucher);
@@ -624,7 +625,12 @@ function bountyActionSteps(row,showGold,showCrystal){
  }
  const rewards=showCrystal?bountyRewards(row.bountyRewards):[];
  for(const reward of rewards)lines.push('Earn '+resourceText(reward));
- if(row.status==='Shortfall'&&row.bountyGoal>row.bountyBulletTotal){
+ if(row.bountySaving&&showCrystal){
+  const {bullets,date,shortfall,missedThisEvent}=row.bountySaving;
+  if(missedThisEvent)lines.push('Need '+resourceText(fmt(missedThisEvent)+' more Bounty Bullets')+' for this event’s 3,000-shot milestone');
+  lines.push('Save '+resourceText(fmt(bullets)+' Bounty Bullets')+' for the 3,000-shot milestone on '+esc(short(date)));
+  if(shortfall)lines.push('Need '+resourceText(fmt(shortfall)+' more Bounty Bullets')+' for the next event');
+ }else if(!row.bountySaving&&row.status==='Shortfall'&&row.bountyGoal>row.bountyBulletTotal){
   lines.push('Need '+resourceText(fmt(row.bountyGoal-row.bountyBulletTotal)+' more Bounty Bullets')+' to reach '+fmt(row.bountyGoal));
  }
  const missing=bountyPacks.filter(([key])=>row.bountyMissingPacks?.[key]).map(([key,name])=>fmt(row.bountyMissingPacks[key])+' '+name);

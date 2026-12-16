@@ -809,6 +809,7 @@ footer .creatorBadge strong{color:inherit}
 .tmOption{display:grid;grid-column:2;grid-row:1/-1;grid-template-rows:subgrid;min-width:0}
 .tmOptionHeading{display:flex;align-items:center;gap:5px}
 .tmOptionTitle{font-size:.9rem;color:#d4ffe7;white-space:nowrap}
+@media(max-width:540px){.tmOptionTitle{font-size:.8rem}}
 .tmLootList{
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));

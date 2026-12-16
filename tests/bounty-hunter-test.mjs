@@ -37,11 +37,33 @@ assert.equal(thousands.end.silver,10000);
 assert.deepEqual(resultRewards(close(thousands)),[2,4]);
 assert.deepEqual(Array.from(thousands.priorityOrder.filter(id=>/^bounty\d+$/.test(id))),['bounty1000','bounty1400']);
 
-const noGold=engine.plan({...base,bountyGoal:3000,silver:60000,gold:20000});
-assert.equal(close(noGold).bountyBulletTotal,2000);
-assert.equal(close(noGold).status,'Shortfall');
-assert.deepEqual(resultRewards(close(noGold)),[6,4]);
-assert.equal(noGold.end.gold,20000);
+const silverCycle={...base,bountyGoal:3000,silver:60000,gold:20000,
+ glitterPurchaseGoal:'none',glitterMilestoneGoal:0,glitterII:0,bullAutoBuy:false};
+const bountyRuns=plan=>plan.rows.filter(row=>row.type==='event'&&row.bountyGoal!=null);
+const noGold=engine.plan({...silverCycle,weeks:5});
+const [banked,funded]=bountyRuns(noGold);
+assert.deepEqual([banked.bountyBulletTotal,funded.bountyBulletTotal],[300,3000],
+ 'Reach the highest milestone that fits this event while leaving enough Silver and Bullets for the next one.');
+assert.equal(banked.status,'Met');
+assert.equal(banked.bountySaving.bullets,banked.balance.bountyBullets);
+assert.equal(banked.bountySaving.date,funded.date);
+assert.equal(banked.bountySaving.shortfall,0);
+assert.deepEqual(resultRewards(banked),[0,1]);
+assert.deepEqual(resultRewards(funded),[6,9]);
+assert(!noGold.rows.some(row=>row.event==='Bounty Hunter'&&row.gold>0));
+
+const repeated=engine.plan({...silverCycle,silver:1000000,weeks:13});
+assert.deepEqual(Array.from(bountyRuns(repeated),row=>row.bountyBulletTotal),[1000,3000,1000,3000]);
+const finalVisible=engine.plan({...silverCycle,weeks:1});
+assert.equal(close(finalVisible).bountySaving.date,'2027-04-04');
+assert.equal(finalVisible.end.bountyBullets,banked.bountySaving.bullets);
+const bankAll=engine.plan({...silverCycle,silver:0,weeks:5});
+assert.deepEqual(Array.from(bountyRuns(bankAll),row=>row.bountyBulletTotal),[0,3000],
+ 'Bank this event’s Bullets when even the first milestone would delay the next 3,000 shots.');
+const competingSilver=engine.plan({...base,bountyGoal:3000,silver:60000,weeks:5});
+const missedFollowUp=bountyRuns(competingSilver)[1];
+assert.equal(missedFollowUp.status,'Shortfall');
+assert(missedFollowUp.bountySaving.missedThisEvent>0,'Report when higher-ranked goals leave the planned follow-up short.');
 
 const gold=engine.plan({...base,bountyGoal:3000,bountyUseSavedGold:true,silver:60000,gold:40000});
 assert.equal(close(gold).status,'Met');

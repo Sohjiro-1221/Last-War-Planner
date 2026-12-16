@@ -506,6 +506,21 @@ function bountyDayOptions(state,event,cfg){
  return choices;
 }
 
+function bountySilverBudget(state){
+ const exchanges=Math.floor(Math.max(0,state.c-balance(state).reserve*7)/35000);
+ return state.s+Math.min(state.stock.s||0,exchanges)*5000;
+}
+
+function affordableBountyBullets(funds,remainingPacks){
+ let bullets=0;
+ for(const [index,pack] of bountyData.silverPacks.entries()){
+  const count=Math.min(remainingPacks?.[index]??pack.limit,Math.floor(funds/pack.cost));
+  bullets+=count*pack.bullets;
+  funds-=count*pack.cost;
+ }
+ return bullets;
+}
+
 function bountyClose(state,event,cfg,push){
  const run=bountyRun(state,event),progress=event.progress;
  const previous=progress?.bountyShots||0;
@@ -516,27 +531,43 @@ function bountyClose(state,event,cfg,push){
  const needIII=Math.max(0,(cfg.bountyIII||0)-(progress?.bountyValueIII||0));
  const limitII=Math.max(0,(target>300?valueII.limit:cfg.bountyII||0)-(progress?.bountyValueII||0));
  const limitIII=Math.max(0,(target>300?valueIII.limit:cfg.bountyIII||0)-(progress?.bountyValueIII||0));
- const funds=state.s+Math.min(state.stock.s||0,Math.floor(Math.max(0,state.c-balance(state).reserve*7)/35000))*5000;
+ const funds=bountySilverBudget(state);
+ const cycle=target===3000?cfg.projectBountyCycle?.(state,event):null;
+ const reachable=cycle?previous+state.bountyBullets+affordableBountyBullets(funds,[limitII,limitIII]):0;
+ const due=state.bountyFollowUp===event.deadline;
  const options=new Map();
  for(let n=0;n<=limitII;n++)for(let q=0;q<=limitIII;q++){
   const cost=n*valueII.cost+q*valueIII.cost;
   if(cost>funds)continue;
   const bullets=n*valueII.bullets+q*valueIII.bullets;
   const available=previous+state.bountyBullets+bullets;
-  const possible=goals.filter(m=>m.bullets>previous&&m.bullets<=available);
-  for(const shot of possible.length?(target===300?[possible[0].bullets]:possible.map(m=>m.bullets)):[previous]){
-   if(shot<300&&available>=300)continue;
+  const saving=cycle&&available<target;
+  const nextBullets=saving?cycle.bulletsAfterSpending(cost):0;
+  // A lower milestone may use only the Bullets that the next 3,000-shot run can spare.
+  const shootLimit=saving?Math.min(available,available+nextBullets-target):available;
+  const possible=goals.filter(m=>m.bullets>previous&&m.bullets<=shootLimit);
+  const highestShot=possible.at(-1)?.bullets??previous;
+  const shots=cycle||!possible.length?[highestShot]:possible.map(m=>m.bullets);
+  for(const shot of shots){
+   if(!cycle&&shot<300&&available>=300)continue;
+   const nextTotal=saving?Math.min(target,available-shot+nextBullets):target;
    const key=[Math.min(n,needII),Math.min(q,needIII),shot].join();
    const old=options.get(key);
-   if(!old||cost<old.cost||(cost===old.cost&&bullets>old.bullets))options.set(key,{n,q,cost,bullets,shot});
+   if(!old||nextTotal>old.nextTotal||(nextTotal===old.nextTotal&&(cost<old.cost||(cost===old.cost&&bullets>old.bullets)))){
+    options.set(key,{n,q,cost,bullets,shot,saving,nextTotal});
+   }
   }
  }
- for(const {n,q,cost,bullets,shot} of options.values()){
+ for(const {n,q,cost,bullets,shot,saving,nextTotal} of options.values()){
   const candidate=copy(state);
   if(silver(candidate,cost)===false)continue;
   const used=shot-previous;
   candidate.bountyBullets+=bullets-used;
   candidate.bountyRun=undefined;
+  const readyNext=saving&&nextTotal>=target;
+  const deferredReachable=saving&&reachable>=target;
+  const savedForTarget=readyNext&&!due&&!deferredReachable;
+  if(cycle)candidate.bountyFollowUp=readyNext?cycle.deadline:undefined;
   const missing={
    valueII:Math.max(0,needII-n),valueIII:Math.max(0,needIII-q),
    voucherV:Math.max(0,(cfg.bountyVoucherPacks||0)-run.voucherV),
@@ -545,10 +576,13 @@ function bountyClose(state,event,cfg,push){
   };
   const packPriorities={valueII:'bountyII',valueIII:'bountyIII',voucherV:'bountyVoucherPacks',goldPremium:'bountyGoldPremium',goldLuxury:'bountyGoldLuxury'};
   for(const [key,id] of Object.entries(packPriorities))recordPriority(candidate,cfg,id,!missing[key]);
-  for(const goal of goals.slice(1))recordPriority(candidate,cfg,bountyMilestoneId(goal),shot>=goal.bullets);
+  for(const goal of goals.slice(1)){
+   // Keep cheaper paths for higher priorities, but don't reward delaying a funded 3,000-shot run.
+   recordPriority(candidate,cfg,bountyMilestoneId(goal),(!deferredReachable&&shot>=goal.bullets)||(goal.bullets===target&&savedForTarget));
+  }
   const reward=bountyMilestones.findLast(m=>m.bullets<=shot)||{decoration:0,luxury:0};
   const bountyRewards={decoration:reward.decoration-rewardBefore.decoration,luxury:reward.luxury-rewardBefore.luxury};
-  const met=shot>=target&&!Object.values(missing).some(Boolean);
+  const met=(shot>=target||savedForTarget)&&!Object.values(missing).some(Boolean);
   if(!met)candidate.miss++;
   candidate.goals+=goals.filter(m=>m.bullets>previous&&m.bullets<=shot).length;
   candidate.goals+=(Math.min(n,needII)+Math.min(q,needIII))/Math.max(1,needII+needIII);
@@ -560,9 +594,13 @@ function bountyClose(state,event,cfg,push){
    const remaining=Math.max(0,(cfg[id]||0)-previousPacks);
    if(remaining)candidate.goals+=Math.min(remaining,run[key]-previousPacks)/remaining;
   }
-  push(candidate,'Shot '+used.toLocaleString('en-US')+' Bounty Bullets. '+shot.toLocaleString('en-US')+' total this event.',met?'Met':'Shortfall',
+  const missedThisEvent=saving&&(due||deferredReachable)?target-shot-candidate.bountyBullets:0;
+  const bountySaving=saving?{bullets:candidate.bountyBullets,date:cycle.date,shortfall:target-nextTotal,missedThisEvent}:undefined;
+  let detail='Shot '+used.toLocaleString('en-US')+' Bounty Bullets. '+shot.toLocaleString('en-US')+' total this event.';
+  if(bountySaving)detail+=' Save '+bountySaving.bullets.toLocaleString('en-US')+' Bounty Bullets toward the '+target.toLocaleString('en-US')+'-shot milestone on '+bountySaving.date+'.';
+  push(candidate,detail,met?'Met':'Shortfall',
    {silver:cost,bountyPacks:{valueII:n,valueIII:q},bountyMissingPacks:missing,bountyGoal:target,
-    bountyBulletsShot:used,bountyBulletTotal:shot,bountyRewards,bountyRewardTotals:{decoration:reward.decoration,luxury:reward.luxury}});
+    bountyBulletsShot:used,bountyBulletTotal:shot,bountyRewards,bountySaving,bountyRewardTotals:{decoration:reward.decoration,luxury:reward.luxury}});
  }
 }
 
@@ -974,7 +1012,7 @@ function eventPurchaseTitle(name,status,extra){
  const packs=[];
  const add=(n,label)=>{if(n>0)packs.push(n+' × '+label);};
  if(name==='Bullseye')add((extra.silver||0)/5000,'Loot Special Ammo Pack II');
- if(name==='Bounty Hunter'&&extra.bountyGoal!=null){if(extra.bountyBulletsShot)return 'Shoot '+extra.bountyBulletsShot.toLocaleString('en-US')+' Bounty Bullets';return status==='Shortfall'?'Bounty Hunter goal shortfall':'Bounty Hunter goals complete';}
+ if(name==='Bounty Hunter'&&extra.bountyGoal!=null){if(extra.bountyBulletsShot)return 'Shoot '+extra.bountyBulletsShot.toLocaleString('en-US')+' Bounty Bullets';if(extra.bountySaving)return 'Save Bounty Bullets';return status==='Shortfall'?'Bounty Hunter goal shortfall':'Bounty Hunter goals complete';}
  if(name==='Bounty Hunter'){add(extra.bountyPacks?.valueII??(extra.silver||0)/5000,'Bounty Bullet Value Pack II');add(extra.bountyPacks?.valueIII||0,'Bounty Bullet Value Pack III');}
  if(name==='Glittering Market'){const g=extra.glitterPacks||{};for(const [key,label] of [['valueII','Glitter Coin Value Pack II'],['valueIII','Glitter Coin Value Pack III'],['gold200','Premium Glitter Coin Pack'],['gold500','Luxury Glitter Coin Pack'],['gold1000','Supreme Glitter Coin Pack']])add(g[key],label);
   if(!packs.length&&extra.glitterBasePurchased)return 'Buy '+extra.glitterBaseName;
@@ -1626,6 +1664,33 @@ function plan(cfg,onProgress){
   state.c+=incomeBetween(cfg,from,to);
   state.day=to;
  }
+ if(Number(cfg.bountyGoal)===3000&&!cfg.bountyUseSavedGold){
+  const bountyPriority=cfg.priorityOrder.indexOf('bounty3000');
+  const bankShopTargets=shopPriority>=0&&shopPriority<bountyPriority;
+  const upcoming=schedule({...cfg,weeks:cfg.weeks+PRIORITY_WINDOW/(7*DAY)}).events.filter(event=>event.name==='Bounty Hunter'&&!event.skip);
+  const nextByDeadline=new Map(upcoming.slice(0,-1).map((event,index)=>[event.deadline,upcoming[index+1]]));
+  cfg.projectBountyCycle=(state,event)=>{
+   const next=nextByDeadline.get(event.deadline);
+   if(!next||next.deadline-event.deadline>PRIORITY_WINDOW)return;
+   const bulletsByCost=new Map();
+   return {
+    date:iso(next.deadline),
+    deadline:next.deadline,
+    bulletsAfterSpending(cost){
+     if(bulletsByCost.has(cost))return bulletsByCost.get(cost);
+     const projected=copy(state);
+     projected.projection=true;
+     silver(projected,cost);
+     projectShopIncome(projected,event.deadline,next.deadline,bankShopTargets);
+     const days=bountyDaysLeft(next,event.deadline);
+     projected.s+=days*bountyData.blitz.silver;
+     const bullets=days*bountyDailyBullets+affordableBountyBullets(bountySilverBudget(projected));
+     bulletsByCost.set(cost,bullets);
+     return bullets;
+    },
+   };
+  };
+ }
  function mobilizationGap(state,day,event){
   const reserveCfg=cfg.tmGoal==null?cfg:{...cfg,tmProjection:'tm'};
   const mob=mobilizationPlan(reserveCfg,event),units=mob.bundle?.units??cfg.tmPacks;
@@ -1719,7 +1784,7 @@ function plan(cfg,onProgress){
   const continuationLimit=limit;
   limit=Math.min(limit,scheduled.lastDay);
   if(!cfg.priorityOrder)return s;
-  const result=copy(s),cacheKey=[s.glitterBasePurchased,s.c,s.s,s.g,JSON.stringify(s.cashLedger),s.v,s.a,s.k,s.bountyBullets,JSON.stringify(s.bountyRun),s.pw,s.pa,s.pp,s.pm,s.tmLastMonth,s.tmLastEvent,s.monthlyPrepaid,JSON.stringify(s.resourceProgress),JSON.stringify(s.stock)].join('|');const cached=forecastCache.get(cacheKey);
+  const result=copy(s),cacheKey=[s.glitterBasePurchased,s.c,s.s,s.g,JSON.stringify(s.cashLedger),s.v,s.a,s.k,s.bountyBullets,s.bountyFollowUp,JSON.stringify(s.bountyRun),s.pw,s.pa,s.pp,s.pm,s.tmLastMonth,s.tmLastEvent,s.monthlyPrepaid,JSON.stringify(s.resourceProgress),JSON.stringify(s.stock)].join('|');const cached=forecastCache.get(cacheKey);
   if(pending.bounty&&pending.bounty.deadline<=limit)result.bountyOutlook=bountyOutlook(s,pending.bounty);
   if(vipGoals.length&&day<=limit&&(day<limit||!pending.vipClosed)){
    const forecast=copy(s);
@@ -1839,7 +1904,7 @@ function plan(cfg,onProgress){
   forecastCache.clear();
   next=settlePastDecisions(next,day);
   const unique=new Map();
-  for(const s of next){const key=[s.glitterBasePurchased,s.c,s.s,s.g,s.extraGold,s.paidGold,JSON.stringify(s.cashLedger),s.v,s.a,s.k,s.bountyBullets,JSON.stringify(s.bountyRun),s.stock.s,s.stock.g,s.stock.v,s.pw,s.pa,s.pp,s.pm,s.stock.pw,s.stock.pa,s.stock.pp,s.stock.d,s.monthlyPrepaid,JSON.stringify(s.resourceProgress),s.tmLastMonth,s.tmLastEvent,s.vipMask,s.passMet,s.passMiss,s.passGold,s.miss,s.monthMiss,s.goals,s.mr,(s.priorityMiss||[]).join(','),JSON.stringify(s.priorityMissDates||[])].join('|');const previous=unique.get(key);if(!previous||compare(s,previous)<0)unique.set(key,s);}
+  for(const s of next){const key=[s.glitterBasePurchased,s.c,s.s,s.g,s.extraGold,s.paidGold,JSON.stringify(s.cashLedger),s.v,s.a,s.k,s.bountyBullets,s.bountyFollowUp,JSON.stringify(s.bountyRun),s.stock.s,s.stock.g,s.stock.v,s.pw,s.pa,s.pp,s.pm,s.stock.pw,s.stock.pa,s.stock.pp,s.stock.d,s.monthlyPrepaid,JSON.stringify(s.resourceProgress),s.tmLastMonth,s.tmLastEvent,s.vipMask,s.passMet,s.passMiss,s.passGold,s.miss,s.monthMiss,s.goals,s.mr,(s.priorityMiss||[]).join(','),JSON.stringify(s.priorityMissDates||[])].join('|');const previous=unique.get(key);if(!previous||compare(s,previous)<0)unique.set(key,s);}
   next=Array.from(unique.values());
   if(next.length<=width)return next;
   if(cfg.allowExtraGold&&next.length>width*2){const ranked=next.slice().sort(compare).slice(0,width);const liquid=next.slice().sort((a,b)=>(b.c/7+b.g*10+b.v*5000)-(a.c/7+a.g*10+a.v*5000)||compare(a,b)).slice(0,width);next=[...new Set([...ranked,...liquid])];}
