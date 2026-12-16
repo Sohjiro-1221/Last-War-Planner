@@ -155,7 +155,7 @@
 <div class="goals hotDealGoal"><fieldset class="goal bounty"><legend class="hotDealTitle"><a class="storeGuideLink" href="https://cpt-hedge.com/guides/stores/bounty-hunter" target="_blank" rel="noopener noreferrer"><img class="goalIcon" src="assets/bountyBullet.png" alt="" width="32" height="32"> Bounty Hunter</a></legend>
 <fieldset class="spendingGoal bountySpending">
 <legend><img class="packMetaIcon" src="assets/bountyBullet.png" alt="" width="22" height="22"> Milestone Goals</legend>
-<p class="hint goalSectionHint">Set how many Bounty Bullets you plan to fire. Rewards include every milestone up to your goal.</p>
+<p class="hint goalSectionHint">Choose a milestone to target each event. Rewards include every milestone up to your goal.</p>
 <label class="check bountySpendChoice"><input name="bountyGoal" type="radio" value="1000"><span>
 <span class="bountyShotTarget"><img class="packMetaIcon" src="assets/bountyBullet.png" alt="" width="22" height="22"> 1,000 Bounty Bullets</span>
 <small class="bountyRewardTotals"><span><img class="packMetaIcon" src="assets/decorationChestUR.png" alt="" width="22" height="22"> 2 Decoration Chests</span><span><img class="packMetaIcon" src="assets/luxuryChest.png" alt="" width="22" height="22"> 1 Luxury Choice Chest</span></small>
@@ -180,11 +180,11 @@
 </span></label>
 </fieldset>
 <fieldset class="spendingGoal eventFunding">
- <legend><img class="packMetaIcon" src="assets/gold.png" alt="" width="22" height="22"> Funding</legend>
- <p class="hint goalSectionHint">Choose how to cover shortfalls for your milestone. Pack Targets use the quantities you enter below.</p>
+ <legend><img class="packMetaIcon" src="assets/gold.png" alt="" width="22" height="22"> Milestone Funding</legend>
+ <p class="hint goalSectionHint">Use Silver and saved Bullets to reach your milestone, or allow Gold to cover shortfalls.</p>
  <div class="eventFundingChoices">
-  <label class="check"><input name="bountyFunding" type="radio" value="silver" checked><span>Use Only Silver for Shortfalls</span></label>
-  <label class="check"><input name="bountyFunding" type="radio" value="gold"><span>Allow Gold for Shortfalls</span></label>
+  <label class="check"><input name="bountyFunding" type="radio" value="silver" checked><span><img class="packMetaIcon" src="assets/silver.png" alt="" width="20" height="20"> Use Only Silver or Save Bullets</span></label>
+  <label class="check"><input name="bountyFunding" type="radio" value="gold"><span><img class="packMetaIcon" src="assets/gold.png" alt="" width="20" height="20"> Use Gold to Hit Milestones</span></label>
  </div>
 </fieldset>
 <fieldset class="spendingGoal packTargets"><legend><img class="packMetaIcon" src="assets/bountyBullet.png" alt="" width="22" height="22"> Pack Targets</legend>
@@ -197,7 +197,7 @@
 <div class="goals hotDealGoal"><fieldset class="goal glitter"><legend class="hotDealTitle"><a class="storeGuideLink" href="https://cpt-hedge.com/guides/stores/glittering-market" target="_blank" rel="noopener noreferrer"><img class="goalIcon" src="assets/glitterCoin.png" alt="" width="32" height="32"> Glittering Market</a></legend>
 <fieldset class="spendingGoal glitterMilestones">
  <legend><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> Milestone Rewards</legend>
- <p class="hint goalSectionHint">Earn cumulative rewards by acquiring Glitter Coins during the event. Coins from packs and daily Diamond purchases count toward these milestones.</p>
+ <p class="hint goalSectionHint">Choose a milestone to target each event. Coin packs and daily Diamond purchases count toward this event’s cumulative rewards.</p>
  <div class="glitterMilestoneGrid">
    <label class="check glitterChoice"><input name="glitterMilestoneGoal" type="radio" value="400">
    <span class="glitterChoiceBody"><strong><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> 400 Glitter Coins</strong>
@@ -220,7 +220,7 @@
    <span class="glitterChoiceBody milestoneCardBody">
     <span class="milestoneHeading">
      <strong><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> 2,500 Glitter Coins</strong>
-     <small class="milestoneFundingNote"><span>Requires <img src="assets/gold.png" alt="" width="14" height="14"> Gold</span></small>
+     <small class="milestoneFundingNote milestoneGoldNote"><span>Requires</span><span><img src="assets/gold.png" alt="" width="14" height="14"> Gold</span></small>
     </span>
     <span class="glitterLootList" role="list">
      <span role="listitem"><img class="packMetaIcon" src="assets/heroChoice.png" alt="" width="18" height="18"> 10 Hero Choice Chests</span>
@@ -234,7 +234,7 @@
    <span class="glitterChoiceBody milestoneCardBody">
     <span class="milestoneHeading">
      <strong><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> 4,000 Glitter Coins</strong>
-     <small class="milestoneFundingNote"><span>Requires <img src="assets/gold.png" alt="" width="14" height="14"> Gold</span></small>
+     <small class="milestoneFundingNote milestoneGoldNote"><span>Requires</span><span><img src="assets/gold.png" alt="" width="14" height="14"> Gold</span></small>
     </span>
     <span class="glitterLootList" role="list">
      <span role="listitem"><img class="packMetaIcon" src="assets/heroChoice.png" alt="" width="18" height="18"> 10 Hero Choice Chests</span>
@@ -282,11 +282,11 @@
  </div>
 </fieldset>
 <fieldset class="spendingGoal eventFunding">
- <legend><img class="packMetaIcon" src="assets/gold.png" alt="" width="22" height="22"> Funding</legend>
- <p class="hint goalSectionHint">Choose how to cover shortfalls for your milestone and buying goals. Pack Targets use the quantities you enter below.</p>
+ <legend><img class="packMetaIcon" src="assets/gold.png" alt="" width="22" height="22"> Milestone &amp; Buying Funding</legend>
+ <p class="hint goalSectionHint">Use Silver for your milestone and buying goals, or allow Gold to cover shortfalls.</p>
  <div class="eventFundingChoices">
-   <label class="check"><input name="glitterFunding" type="radio" value="silver" checked><span>Use Only Silver for Shortfalls</span></label>
-   <label class="check"><input name="glitterFunding" type="radio" value="gold"><span>Allow Gold for Shortfalls</span></label>
+   <label class="check"><input name="glitterFunding" type="radio" value="silver" checked><span><img class="packMetaIcon" src="assets/silver.png" alt="" width="20" height="20"> Use Only Silver for Goals</span></label>
+   <label class="check"><input name="glitterFunding" type="radio" value="gold"><span><img class="packMetaIcon" src="assets/gold.png" alt="" width="20" height="20"> Use Gold to Meet Goals</span></label>
  </div>
 </fieldset>
 <fieldset class="spendingGoal packTargets"><legend><img class="packMetaIcon" src="assets/glitterCoin.png" alt="" width="22" height="22"> Pack Targets</legend>
@@ -297,7 +297,7 @@
 <div class="eventPanel" id="event-bullseye-panel" role="tabpanel" aria-labelledby="event-bullseye-tab" tabindex="0" hidden>
 <div class="goals hotDealGoal"><fieldset class="goal bull"><legend class="hotDealTitle"><a class="storeGuideLink" href="https://cpt-hedge.com/guides/stores/bullseye-loot" target="_blank" rel="noopener noreferrer"><img class="goalIcon" src="assets/ammo.png" alt="" width="32" height="32"> Bullseye</a></legend>
 <fieldset class="spendingGoal estimatedAmmo"><legend><img class="packMetaIcon" src="assets/ammo.png" alt="" width="22" height="22"> Milestone Goals</legend>
-<p class="hint goalSectionHint">Enter the estimated Ammo needed to reach level 20 and earn <span><img class="packMetaIcon" src="assets/mythicBlueprint.png" alt="" width="22" height="22"> 2 Mythic Blueprints</span>.</p>
+<p class="hint goalSectionHint">Choose a milestone to target each event. Estimate the Ammo needed to reach level 20 and earn <span><img class="packMetaIcon" src="assets/mythicBlueprint.png" alt="" width="22" height="22"> 2 Mythic Blueprints</span>.</p>
 <label class="check"><input name="bullAutoBuy" type="checkbox" checked><span>Buy packs as needed to reach Estimated <img class="packMetaIcon" src="assets/ammo.png" alt="Ammo" width="22" height="22"></span></label><input name="bullseyeValue" aria-label="Estimated Ammo" type="number" min="100" max="145" step="1" value="135" required><p class="hint">Choose a target from 100–145.<br><br>Average: 127 <img class="packMetaIcon" src="assets/ammo.png" alt="Ammo" width="22" height="22"><br>Worst case: 145 <img class="packMetaIcon" src="assets/ammo.png" alt="Ammo" width="22" height="22"><br> </p></fieldset>
 <fieldset class="spendingGoal packTargets"><legend><img class="packMetaIcon" src="assets/ammo.png" alt="" width="22" height="22"> Pack Targets</legend>
 <p class="hint packTargetHint">Set how many of each pack the planner should try to buy each event, even if your milestone is already covered.</p>
@@ -308,11 +308,13 @@
 <div class="goals hotDealGoal"><fieldset class="goal total"><legend class="hotDealTitle"><a class="storeGuideLink" href="https://cpt-hedge.com/guides/stores/total-mobilisation" target="_blank" rel="noopener noreferrer"><img class="goalIcon" src="assets/mobilizationCoupon.png" alt="" width="32" height="32"> Total Mobilization</a></legend>
 <fieldset class="spendingGoal tmMilestones">
  <legend><img class="packMetaIcon" src="assets/mobilizationCoupon.png" alt="" width="22" height="22"> Milestone Goals</legend>
- <p class="hint goalSectionHint">Choose how many Mobilization Coupons to buy and compare the combined rewards from Total Mobilization and Energy Loot Quest.</p>
+ <p class="hint goalSectionHint">Choose a milestone to target each event. Rewards include Total Mobilization and Energy Loot Quest.</p>
  <div class="tmMilestoneGrid">
  <label class="check tmChoice"><input name="tmGoal" type="radio" value="200">
   <span class="tmOption">
-   <span class="tmOptionHeading"><img class="packMetaIcon" src="assets/mobilizationCoupon.png" alt="" width="22" height="22"><strong class="tmOptionTitle">200 Coupons Bought</strong></span>
+   <span class="milestoneHeading">
+    <span class="tmOptionHeading"><img class="packMetaIcon" src="assets/mobilizationCoupon.png" alt="" width="22" height="22"><strong class="tmOptionTitle">200 Coupons Bought</strong></span>
+   </span>
    <span class="tmLootList" role="list">
     <span class="tmLootItem" role="listitem"><img class="packMetaIcon" src="assets/mobilizationCoupon.png" alt="" width="18" height="18">360 Coupons</span>
     <span class="tmLootItem" role="listitem"><img class="packMetaIcon" src="assets/legendaryBlueprint.png" alt="" width="18" height="18">5 Legendary Blueprints</span>
@@ -360,11 +362,11 @@
  </div>
 </fieldset>
 <fieldset class="spendingGoal eventFunding">
- <legend><img class="packMetaIcon" src="assets/gold.png" alt="" width="22" height="22"> Funding</legend>
- <p class="hint goalSectionHint">Choose how to fund your Coupon milestone. Pack Targets use the quantities you enter below.</p>
+ <legend><img class="packMetaIcon" src="assets/gold.png" alt="" width="22" height="22"> Milestone Funding</legend>
+ <p class="hint goalSectionHint">Save Vouchers to reach your milestone, or allow Gold to cover shortfalls.</p>
  <div class="eventFundingChoices">
-  <label class="check"><input name="tmFunding" type="radio" value="save"><span>Save Vouchers to Hit the Target</span></label>
-  <label class="check"><input name="tmFunding" type="radio" value="gold" checked><span>Use Gold to Make Up Shortfalls</span></label>
+  <label class="check"><input name="tmFunding" type="radio" value="save"><span><img class="packMetaIcon" src="assets/mobilizationVoucher.png" alt="" width="20" height="20"> Save Vouchers for Milestones</span></label>
+  <label class="check"><input name="tmFunding" type="radio" value="gold" checked><span><img class="packMetaIcon" src="assets/gold.png" alt="" width="20" height="20"> Use Gold to Hit Milestones</span></label>
  </div>
 </fieldset>
 <fieldset class="spendingGoal packTargets">
