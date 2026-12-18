@@ -128,6 +128,19 @@ assert(markets(bases).slice(baseIndex+1).every(row=>row.mr===5));
 assert(bases.rows.filter(row=>row.type==='event_purchase').every(row=>!row.glitterBasePurchased&&!row.glitterMilestoneRewards));
 assert(bases.rows.every(row=>row.balance.coins>=0));
 
+const milestoneReserve=markets(c.CrystalEngine.plan({
+ ...marketSettings,asOf:'2027-01-11',seasonTiming:'post',phaseWeek:3,passSeason:6,timelineSeason:6,weeks:5,
+ amethyst:160000,coins:1080,gold:100000,ammo:1000,vouchers:20,shopSilver:50,capSilver:10,bountyGoal:0,
+ glitterPurchaseGoal:'dualPropeller',glitterFunding:'silver',glitterII:6,
+ priorityOrder:['glitterMilestone1000','glitterSix','glitterBase'],
+}));
+assert.equal(milestoneReserve.length,2);
+assert(milestoneReserve.every(row=>row.glitterMilestoneCoins>=1000),'A base purchase must preserve the higher-priority acquisition milestone.');
+assert.deepEqual(Array.from(milestoneReserve,row=>row.glitterPacks.valueIII),[11,2]);
+assert.equal(milestoneReserve[0].coinsSpent,0);
+assert.equal(milestoneReserve[1].date,'2027-02-14');
+assert.equal(milestoneReserve[1].glitterBasePurchased,'dualPropeller');
+
 for(const priorityOrder of [[],['glitter5','glitter4','glitter3','glitterBase']]){
  const affordableNow=markets(c.CrystalEngine.plan({...marketSettings,weeks:5,silver:100000,ammo:1000,
   glitterMilestoneGoal:0,glitterPurchaseGoal:'enchantedFungus',priorityOrder,

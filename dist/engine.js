@@ -704,7 +704,23 @@ function marketOptions(state,event,cfg,progress,dailyCoins,push){
  const remaining=Math.max(0,requestedCoins-state.k);
  const needs=[0,...milestoneGoals.map(amount=>Math.max(0,amount-baselineBought)),
   ...spendOptions.map(cost=>Math.max(0,cost-state.k))];
- if(base&&remaining)needs.push(Math.ceil(remaining/3),Math.ceil(2*remaining/3));
+ let laterMilestoneCoins=0;
+ if(base&&remaining){
+  needs.push(Math.ceil(remaining/3),Math.ceil(2*remaining/3));
+  const next=event.nextGlitterMarket;
+  if(milestoneGoals.length&&next&&next.deadline-event.deadline<=PRIORITY_WINDOW){
+   const baseRank=cfg.priorityOrder.indexOf('glitterBase');
+   const silverCoins=data.silverPacks.reduce((sum,pack)=>sum+pack.limit*pack.coins,0);
+   const goldCoins=cfg.useGold?data.goldPacks.reduce((sum,{coins,limit})=>sum+coins*Math.min(limit,cfg['glitterGold'+coins]??limit),0):0;
+   const capacity=futureCoins(next,event.deadline)+silverCoins+goldCoins;
+   for(const amount of milestoneGoals){
+    const rank=cfg.priorityOrder.indexOf(glitterMilestoneId(amount));
+    if(rank<0||rank>=baseRank||amount>capacity)continue;
+    laterMilestoneCoins=amount;
+    needs.push(Math.max(0,remaining-amount));
+   }
+  }
+ }
  const routes=marketRoutes(state,cfg,progress,new Set(needs),!!base);
  for(const route of routes){
   const funded=fundMarketRoute(state,route,cfg);
@@ -726,7 +742,9 @@ function marketOptions(state,event,cfg,progress,dailyCoins,push){
    const purchaseMet=spend>=requestedCoins;
    if(base){
     if(baseBought)t.glitterBasePurchased=true;
-    t.savingProgress=[...state.savingProgress,{day:event.deadline,coins:baseBought?base.coins:Math.min(base.coins,t.k)}];
+     // Prioritize enough savings to complement the next milestone without front-loading the same Coins.
+     const savingsLimit=Math.max(0,base.coins-laterMilestoneCoins);
+     t.savingProgress=[...state.savingProgress,{day:event.deadline,coins:baseBought?base.coins:Math.min(savingsLimit,t.k)}];
     recordPriority(t,cfg,'glitterBase',purchaseMet);
    }
    for(const amount of milestoneGoals)recordPriority(t,cfg,glitterMilestoneId(amount),acquired>=amount);
@@ -1626,6 +1644,8 @@ function plan(cfg,onProgress){
  const tmBundle=mobilizationBundle(cfg.tmPacks,[],cfg.tmPackTargets);if(!tmBundle)throw Error('Mobilization target exceeds the available packs (67 × 500-Gold equivalents per event).');cfg.tmPacks=tmBundle.units;cfg.tmBundle=tmBundle;if(cfg.goldMode){cfg.useGold=cfg.goldMode!=='baseline';cfg.allowExtraGold=cfg.goldMode==='extra'||cfg.goldMode==='gold';}
 
  const begin=date(cfg.asOf),scheduled=schedule(cfg),events=scheduled.events,passes=passSchedule(cfg,scheduled);
+ const markets=events.filter(event=>event.name==='Glittering Market'&&!event.skip);
+ for(let i=0;i<markets.length-1;i++)markets[i].nextGlitterMarket=markets[i+1];
  cfg.cashDateCache=new Map();
 
  let states=[{savingPriority:cfg.priorityOrder?.indexOf('glitterSave'),savingProgress:[],configuredShop:!!cfg.shopTargets,shopTiming:0,diamonds:0,c:cfg.amethyst*7,s:cfg.silver,g:cfg.gold,v:cfg.vouchers,a:cfg.ammo,k:cfg.coins,bountyBullets:cfg.bountyBullets||0,pw:cfg.weeklyTakeAll||0,pa:cfg.advancedPass||0,pp:cfg.premiumPass||0,pm:cfg.monthlyPass||0,priorityMiss:cfg.priorityOrder?cfg.priorityOrder.map(()=>0):[],priorityMissDates:cfg.priorityOrder?cfg.priorityOrder.map(()=>[]):[],passMet:0,passMiss:0,passGold:0,monthlyPrepaid:-1,stock:{s:cfg.shopSilver,g:cfg.shopGold,v:cfg.shopVouchers,pw:cfg.shopWeeklyTakeAll||0,pa:cfg.shopAdvancedPass||0,pp:cfg.shopPremiumPass||0,d:cfg.shopDiamonds??80},month:month(begin),miss:0,monthMiss:0,late:0,batches:0,extraGold:0,paidGold:0,bonusGold:0,cashLedger:[],tmLastMonth:cfg.completedActions?.tmLastMonth??undefined,tmLastEvent:cfg.completedActions?.tmLastEvent?date(cfg.completedActions.tmLastEvent):undefined,optionalGoldUsed:0,goals:0,mr:0,mobilizationMR:0,log:null}];
@@ -1950,7 +1970,22 @@ function plan(cfg,onProgress){
   let earliest=earliestDifferentOutcome(candidates);
   while(earliest+PRIORITY_WINDOW<day){
    const cutoff=earliest+PRIORITY_WINDOW;
-   const preferred=candidates.reduce((best,state)=>priorityThrough(state,best,cutoff)<0?state:best);
+   const close=monthLastDay(day);
+   const openShopMonth=shopPriority>=0&&month(cutoff)===month(day)&&day<close&&close<=monthEnd;
+   let preferred;
+   if(openShopMonth){
+    // Account for the unpaid part of a monthly commitment already underway at the cutoff.
+    const income=incomeBetween(cfg,day,close);
+    const ranked=candidates.map(state=>{
+     const cost=Object.entries(monthlyNeeds(state,cfg)).reduce((sum,[key,count])=>sum+count*monthlyItems[key].cost*7,0);
+     if(state.c+income>=cost)return {state,score:state};
+     const score=copy(state);
+     score.day=cutoff;
+     recordPriority(score,cfg,'shopMonthly',false);
+     return {state,score};
+    });
+    preferred=ranked.reduce((best,entry)=>priorityThrough(entry.score,best.score,cutoff)<0?entry:best).state;
+   }else preferred=candidates.reduce((best,state)=>priorityThrough(state,best,cutoff)<0?state:best);
    // Lock the result at the old deadline, keeping alternatives for newer ones.
    candidates=candidates.filter(state=>priorityThrough(state,preferred,earliest)===0);
    earliest=earliestDifferentOutcome(candidates);
