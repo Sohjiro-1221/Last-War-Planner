@@ -199,9 +199,9 @@ reviewForm.addEventListener('change',event=>{
  if(event.target.dataset.currentPassKey||event.target.dataset.eventPackId!=null)updateDraftPurchase(event.target);
 });
 
-reviewForm.addEventListener('submit',event=>{
- event.preventDefault();
- if(!draft?.summary||refreshDraftDate())return;
+reviewForm.addEventListener('submit',event=>event.preventDefault());
+byId('confirmTodayInventory').addEventListener('click',()=>{
+ if(!draft?.summary||!reviewForm.reportValidity()||refreshDraftDate())return;
  const {days,budgets,position,vipBought,carry,eventProgress}=draft.summary;
  for(const field of [...Object.keys(update.inventory),...Object.keys(update.shop),...Object.keys(days)]){
   form.elements[field].value=reviewForm.elements[field]?.value??days[field];

@@ -835,8 +835,9 @@ for(const filter of document.querySelectorAll('.timelineFilters input'))filter.a
 function toggleRowNote(row){if(!row)return;const note=document.getElementById(row.getAttribute('aria-controls'));if(!note)return;const expanded=row.getAttribute('aria-expanded')==='true';row.setAttribute('aria-expanded',String(!expanded));note.hidden=expanded;}
 document.getElementById('timeline').addEventListener('click',e=>toggleRowNote(e.target.closest('.actionRow')));
 document.getElementById('timeline').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const row=e.target.closest('.actionRow');if(!row)return;e.preventDefault();toggleRowNote(row);});
-form.addEventListener('input',changed);form.addEventListener('change',changed);form.addEventListener('submit',e=>{
- e.preventDefault();
+form.addEventListener('input',changed);form.addEventListener('change',changed);
+form.addEventListener('submit',event=>event.preventDefault());
+for(const control of buildButtons)control.addEventListener('click',()=>{
  if(!button.disabled)build();
 });
 
