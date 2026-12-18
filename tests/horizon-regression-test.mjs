@@ -12,7 +12,7 @@ const vipOrder = ['taylor', 'shirley'].flatMap(survivor =>
   Array.from({ length: 6 }, (_, star) => 'vip_' + survivor + '_' + star)
 );
 assert.deepEqual(Array.from(planner.defaultPriorityOrder), [
-  'shopMonthly', 'tm', 'tmPackTargets', 'bull', 'glitterSix', 'glitterBase', 'glitter3', 'bountyII', 'glitter1000', 'glitterMilestone400', 'glitterMilestone1000',
+  'shopMonthly', 'tm200', 'tm400', 'tm600', 'tmPackTargets', 'bull', 'glitterSix', 'glitterBase', 'glitter3', 'bountyII', 'glitter1000', 'glitterMilestone400', 'glitterMilestone1000',
   'bountyIII', 'bounty1000', 'bounty1400', 'bounty2000',
   'pass_seasonLuxury', 'weaponTankPremium', 'weaponAirPremium', 'weaponMissilePremium', 'pass_seasonAdvanced', 'seasonPacks',
   'pass_core', 'pass_components', 'pass_parts', 'glitterIII', 'glitterPack_gold200', 'glitterPack_gold500', 'glitterPack_gold1000',
@@ -33,10 +33,14 @@ assert.equal(planner.wasDefaultPriorityOrder(previousDefaultOrder), true);
 assert.equal(planner.wasDefaultPriorityOrder(previousDefaultOrder.slice(0, -1)), false);
 assert.equal(planner.wasDefaultPriorityOrder(previousDefaultOrder.toSpliced(0, 2, 'tm', 'shopMonthly')), false);
 assert.equal(planner.wasDefaultPriorityOrder(planner.defaultPriorityOrder), false);
-const previousMarketOrder = Array.from(planner.defaultPriorityOrder).filter(id => id !== 'glitterBase');
+const previousMobilizationOrder = Array.from(planner.defaultPriorityOrder).toSpliced(1, 3, 'tm');
+assert.equal(planner.wasDefaultPriorityOrder(previousMobilizationOrder), true);
+const previousMarketOrder = previousMobilizationOrder.filter(id => id !== 'glitterBase');
 previousMarketOrder.splice(previousMarketOrder.indexOf('glitterSave'), 0, 'glitterBase');
 assert.equal(planner.wasDefaultPriorityOrder(previousMarketOrder), true);
 assert.equal(planner.wasDefaultPriorityOrder(previousMarketOrder.toSpliced(0, 2, 'tm', 'shopMonthly')), false);
+assert.deepEqual(Array.from(planner.normalizePriorities(['bull', 'tm', 'glitter3'], 600)), ['bull', 'tm200', 'tm400', 'tm600', 'glitter3']);
+assert.deepEqual(Array.from(planner.normalizePriorities(['tm400', 'bull', 'tm'], 600)), ['tm400', 'bull', 'tm200', 'tm600']);
 
 const settings = {
   asOf: '2026-11-30',

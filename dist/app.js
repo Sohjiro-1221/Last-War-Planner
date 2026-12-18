@@ -140,7 +140,9 @@ function migratePlannerSettings(settings){
  }
  let savedOrder;
  try{savedOrder=JSON.parse(settings.priorityOrder||'[]');}catch{}
- const previousMarketOrder=CrystalEngine.defaultPriorityOrder.filter(id=>id!=='glitterBase'&&!id.startsWith('glitterMilestone'));
+ const previousMarketOrder=CrystalEngine.defaultPriorityOrder
+  .filter(id=>!['glitterBase','tm400','tm600'].includes(id)&&!id.startsWith('glitterMilestone'))
+  .map(id=>id==='tm200'?'tm':id);
  const usedPreviousMarketDefault=Array.isArray(savedOrder)&&savedOrder.length===previousMarketOrder.length&&
   previousMarketOrder.every((id,index)=>id===savedOrder[index]);
  if(CrystalEngine.wasDefaultPriorityOrder(savedOrder)||usedPreviousMarketDefault)settings.priorityOrder='[]';
@@ -201,6 +203,7 @@ function config(){
  c.glitterMilestoneGoal=Number(c.glitterMilestoneGoal);
  c.glitterPackTargets={};for(const n of [200,500,1000]){c.glitterPackTargets['gold'+n]=c['glitterBuyGold'+n];c['glitterGold'+n]=c.glitterUseSavedGold?({200:5,500:2,1000:2}[n]):c['glitterBuyGold'+n];}c.glitterStoredGoldOnly=false;c.buy6=c.bountyII>0||c.bountyIII>0;
  c.tmGoal=Number(c.tmGoal);
+ c.priorityOrder=CrystalEngine.normalizePriorities(c.priorityOrder,c.tmGoal);
  c.tmMode=c.tmFunding;
  c.tmPacks=c.tmGoal/10;
  c.tmPackTargets=ShopData.mobilization.goldPacks.map((_,index)=>c['tmPack'+index]);
@@ -936,20 +939,28 @@ function priorityIcon(id,cfg){
  const mallIcon=weeklyPass?mallPassDisplay(weeklyPass.id,cfg.timelineSeason).icon:null;
  const shardIcon=id.startsWith('vip_')?ShopData.vipSurvivors[id.split('_')[1]]?.shardIcon:null;
  const marketIcon=id==='glitterBase'?ShopData.glitter.purchases[cfg.glitterPurchaseGoal]?.icon:null;
- const key=id==='bull'?'ammo':['tm','tmPackTargets'].includes(id)?'mobilizationVoucher':id==='bountyVoucherPacks'?'bountyVoucher':id.startsWith('bounty')?'bountyBullet':id.startsWith('glitter')?'glitterCoin':id==='shopMonthly'?'crystal':id==='seasonPacks'?(ShopData.seasons[cfg.weaponSeason]?.icon||'premiumPass'):id.includes('hero')?'heroChoice':id.includes('overlord')?'bondBadge':id.includes('drone')?'droneChipChoiceUR':id.includes('Advanced')?'advancedPass':id.includes('Premium')||id.includes('Luxury')?'premiumPass':id==='pass_monthly'?'monthlyPass':'weeklyTakeAll';
+ const mobilizationIcon=['tm','tm200','tm400','tm600','tmPackTargets'].includes(id)?'mobilizationVoucher':null;
+ const weaponIcon=id.startsWith('weapon')?'exclusiveWeaponShard':null;
+ const key=mobilizationIcon||weaponIcon||(id==='bull'?'ammo':id==='bountyVoucherPacks'?'bountyVoucher':id.startsWith('bounty')?'bountyBullet':id.startsWith('glitter')?'glitterCoin':id==='shopMonthly'?'crystal':id==='seasonPacks'?(ShopData.seasons[cfg.weaponSeason]?.icon||'premiumPass'):id.includes('hero')?'heroChoice':id.includes('overlord')?'bondBadge':id.includes('drone')?'droneChipChoiceUR':id.includes('Advanced')?'advancedPass':id.includes('Premium')||id.includes('Luxury')?'premiumPass':id==='pass_monthly'?'monthlyPass':'weeklyTakeAll');
  return '<img class="priorityIcon" src="'+(mallIcon||shardIcon||'assets/'+(marketIcon||key)+'.png')+'" alt="" width="22" height="22">';
 }
 function renderPriorities(){
  const c=config(),goals=CrystalEngine.priorityGoals(c),byId=new Map(goals.map(g=>[g.id,g]));
- const stored=c.priorityOrder.length?CrystalEngine.normalizePriorities(c.priorityOrder):CrystalEngine.defaultPriorityOrder;
+ const stored=c.priorityOrder.length?c.priorityOrder:CrystalEngine.defaultPriorityOrder;
  const all=[...new Set([...stored.filter(id=>typeof id==='string'),...goals.map(g=>g.id)])];
  form.elements.priorityOrder.value=JSON.stringify(all);
  const active=all.filter(id=>byId.has(id));
  document.getElementById('priorityList').innerHTML=active.map((id,index)=>'<li draggable="true" data-priority="'+esc(id)+'"><span class="priorityGrip" aria-hidden="true">⠿</span><span class="priorityNumber">'+(index+1)+'</span><span class="priorityName">'+priorityIcon(id,c)+' '+esc(byId.get(id).label.replace(/\bMR\b/g,'Mythic Blueprints'))+'</span><button type="button" data-move="-1" aria-label="Move '+esc(byId.get(id).label)+' up"'+(index===0?' disabled':'')+'>↑</button><button type="button" data-move="1" aria-label="Move '+esc(byId.get(id).label)+' down"'+(index===active.length-1?' disabled':'')+'>↓</button></li>').join('');
 }
 function reorderPriority(id,target,after=false){
- const available=new Set(CrystalEngine.priorityGoals(config()).map(g=>g.id)),all=config().priorityOrder,active=all.filter(x=>available.has(x));if(id===target||!active.includes(id)||!active.includes(target))return;
- active.splice(active.indexOf(id),1);active.splice(active.indexOf(target)+(after?1:0),0,id);form.elements.priorityOrder.value=JSON.stringify([...active,...all.filter(x=>!available.has(x))]);changed();document.getElementById('priorityStatus').textContent='Priority order saved. Rebuild the timeline to apply it.';
+ const c=config(),available=new Set(CrystalEngine.priorityGoals(c).map(g=>g.id));
+ const all=c.priorityOrder,active=all.filter(key=>available.has(key));
+ if(id===target||!active.includes(id)||!active.includes(target))return;
+ active.splice(active.indexOf(id),1);
+ active.splice(active.indexOf(target)+(after?1:0),0,id);
+ let index=0;
+ form.elements.priorityOrder.value=JSON.stringify(all.map(key=>available.has(key)?active[index++]:key));
+ changed();document.getElementById('priorityStatus').textContent='Priority order saved. Rebuild the timeline to apply it.';
 }
 const priorityList=document.getElementById('priorityList');let draggedPriority=null;
 priorityList.addEventListener('dragstart',e=>{if(touchPriorityDrag){e.preventDefault();return;}const row=e.target.closest('[data-priority]');if(!row)return;draggedPriority=row.dataset.priority;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',draggedPriority);row.classList.add('dragging');});

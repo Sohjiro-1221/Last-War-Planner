@@ -104,9 +104,14 @@ const glitterMilestoneTargets=shopData.glitter.milestones.slice(1).map(reward=>r
 const defaultGlitterMilestone=1000;
 const glitterMilestoneId=amount=>'glitterMilestone'+amount;
 const selectedGlitterMilestones=cfg=>glitterMilestoneTargets.filter(amount=>amount<=(cfg.glitterMilestoneGoal??defaultGlitterMilestone));
+const mobilizationMilestones=[200,400,600];
+const mobilizationMilestoneId=amount=>'tm'+amount;
+const mobilizationMilestoneIds=mobilizationMilestones.map(mobilizationMilestoneId);
+const isMobilizationMilestone=id=>id==='tm'||mobilizationMilestoneIds.includes(id);
+const selectedMobilizationMilestones=target=>mobilizationMilestones.filter(amount=>amount<=target);
 const vipPriorityIds=Object.fromEntries(Object.keys(shopData.vipSurvivors).map(key=>[key,survivorStarShards.map((_,star)=>'vip_'+key+'_'+star)]));
 const defaultPriorityOrder=[
- 'shopMonthly','tm','tmPackTargets','bull','glitterSix','glitterBase','glitter3','bountyII','glitter1000','glitterMilestone400','glitterMilestone1000',
+ 'shopMonthly',...mobilizationMilestoneIds,'tmPackTargets','bull','glitterSix','glitterBase','glitter3','bountyII','glitter1000','glitterMilestone400','glitterMilestone1000',
  'bountyIII','bounty1000','bounty1400','bounty2000',
  'pass_seasonLuxury','weaponTankPremium','weaponAirPremium','weaponMissilePremium','pass_seasonAdvanced','seasonPacks',
  'pass_core','pass_components','pass_parts','glitterIII','glitterPack_gold200','glitterPack_gold500','glitterPack_gold1000',
@@ -114,7 +119,8 @@ const defaultPriorityOrder=[
  'pass_dronePremium','pass_droneAdvanced','pass_overlordPremium','pass_overlordAdvanced','pass_heroPremium','pass_heroAdvanced',
  'pass_monthly','pass_takeAll','pass_coin','pass_exp',...vipPriorityIds.taylor,...vipPriorityIds.shirley,
 ];
-const previousMarketPriorityOrder=defaultPriorityOrder.filter(id=>id!=='glitterBase');
+const previousMobilizationPriorityOrder=defaultPriorityOrder.flatMap(id=>id==='tm200'?['tm']:isMobilizationMilestone(id)?[]:[id]);
+const previousMarketPriorityOrder=previousMobilizationPriorityOrder.filter(id=>id!=='glitterBase');
 previousMarketPriorityOrder.splice(previousMarketPriorityOrder.indexOf('glitterSave'),0,'glitterBase');
 const previousDefaultPriorityOrder=[
  'shopMonthly','tm','tmPackTargets','bull','glitterSix','glitter3','bountyII',
@@ -127,11 +133,14 @@ const previousDefaultPriorityOrder=[
  ...vipPriorityIds.taylor,...vipPriorityIds.shirley,
 ];
 function wasDefaultPriorityOrder(order){
- return Array.isArray(order)&&[previousDefaultPriorityOrder,previousMarketPriorityOrder]
+ return Array.isArray(order)&&[previousDefaultPriorityOrder,previousMarketPriorityOrder,previousMobilizationPriorityOrder]
   .some(previous=>order.length===previous.length&&previous.every((id,index)=>id===order[index]));
 }
-function normalizePriorities(order){
+function normalizePriorities(order,tmGoal){
+ const missingMobilizationIds=mobilizationMilestoneIds.filter(id=>!order.includes(id));
  return order.flatMap(id=>{
+  if(id==='tm'&&tmGoal!=null)return missingMobilizationIds;
+  if(isMobilizationMilestone(id)&&tmGoal==null)return 'tm';
   if(/^seasonPack[1-4]$/.test(id))return 'seasonPacks';
   if(id==='vip_taylor'||id==='vip_shirley')return vipPriorityIds[id.slice(4)];
   return id;
@@ -141,8 +150,11 @@ function priorityGoals(cfg){
  const result=[...(cfg.shopTargets&&Object.values(cfg.shopTargets).some(n=>n>0)?[{id:'shopMonthly',label:'Crystal Shop Monthly Purchases'}]:[]),{id:'bull',label:'Bullseye — 2 Mythic Blueprints'},{id:'tm',label:'Total Mobilization — '+({save:'Save for Mythics (No Gold)',gold:'Monthly Mythics (Gold)','600':'All Milestones',all:'Everything'}[cfg.tmMode]||'Monthly Mythics (Gold)')+' — 5 Mythic Blueprints'},{id:'glitterSix',label:'Glittering Market — six Value II packs'},{id:'glitter3',label:'Glittering Market — 3 Mythic Blueprints'}];
  if(cfg.tmGoal!=null){
   const milestone=result.findIndex(goal=>goal.id==='tm');
-  result[milestone].label='Total Mobilization — Buy '+cfg.tmGoal+' Coupons';
-  if(cfg.tmPackTargets?.some(Boolean))result.splice(milestone+1,0,{id:'tmPackTargets',label:'Total Mobilization — Pack Targets'});
+  const milestones=selectedMobilizationMilestones(cfg.tmGoal).map(amount=>({
+   id:mobilizationMilestoneId(amount),label:'Total Mobilization — Buy '+amount+' Mobilization Coupons',
+  }));
+  if(cfg.tmPackTargets?.some(Boolean))milestones.push({id:'tmPackTargets',label:'Total Mobilization — Pack Targets'});
+  result.splice(milestone,1,...milestones);
  }
  if(cfg.bountyII!=null){if(cfg.bountyII)result.push({id:'bountyII',label:'Bounty Bullet Value Pack II — '+cfg.bountyII});if(cfg.bountyIII)result.push({id:'bountyIII',label:'Bounty Bullet Value Pack III — '+cfg.bountyIII});}else if(cfg.buy6||cfg.buy5)result.push({id:'bounty',label:'Bounty Hunter packs'});if(cfg.glitterII!=null){const i=result.findIndex(g=>g.id==='glitterSix');if(cfg.glitterII>0)result[i].label='Glitter Coin Value Pack II — '+cfg.glitterII;else result.splice(i,1);if(cfg.glitterIII>0)result.push({id:'glitterIII',label:'Glitter Coin Value Pack III — '+cfg.glitterIII});}else if(cfg.glitterSix===false)result.splice(result.findIndex(g=>g.id==='glitterSix'),1);
  if(cfg.bountyGoal!=null){
@@ -205,7 +217,12 @@ function vipTimingDifference(a,b){
 }
 function mobilizationOutlookDifference(a,b,index,cutoff=Infinity){
  const left=a.nextMobilization,right=b.nextMobilization;
- return left?.index===index&&right?.index===index&&left.day<=cutoff&&right.day<=cutoff?left.gap-right.gap:0;
+ if(left?.index!==index||right?.index!==index||left.day>cutoff||right.day>cutoff)return 0;
+ for(let i=0;i<left.gaps.length;i++){
+  const difference=left.gaps[i]-right.gaps[i];
+  if(difference)return difference;
+ }
+ return 0;
 }
 function bountyOutlookDifference(a,b,index,cutoff=Infinity){
  const left=a.bountyOutlook,right=b.bountyOutlook;
@@ -743,6 +760,18 @@ function marketOptions(state,event,cfg,progress,dailyCoins,push){
  }
 }
 
+function recordMobilizationPriorities(state,cfg,mob,status,extra){
+ if(!mob.modern){
+  recordPriority(state,cfg,'tm',status==='Met'||status==='Saving');
+  return;
+ }
+ const bought=extra.mobilizationPurchaseProgress?.bought??mob.bought;
+ for(const amount of selectedMobilizationMilestones(mob.target)){
+  recordPriority(state,cfg,mobilizationMilestoneId(amount),status==='Saving'||bought>=amount);
+ }
+ recordPriority(state,cfg,'tmPackTargets',!extra.mobilizationMissingPacks?.some(Boolean));
+}
+
 function options(s,event,cfg){
  const mob=event.name==='Total Mobilization'?mobilizationPlan(cfg,event):null;
  const progress=event.progress||{},priorMythics=progress.mythics||0,priorCoinSpend=progress.coinsSpent||0;
@@ -755,7 +784,7 @@ function options(s,event,cfg){
    glitterIII:Math.max(0,(cfg.glitterIII||0)-(progress.valueIII||0)),
    glitterPackTargets:Object.fromEntries(Object.entries(cfg.glitterPackTargets||{}).map(([key,count])=>[key,Math.max(0,count-(progress[key]||0))]))};
  }
- const out=[], push=(t,detail,status,extra={})=>{if(!event.skip){if(event.name==='Bullseye')recordPriority(t,cfg,'bull',status==='Met');if(mob){recordPriority(t,cfg,'tm',(mob.modern?extra.mobilizationMilestoneMet:status==='Met')||status==='Saving');if(mob.modern)recordPriority(t,cfg,'tmPackTargets',!extra.mobilizationMissingPacks?.some(Boolean));}if(event.name==='Bounty Hunter'&&cfg.bountyGoal==null){if(cfg.bountyII!=null){recordPriority(t,cfg,'bountyII',(extra.bountyPacks?.valueII||0)>=cfg.bountyII);recordPriority(t,cfg,'bountyIII',(extra.bountyPacks?.valueIII||0)>=(cfg.bountyIII||0));}else recordPriority(t,cfg,'bounty',status==='Met'||status==='Not targeted');}if(event.name==='Glittering Market'&&cfg.glitterPurchaseGoal==null){if(cfg.glitterBuyGoal)recordPriority(t,cfg,'glitterBuy',(extra.coinsAcquired||0)>=cfg.glitterBuyGoal);if(cfg.glitterCustomGoal)recordPriority(t,cfg,'glitterCustom',(extra.coinsSpent||0)>=cfg.glitterCustomGoal);for(const key of ['gold200','gold500','gold1000'])if(cfg.glitterPackTargets?.[key])recordPriority(t,cfg,'glitterPack_'+key,(extra.glitterPacks?.[key]||0)>=cfg.glitterPackTargets[key]);recordPriority(t,cfg,'glitterSix',(extra.glitterPacks?.valueII||0)>=(cfg.glitterII??(cfg.glitterSix===false?0:6)));recordPriority(t,cfg,'glitterIII',(extra.glitterPacks?.valueIII||0)>=(cfg.glitterIII||0));recordPriority(t,cfg,'glitter3',(extra.mr||0)+priorMythics>=3);if(cfg.reward1000)recordPriority(t,cfg,'glitter1000',(extra.coinsSpent||0)+priorCoinSpend>=1000);if(cfg.mr4)recordPriority(t,cfg,'glitter4',(extra.mr||0)+priorMythics>=4);if(cfg.mr5)recordPriority(t,cfg,'glitter5',(extra.mr||0)+priorMythics>=5);}}if(mob&&!mob.modern&&status==='Met'){
+ const out=[], push=(t,detail,status,extra={})=>{if(!event.skip){if(event.name==='Bullseye')recordPriority(t,cfg,'bull',status==='Met');if(mob)recordMobilizationPriorities(t,cfg,mob,status,extra);if(event.name==='Bounty Hunter'&&cfg.bountyGoal==null){if(cfg.bountyII!=null){recordPriority(t,cfg,'bountyII',(extra.bountyPacks?.valueII||0)>=cfg.bountyII);recordPriority(t,cfg,'bountyIII',(extra.bountyPacks?.valueIII||0)>=(cfg.bountyIII||0));}else recordPriority(t,cfg,'bounty',status==='Met'||status==='Not targeted');}if(event.name==='Glittering Market'&&cfg.glitterPurchaseGoal==null){if(cfg.glitterBuyGoal)recordPriority(t,cfg,'glitterBuy',(extra.coinsAcquired||0)>=cfg.glitterBuyGoal);if(cfg.glitterCustomGoal)recordPriority(t,cfg,'glitterCustom',(extra.coinsSpent||0)>=cfg.glitterCustomGoal);for(const key of ['gold200','gold500','gold1000'])if(cfg.glitterPackTargets?.[key])recordPriority(t,cfg,'glitterPack_'+key,(extra.glitterPacks?.[key]||0)>=cfg.glitterPackTargets[key]);recordPriority(t,cfg,'glitterSix',(extra.glitterPacks?.valueII||0)>=(cfg.glitterII??(cfg.glitterSix===false?0:6)));recordPriority(t,cfg,'glitterIII',(extra.glitterPacks?.valueIII||0)>=(cfg.glitterIII||0));recordPriority(t,cfg,'glitter3',(extra.mr||0)+priorMythics>=3);if(cfg.reward1000)recordPriority(t,cfg,'glitter1000',(extra.coinsSpent||0)+priorCoinSpend>=1000);if(cfg.mr4)recordPriority(t,cfg,'glitter4',(extra.mr||0)+priorMythics>=4);if(cfg.mr5)recordPriority(t,cfg,'glitter5',(extra.mr||0)+priorMythics>=5);}}if(mob&&!mob.modern&&status==='Met'){
    const reward=mobilizationRewards(mob.bundle.units,mob.previous,mob.onHand),couponsTotal=mob.previous+reward.spend;
    t.mobilizationMR+=reward.mr;
    extra={...extra,mr:reward.mr,mobilizationPacks:mob.bundle.counts,couponsPurchased:reward.purchased,couponBonuses:reward.bonus,
@@ -1060,8 +1089,9 @@ function mobilizationReady(state,event,cycles=2){
 
 const mobilizationPlanCache=new WeakMap();
 function goalMobilizationPlan(cfg,event,progress,bought,previous){
- const target=cfg.tmProjection==='tmPackTargets'?0:cfg.tmGoal;
- const targets=cfg.tmProjection==='tm'?[]:cfg.tmPackTargets||[];
+ const projection=cfg.tmProjection;
+ const target=projection==='tmPackTargets'?0:projection?Number(projection.slice(2)):cfg.tmGoal;
+ const targets=projection&&projection!=='tmPackTargets'?[]:cfg.tmPackTargets||[];
  const key=[target,targets.join(','),cfg.tmMode].join(':');
  const cache=mobilizationPlanCache.get(event)||new Map();
  if(cache.has(key))return cache.get(key);
@@ -1070,18 +1100,21 @@ function goalMobilizationPlan(cfg,event,progress,bought,previous){
  const claim=shopData.mobilization.milestones.filter(m=>m.reward==='coupons'&&m.spend<=previous).reduce((sum,m)=>sum+m.quantity,0);
  const onHand=Math.max(progress?.couponsOnHand||0,bought?bought+claim-previous:0);
  const unitsRequired=Math.max(0,Math.ceil((target-bought)/10));
+ const milestones=selectedMobilizationMilestones(target).reverse();
  const alternatives=new Map();
  for(const bundle of mobilizationBundles(used).sort(bundleCostOrder)){
   const milestoneMet=bundle.units>=unitsRequired;
   const missing=needed.map((count,i)=>Math.max(0,count-bundle.counts[i]));
   const covered=needed.reduce((sum,count,i)=>sum+count-missing[i],0);
-  const outcome=Number(milestoneMet)+':'+covered;
+  // Save mode keeps the cheapest pack-target options while saving for the selected milestone.
+  const reached=cfg.tmMode==='save'&&!milestoneMet?0:milestones.find(amount=>amount<=bought+bundle.units*10)||0;
+  const outcome=reached+':'+covered;
   if(!alternatives.has(outcome))alternatives.set(outcome,{...bundle,milestoneMet,missing,covered});
  }
  const packCount=needed.reduce((sum,count)=>sum+count,0);
- const bundle=alternatives.get('1:'+packCount);
+ const bundle=alternatives.get(target+':'+packCount);
  const voucherLimit=Math.max(0,(cfg.tmMode==='save'?67:20)-(progress?.mobilizationVouchersUsed||0));
- const cycles=Math.max(1,Math.ceil(target/200));
+ const cycles=Math.max(1,Math.ceil(cfg.tmGoal/200));
  const result={modern:true,bundle,alternatives:[...alternatives.values()].reverse(),target,needed,unitsRequired,previous,bought,onHand,voucherLimit,cycles,packCount};
  if(event){cache.set(key,result);mobilizationPlanCache.set(event,cache);}
  return result;
@@ -1587,7 +1620,7 @@ function plan(cfg,onProgress){
  }
  if(requestedPriorityOrder||cfg.tmGoal!=null||cfg.bountyGoal!=null||cfg.glitterPurchaseGoal!=null||Object.keys(cfg.vipTargets||{}).length){
   const available=priorityGoals(cfg).map(goal=>goal.id);
-  const selected=normalizePriorities(requestedPriorityOrder||[]);
+  const selected=normalizePriorities(requestedPriorityOrder||[],cfg.tmGoal);
   cfg.priorityOrder=[...new Set([...selected.filter(id=>available.includes(id)),...available])];
  }else cfg.priorityOrder=null;
  const tmBundle=mobilizationBundle(cfg.tmPacks,[],cfg.tmPackTargets);if(!tmBundle)throw Error('Mobilization target exceeds the available packs (67 × 500-Gold equivalents per event).');cfg.tmPacks=tmBundle.units;cfg.tmBundle=tmBundle;if(cfg.goldMode){cfg.useGold=cfg.goldMode!=='baseline';cfg.allowExtraGold=cfg.goldMode==='extra'||cfg.goldMode==='gold';}
@@ -1605,7 +1638,7 @@ function plan(cfg,onProgress){
   vipPriorityIds[key].some(id=>cfg.priorityOrder?.includes(id))).map(key=>vipRoute(cfg,key));
  const vipGoals=vipRoutes.flatMap(route=>route.milestones.map(goal=>({...goal,route}))).sort((a,b)=>a.index-b.index);
  if(vipGoals.length)cfg.vipCashCapacity=vipCashCapacity(cfg,begin,monthEnd);
- const mobilizationId='tm',mobilizationPriority=cfg.priorityOrder?.indexOf(mobilizationId)??-1;
+ const mobilizationPriorities=(cfg.priorityOrder||[]).flatMap((id,index)=>isMobilizationMilestone(id)?[{id,index}]:[]);
  const visibleMobilizations=events.filter(event=>event.name==='Total Mobilization'&&!event.skip);
  cfg.energyWindows=events.filter(event=>event.name==='Total Mobilization'&&event.end>=begin)
   .map(event=>({...event,priorPaid:cfg.completedActions?.energyPaid?.[iso(event.start)]||0}));
@@ -1614,7 +1647,7 @@ function plan(cfg,onProgress){
  cfg.focusVipEnergy=cfg.vipTimeWithMobilization===true&&cfg.allowExtraGold&&vipGoals.length>0&&cfg.energyWindows.length>0;
  if(cfg.focusVipEnergy)energyPoints(states[0],cfg);
  // Keep one projected rotation available beyond the visible schedule without adding rows or spending to it.
- const nextMobilization=cfg.boundedForecast&&mobilizationPriority>=0&&events.length?
+ const nextMobilization=cfg.boundedForecast&&mobilizationPriorities.length&&events.length?
   schedule({...cfg,weeks:cfg.weeks+4}).events.find(event=>event.name==='Total Mobilization'&&event.deadline>monthEnd):null;
 
  function outlook(s,day){
@@ -1691,9 +1724,8 @@ function plan(cfg,onProgress){
    };
   };
  }
- function mobilizationGap(state,day,event){
-  const reserveCfg=cfg.tmGoal==null?cfg:{...cfg,tmProjection:'tm'};
-  const mob=mobilizationPlan(reserveCfg,event),units=mob.bundle?.units??cfg.tmPacks;
+ function mobilizationGap(state,event,projectCfg){
+  const mob=mobilizationPlan(projectCfg,event),units=mob.bundle?.units??mob.unitsRequired??cfg.tmPacks;
   const exchanges=Math.floor(state.c/35000);
   if(cfg.tmMode==='save'){
    if(event&&!mobilizationReady(state,event,mob.cycles))return 0;
@@ -1705,11 +1737,11 @@ function plan(cfg,onProgress){
   const maxExchanges=Math.min(exchanges,state.stock.g+availableVouchers);
   return Math.max(0,units-vouchers-Math.floor(state.g/500)-maxExchanges)*500;
  }
- function projectMobilization(state,cutoff,monthClosed,pendingEvent,checkVisible=false){
+ function projectMobilization(state,cutoff,monthClosed,pendingEvent,checkVisible,{id,index}){
   const hidden=nextMobilization&&nextMobilization.deadline<=cutoff?nextMobilization:null;
   if(!hidden&&!checkVisible)return;
-  const visible=[],bankShop=shopPriority>=0&&shopPriority<mobilizationPriority;
-  const projectCfg={...cfg,priorityOrder:[mobilizationId],tmProjection:'tm'};
+  const visible=[],bankShop=shopPriority>=0&&shopPriority<index;
+  const projectCfg={...cfg,priorityOrder:[id],tmProjection:id};
   let t=copy(state),from=state.day;
   t.projection=true;
   // Spend resources on earlier events first so the same Gold, vouchers and budgets are never counted twice.
@@ -1721,7 +1753,7 @@ function plan(cfg,onProgress){
    const funded=options(t,event,projectCfg).sort(compare)[0];
    if(checkVisible){
     const missed=funded.priorityMiss[0]>0;
-    const gap=missed||cfg.tmMode==='save'?mobilizationGap(t,event.deadline,event):0;
+    const gap=missed||cfg.tmMode==='save'?mobilizationGap(t,event,projectCfg):0;
     visible.push(missed?Math.max(500,gap):gap);
    }
    t=funded;
@@ -1730,27 +1762,43 @@ function plan(cfg,onProgress){
   if(!hidden)return {visible};
   const day=hidden.deadline;
   projectShopIncome(t,from,day,bankShop,monthClosed?state.day:null);
-  let gap=mobilizationGap(t,day,hidden);
+  let gap=mobilizationGap(t,hidden,projectCfg);
   if(gap&&cfg.allowExtraGold&&cfg.tmMode!=='save'){
    t.priorityMiss=[0];t.priorityMissDates=[[]];
    // A hidden purchase may use future cash budgets, but cannot schedule unshown top-ups before the cutoff.
    const funded=options(t,hidden,{...projectCfg,cashEarliest:monthEnd+DAY}).sort(compare)[0];
-   gap=funded.priorityMiss[0]?cfg.tmPacks*500+gap:funded.paidGold-t.paidGold;
+   const mob=mobilizationPlan(projectCfg,hidden);
+   gap=funded.priorityMiss[0]?(mob.bundle?.units??mob.unitsRequired??cfg.tmPacks)*500+gap:funded.paidGold-t.paidGold;
   }
-  return {index:mobilizationPriority,day,gap,visible};
+  return {day,gap,visible};
+ }
+
+ function futureMobilization(state,cutoff,monthClosed,pendingEvent){
+  if(!nextMobilization||nextMobilization.deadline>cutoff)return;
+  // Visible milestones take precedence over reserving for the unshown event.
+  return {
+   index:Math.max(mobilizationPriorities.at(-1).index,cfg.priorityOrder.indexOf('tmPackTargets')),
+   day:nextMobilization.deadline,
+   gaps:mobilizationPriorities.map(priority=>projectMobilization(state,cutoff,monthClosed,pendingEvent,false,priority).gap),
+  };
  }
 
  function keepsMobilizationReserve(before,after,rank,decisionDay,monthClosed){
-  if(mobilizationPriority<0||rank<=mobilizationPriority)return true;
+  const higher=mobilizationPriorities.filter(priority=>priority.index<rank);
+  if(!higher.length)return true;
   const cutoff=decisionDay+PRIORITY_WINDOW;
   const visible=visibleMobilizations.some(event=>event.deadline>before.day&&event.deadline<=cutoff);
   if(!visible&&(!nextMobilization||nextMobilization.deadline>cutoff))return true;
-  const saved=projectMobilization(before,cutoff,monthClosed,null,visible);
-  const spent=projectMobilization(after,cutoff,monthClosed,null,visible);
-  for(let i=0;i<saved.visible.length;i++){
-   if(spent.visible[i]!==saved.visible[i])return spent.visible[i]<saved.visible[i];
+  for(const priority of higher){
+   const saved=projectMobilization(before,cutoff,monthClosed,null,visible,priority);
+   const spent=projectMobilization(after,cutoff,monthClosed,null,visible,priority);
+   for(let i=0;i<saved.visible.length;i++){
+    if(spent.visible[i]!==saved.visible[i])return spent.visible[i]<saved.visible[i];
+   }
+   const difference=(spent.gap??0)-(saved.gap??0);
+   if(difference)return difference<0;
   }
-  return (spent.gap??0)<=(saved.gap??0);
+  return true;
  }
 
  function bountyOutlook(s,event){
@@ -1801,13 +1849,14 @@ function plan(cfg,onProgress){
    }
    result.vipProgress=forecast.vipProgress;
   }
-  result.nextMobilization=cached?cached.nextMobilization:projectMobilization(s,continuationLimit,pending.monthClosed,pending.event);
+  result.nextMobilization=cached?cached.nextMobilization:futureMobilization(s,continuationLimit,pending.monthClosed,pending.event);
   if(cached){
    for(let i=0;i<cached.misses.length;i++){result.priorityMiss[i]+=cached.misses[i].length;result.priorityMissDates[i].push(...cached.misses[i]);}
    result.savingProgress=[...s.savingProgress,...cached.savings];
    return result;
   }
-  let checkedPriorities=0;for(const id of cfg.priorityOrder){
+  const checkedPriorities=new Set();
+  for(const id of cfg.priorityOrder){
    if(id==='shopMonthly'&&cfg.shopTargets){
      const shop=copy(s);
      shop.projection=true;
@@ -1823,12 +1872,17 @@ function plan(cfg,onProgress){
      }
      continue;
     }
-   if(cfg.allowExtraGold&&cfg.goldMode!=='gold'&&((id==='tm'&&cfg.tmMode!=='save')||id.startsWith('pass_')||id.startsWith('weapon')))continue;
+   const mobilizationMilestone=isMobilizationMilestone(id);
+   if(cfg.allowExtraGold&&cfg.goldMode!=='gold'&&((mobilizationMilestone&&cfg.tmMode!=='save')||id.startsWith('pass_')||id.startsWith('weapon')))continue;
    if(cfg.bountyGoal!=null&&(id==='bountyVoucherPacks'||id.startsWith('bountyGold')||(pending.bounty&&id.startsWith('bounty'))))continue;
    if(id==='glitterBase'&&s.glitterBasePurchased)continue;
-   const name=id==='tm'||id==='tmPackTargets'?'Total Mobilization':id==='bull'?'Bullseye':id.startsWith('bounty')&&!id.startsWith('bountyGold')?'Bounty Hunter':id.startsWith('glitter')?'Glittering Market':null;
+   const name=mobilizationMilestone||id==='tmPackTargets'?'Total Mobilization':id==='bull'?'Bullseye':id.startsWith('bounty')&&!id.startsWith('bountyGold')?'Bounty Hunter':id.startsWith('glitter')?'Glittering Market':null;
+   const group=mobilizationMilestone?'tm':id;
+   if(checkedPriorities.size>=3&&!checkedPriorities.has(group))continue;
    const jobs=name?events.filter(ev=>ev.name===name&&!ev.skip&&(ev.deadline>day||ev===pending.event)&&ev.deadline<=limit).map(ev=>({day:ev.deadline,ev})):passes.items.filter(p=>(p.priorityKey||'pass_'+p.id)===id&&(p.day>day||pending.passes?.includes(p))&&p.day<=limit).map(p=>({day:p.day,p}));
-   if(!jobs.length)continue;let t=copy(s),last=day;const pc={...cfg,priorityOrder:[id]};
+   if(!jobs.length)continue;
+   checkedPriorities.add(group);
+   let t=copy(s),last=day;const pc={...cfg,priorityOrder:[id]};
    t.projection=true;
    if(name==='Total Mobilization')pc.tmProjection=id;
    if(name==='Bounty Hunter'&&cfg.bountyII!=null){
@@ -1880,7 +1934,10 @@ function plan(cfg,onProgress){
     const choices=job.ev?options(t,job.ev,pc):job.p.frequency==='30 days'&&t.monthlyPrepaid===job.day?[t]:passOptions(t,job.p,pc);choices.sort(compare);t=choices[0];last=job.day;
      if(id==='glitterBase'&&t.glitterBasePurchased)break;
    }
-    const index=cfg.priorityOrder.indexOf(id);result.priorityMiss[index]+=(t.priorityMiss[0]||0);result.priorityMissDates[index].push(...(t.priorityMissDates[0]||[]));if(id==='glitterSave'||id==='glitterBase')result.savingProgress=[...s.savingProgress,...t.savingProgress];if(++checkedPriorities>=3)break;
+    const index=cfg.priorityOrder.indexOf(id);
+    result.priorityMiss[index]+=t.priorityMiss[0]||0;
+    result.priorityMissDates[index].push(...(t.priorityMissDates[0]||[]));
+    if(id==='glitterSave'||id==='glitterBase')result.savingProgress=[...s.savingProgress,...t.savingProgress];
   }
   forecastCache.set(cacheKey,{
    nextMobilization:result.nextMobilization,
@@ -1981,7 +2038,7 @@ function plan(cfg,onProgress){
  let best;
  if(nextMobilization){
   const cutoff=monthEnd+PRIORITY_WINDOW,monthClosed=monthEnd===monthLastDay(monthEnd);
-  const ranked=states.map(state=>({state,order:{...state,nextMobilization:projectMobilization(state,cutoff,monthClosed)}}));
+  const ranked=states.map(state=>({state,order:{...state,nextMobilization:futureMobilization(state,cutoff,monthClosed)}}));
   ranked.sort((a,b)=>compare(a.order,b.order));
   best=ranked[0].state;
  }else{
