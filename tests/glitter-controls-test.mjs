@@ -123,7 +123,7 @@ const baseRow=markets(bases)[baseIndex];
 assert.equal(baseRow.coinsSpent,4000);
 assert.equal(baseRow.mr,0);
 assert.equal(markets(bases).filter(row=>row.glitterBasePurchased).length,1);
-assert(markets(bases).slice(0,baseIndex).every(row=>row.coinsSpent===0));
+assert(markets(bases).slice(0,baseIndex).every(row=>row.coinsSpent===0&&row.status==='Saving'));
 assert(markets(bases).slice(baseIndex+1).every(row=>row.mr===5));
 assert(bases.rows.filter(row=>row.type==='event_purchase').every(row=>!row.glitterBasePurchased&&!row.glitterMilestoneRewards));
 assert(bases.rows.every(row=>row.balance.coins>=0));
@@ -138,8 +138,19 @@ assert.equal(milestoneReserve.length,2);
 assert(milestoneReserve.every(row=>row.glitterMilestoneCoins>=1000),'A base purchase must preserve the higher-priority acquisition milestone.');
 assert.deepEqual(Array.from(milestoneReserve,row=>row.glitterPacks.valueIII),[11,2]);
 assert.equal(milestoneReserve[0].coinsSpent,0);
+assert.equal(milestoneReserve[0].status,'Saving');
 assert.equal(milestoneReserve[1].date,'2027-02-14');
 assert.equal(milestoneReserve[1].glitterBasePurchased,'dualPropeller');
+
+const marketSavingOnly={...marketSettings,weeks:1,glitterPurchaseGoal:'dualPropeller',glitterMilestoneGoal:400,silver:5000};
+const savingOnly=c.CrystalEngine.plan(marketSavingOnly);
+assert.equal(markets(savingOnly)[0].status,'Saving');
+assert.equal(savingOnly.eventMisses,0);
+for(const settings of [{glitterMilestoneGoal:1000},{glitterII:6}]){
+ const mixedGap=c.CrystalEngine.plan({...marketSavingOnly,...settings});
+ assert.equal(markets(mixedGap)[0].status,'Shortfall','Only the unmet event target is a shortfall while Coins are being saved.');
+ assert.equal(mixedGap.eventMisses,1);
+}
 
 for(const priorityOrder of [[],['glitter5','glitter4','glitter3','glitterBase']]){
  const affordableNow=markets(c.CrystalEngine.plan({...marketSettings,weeks:5,silver:100000,ammo:1000,
