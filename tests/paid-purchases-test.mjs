@@ -50,4 +50,28 @@ assert.deepEqual(Array.from(renewals,row=>row.date),['2026-12-01','2026-12-08'])
 assert.deepEqual({...renewals[0].weeklyCoverageUntil},{core:'2026-12-10',parts:'2026-12-08',components:'2026-12-11',exp:'2026-12-14',coin:'2026-12-09'});
 assert.equal(renewals[1].coverageUntil,'2026-12-15');
 assert.equal(renewals[1].weeklyCoverageUntil.exp,'2026-12-21');
+
+const lateWeekly={
+ ...base,asOf:'2026-12-19',seasonTiming:'post',phaseWeek:4,event:'Bullseye',timelineSeason:6,passSeason:6,
+ weeks:1,finished:'no',bountyGoldPremium:0,gold:9500,vouchers:20,tmGoal:400,tmMode:'gold',shopTargets:{},
+ glitterSix:false,pass_core:true,weeklyDays_core:'',priorityOrder:['tm400','tm200','pass_core'],
+ goldWeeklyBudget:500,goldMonthlyBudget:1000,
+};
+const budgetedRenewal=E.plan(lateWeekly);
+verify(budgetedRenewal,lateWeekly);
+assert.equal(budgetedRenewal.rows.find(row=>row.passId==='core').status,'Met');
+assert.equal(budgetedRenewal.paidGold,500);
+assert.equal(budgetedRenewal.end.gold,9525,'Reserve owned Gold and make the later milestone affordable with the other 500 of the monthly budget.');
+const tightRenewal=E.plan({...lateWeekly,goldMonthlyBudget:500});
+assert.equal(tightRenewal.rows.find(row=>row.passId==='core').status,'Shortfall');
+assert.equal(tightRenewal.paidGold,0,'Keep the only affordable Gold pack for higher-priority Mobilization.');
+
+const latePremium={...lateWeekly,gold:11000,pass_core:false,pass_dronePremium:true,hotDealsFunding:'gold',
+ priorityOrder:['tm400','tm200','pass_dronePremium']};
+const budgetedPremium=E.plan(latePremium);
+verify(budgetedPremium,latePremium);
+assert.equal(budgetedPremium.rows.find(row=>row.passId==='dronePremium').status,'Met');
+assert.equal(budgetedPremium.paidGold,500,'A small top-up can fund part of a 2,000-Gold pass while preserving the higher-priority milestone.');
+assert.equal(budgetedPremium.end.gold,9525);
+
 console.log('Paid purchases: indivisible direct payments, budget-aware bonus pack sizes, chronological balances, budget periods, sequential seasonal tiers, availability and two-voucher redemption passed.');

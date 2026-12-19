@@ -603,7 +603,16 @@ function compactRows(review=false,purchaseMatch,showType){
    if(r.glitterBasePurchased)r.items.push('Buy '+ShopData.glitter.purchases[r.glitterBasePurchased].name);
    if(r.glitterMilestoneRewards?.length)r.items.push(...r.glitterMilestoneRewards.map(reward=>'Claim '+fmt(reward.amount)+' '+reward.name));
   }
-   if((r.type==='pass'||r.type==='event'||r.type==='event_purchase'||r.type==='vip_pack')&&prev?.type==='shop'&&prev.date===r.date&&!prev.status&&(!purchaseMatch||purchaseMatch(r))&&(!showType||showType(r))){out.pop();r.pathItems=prev.items;r.spent=(r.spent||0)+(prev.spent||0);r.exchanges=(r.exchanges||0)+(prev.exchanges||0);r.detail=prev.detail+' '+r.detail;if(review)r.reviewRows.unshift(...prev.reviewRows);}
+  const unfundedPass=r.status==='Shortfall'&&(r.type==='pass'||r.passId);
+  if(!unfundedPass&&['pass','event','event_purchase','vip_pack'].includes(r.type)&&
+    prev?.type==='shop'&&prev.date===r.date&&!prev.status&&(!purchaseMatch||purchaseMatch(r))&&(!showType||showType(r))){
+   out.pop();
+   r.pathItems=prev.items;
+   r.spent=(r.spent||0)+(prev.spent||0);
+   r.exchanges=(r.exchanges||0)+(prev.exchanges||0);
+   r.detail=prev.detail+' '+r.detail;
+   if(review)r.reviewRows.unshift(...prev.reviewRows);
+  }
   if(r.type==='event'&&r.event==='Bounty Hunter'&&r.silver&&!r.bountyPacks&&!r.bountyVoucherPacks)r.title='Buy '+fmt(r.silver/5000)+' × Bounty Bullet Value Pack II';
   if(['event','event_purchase'].includes(r.type)&&r.event==='Bullseye'&&r.silver)r.title='Buy '+fmt(r.silver/5000)+' × Loot Special Ammo Pack II';
   if(r.type==='event'&&prev?.type==='event_purchase'&&prev.event===r.event&&prev.date===r.date){
@@ -944,6 +953,10 @@ function setTimelineTypes(checked){
 }
 document.getElementById('selectAllTimelineTypes').addEventListener('click',()=>setTimelineTypes(true));
 document.getElementById('clearAllTimelineTypes').addEventListener('click',()=>setTimelineTypes(false));
+document.getElementById('resetTimelineFilters').addEventListener('click',()=>{
+ for(const input of timelineFilters.querySelectorAll('input[type="checkbox"]'))input.checked=input.defaultChecked;
+ renderRows();
+});
 function toggleRowNote(row){if(!row)return;const note=document.getElementById(row.getAttribute('aria-controls'));if(!note)return;const expanded=row.getAttribute('aria-expanded')==='true';row.setAttribute('aria-expanded',String(!expanded));note.hidden=expanded;}
 document.getElementById('timeline').addEventListener('click',e=>toggleRowNote(e.target.closest('.actionRow')));
 document.getElementById('timeline').addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const row=e.target.closest('.actionRow');if(!row)return;e.preventDefault();toggleRowNote(row);});
