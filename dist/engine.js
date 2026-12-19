@@ -453,7 +453,18 @@ function configuredMonthClose(s,cfg){
   const signature=purchased.join(',');
   if(purchased.some(Boolean)&&!seen.has(signature)){seen.add(signature);out.push(t);}
  }
- for(const t of out){const needs=monthlyNeeds(t,cfg),left=Object.values(needs).reduce((a,b)=>a+b,0);t.monthMiss+=left;recordPriority(t,cfg,'shopMonthly',!left);log(t,{date:iso(t.day),type:left?'warning':'month_end',title:left?'Monthly Shop Target Shortfall':'Monthly Shop Targets Complete',detail:left?Object.entries(needs).filter(([,n])=>n).map(([k,n])=>n+' '+monthlyItems[k].name+' purchases').join(', ')+' still needed.':'All selected monthly purchase targets are met.'});}return out;
+ for(const t of out){
+  const missing=Object.entries(monthlyNeeds(t,cfg)).filter(([,count])=>count>0);
+  const left=missing.reduce((sum,[,count])=>sum+count,0);
+  t.monthMiss+=left;
+  recordPriority(t,cfg,'shopMonthly',!left);
+  log(t,{
+   date:iso(t.day),type:left?'warning':'month_end',title:left?'Monthly Shop Target Shortfall':'Monthly Shop Targets Complete',
+   detail:left?missing.map(([key,count])=>count+' '+monthlyItems[key].name+' purchases').join(', ')+' still needed.':'All selected monthly purchase targets are met.',
+   ...(left?{missingShopItems:Object.fromEntries(missing.map(([key,count])=>[monthlyItems[key].item,count]))}:{}),
+  });
+ }
+ return out;
 }
 
 function monthClose(s,cfg){
@@ -465,7 +476,12 @@ function monthClose(s,cfg){
   for(const v of new Set([lo,hi,Math.max(lo,Math.min(hi,20-s.v))])){
    const t=copy(s);buy(t,'voucher',v,'Month-end bulk purchase. Bank vouchers for upcoming Mobilization events.');buy(t,'gold',total-v,'Month-end bulk purchase. Bank Gold for upcoming events.');
    const left=t.stock.g+t.stock.v;t.monthMiss+=left;
-   log(t,{date:iso(t.day),type:left?'warning':'month_end',title:left?'Monthly buyout shortfall':'Monthly buyout complete',detail:left?t.stock.v+' Pack Voucher and '+t.stock.g+' Gold purchases left unbought. Available crystals cannot fund the remaining monthly commitment on this path.':'All monthly Gold and Pack Voucher stock purchased. Resources carry into next month.'});out.push(t);
+   log(t,{
+    date:iso(t.day),type:left?'warning':'month_end',title:left?'Monthly buyout shortfall':'Monthly buyout complete',
+    detail:left?t.stock.v+' Pack Voucher and '+t.stock.g+' Gold purchases left unbought. Available crystals cannot fund the remaining monthly commitment on this path.':'All monthly Gold and Pack Voucher stock purchased. Resources carry into next month.',
+    ...(left?{missingShopItems:{...(t.stock.v?{voucher:t.stock.v}:{}),...(t.stock.g?{gold:t.stock.g}:{})}}:{}),
+   });
+   out.push(t);
   }
  }
  return out;

@@ -183,6 +183,8 @@ fieldset.eventPack{min-width:0;padding:10px 12px;margin:12px 0}fieldset.eventPac
  white-space:nowrap;
 }
 .timelineFilterBody{display:grid;gap:12px;padding:12px;border-top:1px solid #3f3b58}
+.timelineFilterActions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.timelineFilterActions button{min-height:36px;padding:6px 14px;font-size:.8rem}
 .timelineFilterGroups{display:grid;gap:12px}
 .timelineFilterGroup{
  min-width:0;
@@ -232,6 +234,7 @@ fieldset.eventPack{min-width:0;padding:10px 12px;margin:12px 0}fieldset.eventPac
 #timelineFilterCount:empty{display:none}
 @media(max-width:540px){
  .timelineFilterBody{padding:8px}
+ .timelineFilterActions button{flex:1;min-height:44px}
  .timelineFilterChoices{grid-template-columns:repeat(auto-fit,minmax(min(100%,138px),1fr))}
  .timelineFilterChoice{min-height:44px}
 }
