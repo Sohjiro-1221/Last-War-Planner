@@ -584,7 +584,10 @@ function compactRows(review=false,purchaseMatch,showType){
    if(prev?.type==='shop'&&prev.date===r.date){prev.title='Monthly buyout';prev.status='Complete';prev.detail+=' '+r.detail;prev.balance=r.balance;}
    continue;
   }
-  if(r.type==='warning'&&prev?.type==='shop'&&prev.date===r.date){prev.title='Monthly buyout';prev.status='Shortfall';prev.detail+=' '+r.detail;continue;}
+  if(r.type==='warning'&&prev?.type==='shop'&&prev.date===r.date){
+   prev.title='Monthly buyout';prev.status='Shortfall';prev.detail+=' '+r.detail;prev.shortfallReason=r.detail;
+   continue;
+  }
   if(r.type==='bounty_income'){
    r.items.push('Collect '+fmt(r.bountyFreeBullets||0)+' Bounty Bullets from free and Diamond packs',
     'Collect '+fmt(r.bountyBlitzBullets||0)+' Bounty Bullets and '+fmt(r.bountyBlitzSilver||0)+' Silver from Bounty Blitz');
@@ -904,6 +907,7 @@ function timelineView(){
  const checked=id=>document.getElementById(id).checked;
  return {
   shortfallsOnly:checked('filterShortfalls'),
+  showShortfallReasons:checked('filterShortfallReasons'),
   extraGoldOnly:checked('filterExtraGold'),
   goldPurchasesOnly:checked('filterGoldPurchases'),
   crystalPurchasesOnly:checked('filterCrystalPurchases'),
@@ -918,7 +922,7 @@ function renderRows(){
  const extraMode=config().goldMode==='gold';
  document.getElementById('extraGoldFilter').hidden=!extraMode;
  if(!extraMode)document.getElementById('filterExtraGold').checked=false;
- const {showCollections,showWeeklyHeaders,shortfallsOnly,extraGoldOnly,goldPurchasesOnly,crystalPurchasesOnly,hiddenRowTypes}=timelineView();
+ const {showCollections,showWeeklyHeaders,shortfallsOnly,showShortfallReasons,extraGoldOnly,goldPurchasesOnly,crystalPurchasesOnly,hiddenRowTypes}=timelineView();
  const filterCount=[shortfallsOnly,extraGoldOnly,goldPurchasesOnly,crystalPurchasesOnly].filter(Boolean).length;
  document.getElementById('combinedFilterHint').hidden=filterCount<2;
  const hidden=new Set(hiddenRowTypes);
@@ -929,7 +933,8 @@ function renderRows(){
  const funding=goldPurchasesOnly===crystalPurchasesOnly?'':goldPurchasesOnly?'gold':'crystal';
  const purchaseMatch=funding==='gold'?isGoldPurchase:funding==='crystal'?isCrystalPurchase:
   goldPurchasesOnly?r=>isGoldPurchase(r)||isCrystalPurchase(r):undefined;
- const matchesOtherFilter=r=>(shortfallsOnly&&(r.status==='Shortfall'||r.type==='warning'||r.type==='goal_shortfall'))||
+ const isShortfall=r=>r.status==='Shortfall'||r.type==='warning'||r.type==='goal_shortfall';
+ const matchesOtherFilter=r=>(shortfallsOnly&&isShortfall(r))||
   (extraGoldOnly&&(r.type==='acquire_gold'||r.type==='cash_purchase'));
  const showType=r=>!hidden.has(timelineRowType(r));
  const rows=compactRows(false,purchaseMatch,showType).filter(r=>{
@@ -943,7 +948,8 @@ function renderRows(){
  document.getElementById('timeline').innerHTML='<table class="planTable"><caption>Purchase paths include Amethyst Crystal costs. Resource columns show balances after the action. Click a row to show or hide its note.</caption><thead><tr>'+headings.map(([label,,icon])=>'<th scope="col"'+(icon?' class="balanceHeading"':'')+' title="'+label+'">'+(icon?'<img class="balanceHeaderIcon" src="assets/'+icon+'.png" alt="'+label+'" width="28" height="28">':label)+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,i)=>{
  const b=r.balance,cost=(r.spent||0)+(r.exchanges||0)*5000;
  const actionFunding=matchesOtherFilter(r)?'':funding;
- return '<tr '+(r.type==='week'?'style="--week-accent:'+weekAccent(r)+'" data-season-week="'+weekPhase(r)+'" ':'')+'class="actionRow '+r.type+purchaseClass(r)+(r.status==='Shortfall'||r.type==='warning'?' shortfallRow':'')+'" tabindex="0" aria-expanded="false" aria-controls="plan-detail-'+i+'" aria-label="'+esc(r.title)+' — toggle note"><td class="dateCell"><time datetime="'+esc(r.date)+'" title="'+esc(r.date)+'">'+esc(short(r.date))+'</time>'+'</td><th scope="row" class="actionItems">'+actionText(r,cost,actionFunding)+'</th>'+timelineResources.map(([,key])=>'<td class="num">'+fmt(b[key]??0)+'</td>').join('')+'</tr><tr class="detailRow" id="plan-detail-'+i+'" hidden><td colspan="'+headings.length+'">'+ '<dl class="mobileBalances">'+timelineResources.map(([label,key,icon])=>'<div><dt><img src="assets/'+icon+'.png" alt="" width="22" height="22" title="'+label+'"><span class="balanceLabel">'+label+'</span></dt><dd>'+fmt(b[key]??0)+'</dd></div>').join('')+'</dl><strong>'+(r.vipSurvivor?resourceText(r.title):esc(r.title))+'</strong> · '+resourceText(r.detail)+(r.goldPerMythic&&r.additionalMythics?'<br>'+resourceText(fmt(r.goldPerMythic)+' Gold per additional Mythic Blueprint')+' · '+r.additionalMythics+' additional':'')+(r.type==='pass'?'<span class="eventDates">Pass vouchers remaining: Take All '+fmt(b.weeklyTakeAll||0)+' · Advanced '+fmt(b.advancedPass||0)+' · Premium '+fmt(b.premiumPass||0)+' · Monthly '+fmt(b.monthlyPass||0)+'</span>':'')+(r.start?'<span class="eventDates">Event: '+esc(short(r.start))+' – '+esc(short(r.end))+'</span>':'')+'</td></tr>';
+  const reason=showShortfallReasons&&isShortfall(r)?r.shortfallReason||r.detail:'';
+ return '<tr '+(r.type==='week'?'style="--week-accent:'+weekAccent(r)+'" data-season-week="'+weekPhase(r)+'" ':'')+'class="actionRow '+r.type+purchaseClass(r)+(r.status==='Shortfall'||r.type==='warning'?' shortfallRow':'')+'" tabindex="0" aria-expanded="false" aria-controls="plan-detail-'+i+'" aria-label="'+esc(r.title)+' — toggle note"><td class="dateCell"><time datetime="'+esc(r.date)+'" title="'+esc(r.date)+'">'+esc(short(r.date))+'</time>'+'</td><th scope="row" class="actionItems">'+actionText(r,cost,actionFunding)+(reason?'<span class="shortfallReason"><strong>Why</strong> · '+resourceText(reason)+'</span>':'')+'</th>'+timelineResources.map(([,key])=>'<td class="num">'+fmt(b[key]??0)+'</td>').join('')+'</tr><tr class="detailRow" id="plan-detail-'+i+'" hidden><td colspan="'+headings.length+'">'+ '<dl class="mobileBalances">'+timelineResources.map(([label,key,icon])=>'<div><dt><img src="assets/'+icon+'.png" alt="" width="22" height="22" title="'+label+'"><span class="balanceLabel">'+label+'</span></dt><dd>'+fmt(b[key]??0)+'</dd></div>').join('')+'</dl><strong>'+(r.vipSurvivor?resourceText(r.title):esc(r.title))+'</strong> · '+resourceText(r.detail)+(r.goldPerMythic&&r.additionalMythics?'<br>'+resourceText(fmt(r.goldPerMythic)+' Gold per additional Mythic Blueprint')+' · '+r.additionalMythics+' additional':'')+(r.type==='pass'?'<span class="eventDates">Pass vouchers remaining: Take All '+fmt(b.weeklyTakeAll||0)+' · Advanced '+fmt(b.advancedPass||0)+' · Premium '+fmt(b.premiumPass||0)+' · Monthly '+fmt(b.monthlyPass||0)+'</span>':'')+(r.start?'<span class="eventDates">Event: '+esc(short(r.start))+' – '+esc(short(r.end))+'</span>':'')+'</td></tr>';
  }).join('')+'</tbody></table>';
 }
 timelineFilters.addEventListener('change',renderRows);

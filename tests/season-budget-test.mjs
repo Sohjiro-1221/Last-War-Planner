@@ -88,4 +88,24 @@ const cashGoldOnly=E.plan({...checkout,pass_seasonAdvanced:true,seasonPassFundin
 assert.equal(cashGoldOnly.rows.find(item=>item.type==='pass'&&item.passId==='seasonAdvanced')?.status,'Met');
 assert(cashGoldOnly.paidGold>0);
 assert.equal(cashGoldOnly.end.advancedPass,2);
+
+const explanationSettings={...checkout,asOf:'2026-12-07',timelineSeason:6,passSeason:6,
+ phase:'offseason',seasonTiming:'post',phaseWeek:3,event:'Glittering Market',weeks:2,finished:'no',
+ gold:0,goldDailyBudget:null,goldWeeklyBudget:500,goldMonthlyBudget:500,
+ pass_core:true,weeklyDays_core:'',priorityOrder:['pass_core'],
+};
+const monthlyGap=E.plan(explanationSettings).rows.find(row=>row.passId==='core'&&row.status==='Shortfall');
+assert.equal(monthlyGap.date,'2026-12-14');
+assert.match(monthlyGap.shortfallReason,/the monthly Gold budget/i);
+
+const weeklyExplanation={...explanationSettings,asOf:'2026-12-19',event:'Bullseye',phaseWeek:4,weeks:1,
+ goldMonthlyBudget:2000,pass_coin:true,weeklyDays_coin:'',priorityOrder:['pass_core','pass_coin']};
+const weeklyGap=E.plan(weeklyExplanation).rows.find(row=>row.passId==='coin'&&row.status==='Shortfall');
+assert.match(weeklyGap.shortfallReason,/the weekly Gold budget/i);
+
+const reserveExplanation={...explanationSettings,asOf:'2026-12-19',event:'Bullseye',phaseWeek:4,weeks:1,
+ gold:9500,vouchers:20,tmGoal:400,tmMode:'gold',priorityOrder:['tm400','tm200','pass_core']};
+const reserveGap=E.plan(reserveExplanation).rows.find(row=>row.passId==='core'&&row.status==='Shortfall');
+assert.match(reserveGap.shortfallReason,/higher-priority Total Mobilization/);
+
 console.log('Current-period budgets reset correctly; Season 0 schedules known events; Gold-only, voucher-only, and either work in all three pass groups.');

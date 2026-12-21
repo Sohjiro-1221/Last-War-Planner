@@ -43,6 +43,35 @@ assert.equal(bundlePass(ownedVoucherBundle).passVoucherCount,1);
 assert.equal(ownedVoucherBundle.end.weeklyTakeAll,0);
 assert.equal(ownedVoucherBundle.end.gold,2000);
 
+const singleWeekly={...takeAll,pass_takeAll:false,pass_core:true,weeklyDays_core:'',weeklyTakeAll:1,
+ gold:500,weeklyUseCrystalVoucher:true,priorityOrder:['pass_core']};
+const singleVoucher=E.plan(singleWeekly);
+const singlePurchase=bundlePass(singleVoucher);
+assert.equal(singlePurchase.passVoucherCount,1);
+assert.equal(singlePurchase.weeklyCoverageUntil.core,'2026-12-07');
+assert.equal(singleVoucher.end.weeklyTakeAll,0);
+assert.equal(singleVoucher.end.gold,500);
+assert(!singleVoucher.rows.some(row=>row.passId==='core'),'The Take All voucher already covered the individual renewal.');
+
+const staggeredWeekly={...singleWeekly,weeks:3,gold:2000,pass_coin:true,weeklyDays_coin:'',weeklyDays_core:2,
+ priorityOrder:['pass_core','pass_coin']};
+const staggeredPurchases=E.plan(staggeredWeekly).rows.filter(row=>row.type==='pass');
+assert.deepEqual(Array.from(staggeredPurchases,row=>[row.passId,row.date,row.status]),[
+ ['takeAll','2026-11-30','Met'],['coin','2026-12-07','Met'],['core','2026-12-10','Met'],
+ ['coin','2026-12-14','Met'],['core','2026-12-17','Met'],
+]);
+
+const shiftedWeekly=E.plan({...staggeredWeekly,weeks:5,gold:0,amethyst:0,weekly:14000,shopTargets:{pw:1},
+ shopWeeklyTakeAll:2,priorityOrder:['shopMonthly','pass_core','pass_coin']});
+const laterBundle=shiftedWeekly.rows.find(row=>row.passId==='takeAll'&&row.date==='2026-12-17');
+assert.equal(laterBundle.weeklyCoverageUntil.coin,'2026-12-24');
+assert.deepEqual(Array.from(shiftedWeekly.rows.filter(row=>row.passId==='coin'&&row.date>laterBundle.date),row=>row.date),
+ ['2026-12-24','2026-12-31'],'An expired pass renews from the later Take All purchase date.');
+
+const noOwnedVoucher=E.plan({...singleWeekly,gold:0,weeklyTakeAll:0});
+assert.equal(noOwnedVoucher.rows.find(row=>row.passId==='core').status,'Shortfall');
+assert(!noOwnedVoucher.rows.some(row=>row.item==='weeklyTakeAll'),'The opt-in Crystal Shop purchase is limited to a selected Take All pass.');
+
 const mixedCoverage={...takeAll,weeks:2,weeklyTakeAll:2,weeklyDays_core:2,weeklyDays_parts:0,
  weeklyDays_components:3,weeklyDays_exp:6,weeklyDays_coin:1,weeklyDays_takeAll:99};
 const renewals=E.plan(mixedCoverage).rows.filter(row=>row.passId==='takeAll');

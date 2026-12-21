@@ -28,6 +28,28 @@ assert.deepEqual(loot(normal),[80,90,5]);
 assert.deepEqual(loot(timed),[80,150,15]);
 assert(timed.rows.some(row=>row.type==='energy_loot'&&row.energyMilestone===30000));
 
+const ownedVipSettings={...base,gold:60000,earlyPurchases:true};
+const ownedVipPack=plan=>plan.rows.find(row=>row.type==='vip_pack');
+const earlyOwned=engine.plan({...ownedVipSettings,vipTimeWithMobilization:false});
+const timedOwned=engine.plan({...ownedVipSettings,vipTimeWithMobilization:true});
+assert.equal(ownedVipPack(earlyOwned).date,'2027-03-01');
+assert.equal(ownedVipPack(timedOwned).date,'2027-03-02','Keep the purchase in the event even when earlier purchases are allowed.');
+assert.equal(timedOwned.rows.find(row=>row.type==='vip_goal')?.date,'2027-03-02');
+assert.equal(timedOwned.end.gold,earlyOwned.end.gold);
+assert.equal(timedOwned.paidGold,0);
+assert.deepEqual(loot(timedOwned),[0,0,0],'Moving owned Gold spending does not turn it into a cash payment.');
+let gold=ownedVipSettings.gold;
+for(const row of timedOwned.rows){
+ if(row.type==='event'||row.type==='vip_pack')gold-=row.gold||0;
+ assert.equal(row.balance.gold,gold);
+}
+
+const belowTier=engine.plan({...base,tmGoal:200,tmMode:'save',vipBought:[],vipTargets:{taylor:0},
+ priorityOrder:['vip_taylor_0'],vipTimeWithMobilization:true,goldWeeklyBudget:500,goldMonthlyBudget:500});
+assert.equal(belowTier.cashPurchases[0]?.date,'2027-03-02','Keep an eligible paid pack inside the event even if it falls below the first reward threshold.');
+assert.equal(belowTier.paidGold,500);
+assert.deepEqual(loot(belowTier),[0,0,0]);
+
 const capped=engine.plan({...base,vipTimeWithMobilization:true,goldDailyBudget:5000,goldWeeklyBudget:35000,goldMonthlyBudget:35000});
 const paidByDay=new Map();
 for(const payment of capped.cashPurchases)paidByDay.set(payment.date,(paidByDay.get(payment.date)||0)+payment.paid);

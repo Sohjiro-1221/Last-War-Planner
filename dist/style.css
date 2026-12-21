@@ -230,6 +230,8 @@ fieldset.eventPack{min-width:0;padding:10px 12px;margin:12px 0}fieldset.eventPac
 .timelineFilterChoice img{width:18px;height:18px;flex:none;object-fit:contain}
 .timelineFilterChoice input{width:16px;height:16px;min-height:16px;flex:0 0 16px;accent-color:var(--filter-accent)}
 .timelineFilterChoice input:focus{outline:none}
+.shortfallReason{display:block;margin-top:5px;color:#ffdde3;font-size:.8rem;line-height:1.35;font-weight:400}
+.shortfallReason strong{font-weight:650}
 #timelineFilterCount{margin:0 0 10px}
 #timelineFilterCount:empty{display:none}
 @media(max-width:540px){
